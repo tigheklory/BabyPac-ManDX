@@ -40,3 +40,6 @@ Append-only. Dates use America/New_York.
   no existing `baby-pacman-dx` repository. The connector has no repository-create action,
   while the local GitHub CLI is unauthenticated; no remote was created and no push was
   attempted or claimed.
+- Added `docs/design/ROM_BASELINE_VERIFICATION.md` at Tighe's request, documenting the
+  owner-supplied set-1 archive, member hashes, MAME verification, smoke-test limits,
+  revision coverage, and design consequences. No prompt ID was allocated.
