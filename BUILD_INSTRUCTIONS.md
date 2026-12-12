@@ -1,0 +1,93 @@
+# Build and development instructions
+
+## Host
+
+The verified host is Debian 13 under WSL2 with WSLg. Native Linux MAME is already
+available and is the preferred starting point: its executable and Linux-side project
+paths are reproducible, and WSLg is active. No Windows MAME executable was found in
+the searched locations, so there is no measured Windows-MAME advantage yet.
+
+Run `make env` for the live status. It intentionally returns nonzero while required
+tools are absent.
+
+## Tool installation
+
+Already verified in ignored `.tools`: LWTOOLS 4.25 and GitHub CLI 2.107.0. They are
+not committed binaries. To install the remaining Debian packages, Tighe can run:
+
+```sh
+sudo apt-get update
+sudo apt-get install gh lua5.4 openjdk-25-jdk crasm zip
+```
+
+Ghidra 12.2 is the current official release inspected for this assignment and requires
+a 64-bit Java 25 JDK. Download the official release, verify its published SHA-256
+`2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67`, and extract
+outside this repository. Verify MC6809 and 6800-family language availability before
+creating a project database. Do not commit Ghidra databases.
+
+## ROM identification
+
+```sh
+python3 tools/roms/identify.py roms/original
+./tools/mame/verify-roms.sh
+```
+
+The owner-supplied set currently resides at `roms/babypac.zip`, so use
+`python3 tools/roms/identify.py roms` and `BPDX_ROMPATH=roms` for that archive.
+
+The identifier prints SHA-256 for local files and ZIP members without extracting them.
+MAME publishes CRC32 and SHA-1 only; the set-2-only U9 SHA-256 remains unknown until
+that owner-supplied file is hashed.
+
+## Assembly
+
+The scripts require an explicit source and output; there is deliberately no placeholder
+game program to mistake for an implementation.
+
+```sh
+./tools/build/assemble-video.sh src/video/main.asm builds/0001/video.bin
+./tools/build/assemble-sound.sh src/sound/main.asm builds/0001/sound.bin
+```
+
+The video script emits a raw binary and listing. The sound script selects `crasm`,
+whose package supports 6800/6801/6803; opcode/output validation against U29 is still
+required before it becomes authoritative.
+
+## MAME
+
+```sh
+BPDX_ROMPATH=roms/original BPDX_SET=babypac make mame
+BPDX_ROMPATH=roms/original BPDX_SET=babypac make mame-debug
+BPDX_ROMPATH=roms/original BPDX_SET=babypac make smoke
+```
+
+Override `MAME_BIN` to compare a different Linux or Windows MAME build. Scripted tests
+will live under `tests/mame`; no test may bypass the MPU/Vidiot interface and then be
+presented as a protocol result.
+
+## Git while `.git` is managed read-only
+
+Use `./tools/git-local.sh status` and other normal subcommands. When the empty mounted
+`.git` is no longer present:
+
+```sh
+mv .git-local .git
+git status
+```
+
+Do not run that migration while the managed `.git` mount exists.
+
+## GitHub
+
+Authenticate interactively, then create exactly one private repository after checking
+that it does not already exist:
+
+```sh
+.tools/gh-2.107.0/bin/gh auth login
+.tools/gh-2.107.0/bin/gh repo view baby-pacman-dx
+.tools/gh-2.107.0/bin/gh repo create baby-pacman-dx --private
+```
+
+Add the verified URL as `origin` and push `main`. Never infer the owner name or report
+a URL/push until the CLI confirms it.

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "source": "MAME 0.276 local -listroms/-listxml, cross-checked with MAME master byvid.cpp at 55479d2b9976f4116860f10cd951eeeda89597f9",
+  "sha256_note": "MAME does not publish SHA-256. Values were measured from the owner-supplied verified set-1 archive; set-2-only U9 remains null.",
+  "revisions": [
+    {
+      "set": "babypac",
+      "description": "Baby Pac-Man (set 1)",
+      "roms": [
+        {"socket":"MPU U2","filename":"891-u2.732","region":"maincpu","region_offset":"0x0000","cpu_ranges":["0x1000-0x17ff","0x5000-0x57ff"],"size":4096,"crc32":"7f7242d1","sha1":"213a697bb7fc69f93ea04621f0fcfdd796f35196","sha256":"18208e4c9a72bd24d5922bb3f7cf1d7330eadb76da9d05b48b66423e1ecae954"},
+        {"socket":"MPU U6","filename":"891-u6.732","region":"maincpu","region_offset":"0x1000","cpu_ranges":["0x1800-0x1fff","0x5800-0x5fff","0x7000-0x7fff"],"size":4096,"crc32":"6136d636","sha1":"c01a0a2fcad3bdabd649128e012ab558b1c90cd3","sha256":"878a53d418a33d998c75d921c2ca8ab938bd0bb1715743838de0890854df7ac2"},
+        {"socket":"Vidiot U9","filename":"891-16-u09.764","region":"videocpu","region_offset":"0x8000","cpu_ranges":["0x8000-0x9fff"],"size":8192,"crc32":"781e90e9","sha1":"940047cc875ae531a825af069bb650d59c9495a6","sha256":"b80e79a5661d4cef39d6956d216b47646814a79d0e1aff111033681b91cc9810"},
+        {"socket":"Vidiot U10","filename":"891-11-u10.764","region":"videocpu","region_offset":"0xa000","cpu_ranges":["0xa000-0xbfff"],"size":8192,"crc32":"28f4df8b","sha1":"bd6a3598c2c90b5a3a59327616d2f5b9940d98bc","sha256":"ec0986073df17adcb9a38a77a9d5e7a8294def9b0144adaa14942335a145e379"},
+        {"socket":"Vidiot U11","filename":"891-05-u11.764","region":"videocpu","region_offset":"0xc000","cpu_ranges":["0xc000-0xdfff"],"size":8192,"crc32":"0a5967a4","sha1":"26d56ddea3f39d41e382449007bf7ba113c0285f","sha256":"dbf6327e882b3c764225c09fa4ab1f5a783ab7cda87da0eba0f2be8e3d0a9852"},
+        {"socket":"Vidiot U12","filename":"891-06-u12.764","region":"videocpu","region_offset":"0xe000","cpu_ranges":["0xe000-0xffff"],"size":8192,"crc32":"58cfe542","sha1":"e024d14019866bd460d1da6b901f9b786a76a181","sha256":"3addad9cbcdc90534633bb4c18bd84795d370b4b5451166d448037f0663e04dc"},
+        {"socket":"Vidiot U29","filename":"891-12-u29.764","region":"cheap_squeak:cpu","region_offset":"0xc000","cpu_ranges":["0xc000-0xdfff","mirror 0xe000-0xffff"],"size":8192,"crc32":"0b57fd5d","sha1":"43a03e6d16c87c3305adb04722484f992f23a1bd","sha256":"8cc9631dfd97bae0f83dedc64a2b9d68cbc81e121b97ef1ae42de27545602f2d"}
+      ]
+    },
+    {
+      "set": "babypac2",
+      "description": "Baby Pac-Man (set 2)",
+      "roms": [
+        {"socket":"MPU U2","filename":"891-u2.732","region":"maincpu","region_offset":"0x0000","cpu_ranges":["0x1000-0x17ff","0x5000-0x57ff"],"size":4096,"crc32":"7f7242d1","sha1":"213a697bb7fc69f93ea04621f0fcfdd796f35196","sha256":"18208e4c9a72bd24d5922bb3f7cf1d7330eadb76da9d05b48b66423e1ecae954"},
+        {"socket":"MPU U6","filename":"891-u6.732","region":"maincpu","region_offset":"0x1000","cpu_ranges":["0x1800-0x1fff","0x5800-0x5fff","0x7000-0x7fff"],"size":4096,"crc32":"6136d636","sha1":"c01a0a2fcad3bdabd649128e012ab558b1c90cd3","sha256":"878a53d418a33d998c75d921c2ca8ab938bd0bb1715743838de0890854df7ac2"},
+        {"socket":"Vidiot U9","filename":"891-13-u09.764","region":"videocpu","region_offset":"0x8000","cpu_ranges":["0x8000-0x9fff"],"size":8192,"crc32":"7fa570f3","sha1":"423ad9266b1ded00fa52ce4180d518874142a203","sha256":null},
+        {"socket":"Vidiot U10","filename":"891-11-u10.764","region":"videocpu","region_offset":"0xa000","cpu_ranges":["0xa000-0xbfff"],"size":8192,"crc32":"28f4df8b","sha1":"bd6a3598c2c90b5a3a59327616d2f5b9940d98bc","sha256":"ec0986073df17adcb9a38a77a9d5e7a8294def9b0144adaa14942335a145e379"},
+        {"socket":"Vidiot U11","filename":"891-05-u11.764","region":"videocpu","region_offset":"0xc000","cpu_ranges":["0xc000-0xdfff"],"size":8192,"crc32":"0a5967a4","sha1":"26d56ddea3f39d41e382449007bf7ba113c0285f","sha256":"dbf6327e882b3c764225c09fa4ab1f5a783ab7cda87da0eba0f2be8e3d0a9852"},
+        {"socket":"Vidiot U12","filename":"891-06-u12.764","region":"videocpu","region_offset":"0xe000","cpu_ranges":["0xe000-0xffff"],"size":8192,"crc32":"58cfe542","sha1":"e024d14019866bd460d1da6b901f9b786a76a181","sha256":"3addad9cbcdc90534633bb4c18bd84795d370b4b5451166d448037f0663e04dc"},
+        {"socket":"Vidiot U29","filename":"891-12-u29.764","region":"cheap_squeak:cpu","region_offset":"0xc000","cpu_ranges":["0xc000-0xdfff","mirror 0xe000-0xffff"],"size":8192,"crc32":"0b57fd5d","sha1":"43a03e6d16c87c3305adb04722484f992f23a1bd","sha256":"8cc9631dfd97bae0f83dedc64a2b9d68cbc81e121b97ef1ae42de27545602f2d"}
+      ]
+    }
+  ]
+}

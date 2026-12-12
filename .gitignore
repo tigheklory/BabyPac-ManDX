@@ -1,0 +1,48 @@
+# Alternate Git metadata used only while the managed workspace mounts .git read-only.
+.git-local/
+
+# Project-local downloaded/built tools.
+.tools/
+
+# Original and derived copyrighted ROM material.
+roms/original/**
+roms/reference/**
+roms/modified/**
+*.bin
+*.rom
+*.zip
+*.7z
+*.rar
+*.chd
+*:Zone.Identifier
+
+# Generated build and emulator output.
+builds/**
+!builds/.gitkeep
+artifacts/
+screenshots/
+*.log
+*.wav
+*.avi
+*.mng
+*.sta
+*.nv
+
+# Reverse-engineering databases and caches.
+*.gpr
+*.rep/
+*.lock
+.ghidra/
+
+# Language/editor caches and local configuration.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+.env.*
+!.env.example
+.vscode/settings.json
+.idea/
+*~
+*.swp
