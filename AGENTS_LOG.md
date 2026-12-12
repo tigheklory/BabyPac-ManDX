@@ -32,3 +32,8 @@ Append-only. Dates use America/New_York.
 - Added environment, ROM-identification, assembly, MAME launch/debug/smoke, patch,
   packaging, and alternate-Git helper scripts.
 - Did not modify any ROM, MPU code, physical hardware, or unrelated repository.
+- Created local foundational commit `25b1e61` using the alternate Git metadata.
+- The authenticated GitHub connector identified Tighe's login as `tigheklory` and found
+  no existing `baby-pacman-dx` repository. The connector has no repository-create action,
+  while the local GitHub CLI is unauthenticated; no remote was created and no push was
+  attempted or claimed.

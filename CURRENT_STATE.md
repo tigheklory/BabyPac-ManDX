@@ -6,8 +6,8 @@ Updated 2026-12-12 (America/New_York).
 |---|---|
 | Repository root | `/home/tighe/projects/BabyPac-ManDX` |
 | Git initialized | Alternate persistent metadata at `.git-local`; standard `.git` blocked by read-only managed mount |
-| GitHub repository/remote | Not created; GitHub CLI has no authenticated host |
-| Initial commit/push | Pending after file verification; push blocked by authentication |
+| GitHub repository/remote | Authenticated connector found no matching repo; creation unavailable and CLI unauthenticated |
+| Initial commit/push | Local foundation commit created; push blocked by repository creation/authentication |
 | ROM commit protection | `.gitignore` excludes original/reference/modified ROM areas and common binary/archive formats |
 | Local Baby Pac-Man ROMs | Owner supplied `roms/babypac.zip`; all seven set-1 members verify in MAME |
 | MAME | Native WSL MAME 0.276 verified; WSLg present |
