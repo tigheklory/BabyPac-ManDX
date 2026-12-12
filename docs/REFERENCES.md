@@ -24,6 +24,10 @@ secondary source is correct.
 - LWTOOLS: <https://www.lwtools.ca/>
 - Ghidra official releases: <https://github.com/NationalSecurityAgency/ghidra/releases>
 - Ghidra getting started: <https://github.com/NationalSecurityAgency/ghidra/blob/master/GhidraDocs/GettingStarted.md>
+- Ghidra MC6800 module language definitions (built-in 6809 ID and external aliases):
+  <https://github.com/NationalSecurityAgency/ghidra/blob/master/Ghidra/Processors/MC6800/data/languages/6800.ldefs>
+- Ghidra 6809 Sleigh specification:
+  <https://github.com/NationalSecurityAgency/ghidra/blob/master/Ghidra/Processors/MC6800/data/languages/6809.slaspec>
 
 ## One ROM
 

@@ -16,6 +16,9 @@ Append-only. Dates use America/New_York.
   `gh auth status` reported no authenticated hosts.
 - System package installation was attempted but blocked by interactive sudo. Lua CLI,
   Java, Ghidra, and a 6803 assembler remain unavailable.
+- Verified from Ghidra source that 12.2 includes `6809:BE:16:default`. Its language
+  definition aliases external 6800/6801/6803 names to the 6809 specification, so true
+  MC6803 decoding is not established and must not be assumed.
 - Initial searches found no Baby Pac-Man set or alternate Windows MAME/Ghidra/LWASM.
   Tighe then supplied `roms/babypac.zip`; archive integrity and all seven members were
   verified, and MAME reported the set good. The archive remains untouched and ignored.

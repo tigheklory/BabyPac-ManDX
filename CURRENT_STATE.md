@@ -14,7 +14,7 @@ Updated 2026-12-12 (America/New_York).
 | Original baseline | `babypac` completed a 5-second headless MAME run; no gameplay/fidelity claim |
 | MC6809 assembler | LWTOOLS/LWASM 4.25 built and verified project-locally |
 | MC6803 assembler | Candidate `crasm` identified; not installed because sudo is interactive |
-| Ghidra | 12.2/current requirements researched; Java and Ghidra not installed |
+| Ghidra | 12.2 requirements researched; built-in 6809 language verified in source, MC6803 support not established; Java/Ghidra absent |
 | Python | 3.13.5 verified |
 | Lua | MAME embedded Lua options verified; standalone Lua CLI absent |
 | Git/GitHub CLI | Git 2.47.3; checksum-verified project-local `gh` 2.107.0, unauthenticated |

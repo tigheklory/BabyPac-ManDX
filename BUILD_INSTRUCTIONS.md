@@ -23,8 +23,12 @@ sudo apt-get install gh lua5.4 openjdk-25-jdk crasm zip
 Ghidra 12.2 is the current official release inspected for this assignment and requires
 a 64-bit Java 25 JDK. Download the official release, verify its published SHA-256
 `2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67`, and extract
-outside this repository. Verify MC6809 and 6800-family language availability before
-creating a project database. Do not commit Ghidra databases.
+outside this repository. Its source defines built-in language ID
+`6809:BE:16:default`, which is appropriate for the Vidiot CPU. The same language
+definition lists external aliases for 6800/6801/6803, but it still loads the 6809
+Sleigh specification; that is not proof of MC6803 opcode support. Validate a known
+6803 fixture or select a dedicated processor module/tool before analyzing U29. Do not
+commit Ghidra databases.
 
 ## ROM identification
 
