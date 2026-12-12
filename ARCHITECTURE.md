@@ -29,9 +29,8 @@ still require a net-by-net schematic transcription and physical confirmation.
 | `$6000-$63FF`, mirrored through `$7FFF` | 1 KiB decode window backed by U13/U14 RAM |
 | `$8000-$FFFF` | U9, U10, U11, U12: four 8 KiB program ROMs |
 
-The schematic identifies two MCM2114 devices (2 KiB total physical RAM). MAME's
-present map exposes a 1 KiB window; this discrepancy is an explicit research item,
-not a conclusion that either source is wrong.
+The schematic identifies two 1K-by-4-bit MCM2114 devices used in parallel, providing
+one 1K-by-8-bit (1 KiB) RAM. This is consistent with MAME's 1 KiB window.
 
 ## Software layers
 

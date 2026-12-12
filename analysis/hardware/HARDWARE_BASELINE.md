@@ -14,9 +14,9 @@ Tighe's board. `To verify` items require schematic zoom, ROM analysis, or measur
   internal divide-by-four makes the E/Q bus-cycle rate approximately 894.886 kHz;
   instruction throughput varies by instruction. Physical clock measurement remains due.
 - U9/U10/U11/U12 are four 8 KiB video program ROMs spanning MC6809 `$8000-$FFFF`.
-- U13/U14 are MCM2114 static RAM devices. The schematic population implies 2 KiB;
-  current MAME maps `$6000-$63FF` mirrored through `$7FFF`, effectively a 1 KiB window.
-  Resolve this discrepancy before depending on the upper physical capacity.
+- U13/U14 are 1K-by-4-bit MCM2114 static RAM devices used in parallel as a 1K-by-8-bit
+  (1 KiB) memory. MAME maps `$6000-$63FF` mirrored through `$7FFF`, consistent with
+  that capacity.
 - U15 is the TMS9928A VDP. MAME clocks it at 10.738635 MHz, configures 16 KiB VRAM,
   and connects its interrupt output to MC6809 IRQ.
 - MC6809 VDP accesses are decoded at `$4000`/`$4001`, mirrored through `$4FFF` in MAME.
@@ -48,7 +48,7 @@ Tighe's board. `To verify` items require schematic zoom, ROM analysis, or measur
 
 - Exact U9–U12 chip-select equations, polarity, output-enable routing, and address-line
   fanout from a high-resolution W-1283 transcription.
-- Actual RAM population/decoding and all mirrors on Tighe's Vidiot revision.
+- Actual RAM decode mirrors on Tighe's Vidiot revision.
 - Reset timing, bus electrical levels, EPROM access-time requirements, and socket/jumper
   configuration on the physical board.
 - Whether MAME's duplicate PIA IRQ-A hookup is an implementation typo and what the
