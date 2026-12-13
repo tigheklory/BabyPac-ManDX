@@ -6,5 +6,5 @@ if [[ -z "$mame_bin" ]]; then
     echo "MAME not found; set MAME_BIN." >&2
     exit 3
 fi
-rompath=${BPDX_ROMPATH:-$root/roms/original}
+rompath=${BPDX_ROMPATH:-$root/roms}
 set_name=${BPDX_SET:-babypac}
