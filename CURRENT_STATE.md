@@ -18,10 +18,13 @@ Updated 2026-12-12 (America/New_York).
 | Python | 3.13.5 verified |
 | Lua | MAME embedded Lua options verified; standalone Lua CLI absent |
 | Git/GitHub CLI | Git 2.47.3; checksum-verified project-local `gh` 2.107.0, unauthenticated |
-| MAME driver research | Current `byvid.cpp` and `ballysound.cpp` inspected at pinned MAME master commit |
-| Hardware/protocol/One ROM | Initial evidence documents created; event-byte decoding remains unknown |
+| MAME driver research | MAME 0.276 `byvid.cpp` communication implementation correlated with original ROM runtime traces |
+| MPU/Vidiot protocol | Byte-latch handshake, PIA setup, `$F0/$A0` initialization, low-nibble encoding, fast command classes, and ring buffers verified for set 1 |
+| Playfield event traffic | Rebounds -> `D0 A5`; energizers 2 and 3 -> identical `D1 A6 D1`; energizers 1/4 and saucers unresolved in tested state |
+| Protocol tooling/evidence | Reusable MAME Lua tracer, temporary disassembly preparation, annotated excerpts, and ten bounded CSV captures committed |
+| Hardware/One ROM | Initial evidence documents created; physical communication polarity/timing still needs cabinet measurement |
 | Gameplay specification | Preserved in `GAME_DESIGN.md`; no gameplay implementation started |
-| Prompt ledger | Initialized with assignment 0000 |
+| Prompt ledger | Assignments 0000 and 0001 recorded |
 
 ## Material blockers
 
@@ -34,8 +37,13 @@ Updated 2026-12-12 (America/New_York).
    Tighe to run the documented sudo command or provide another writable tool path.
 5. One ROM consolidation needs high-resolution schematic net transcription and
    physical-board verification before any adapter wiring can be recommended.
+6. Original-game prerequisites for energizers 1/4, left/right saucers, and a
+   reproducible pinball-to-video return have not been established.
+7. Physical cabinet polarity and handshake timing have not yet been captured; MAME
+   runtime verification does not establish cabinet compatibility.
 
 ## Not done
 
 No ROM was modified, no gameplay correctness was claimed, no physical hardware was
-touched, no protocol value was invented, and no gameplay feature was implemented.
+touched, no protocol value was invented, no virtual MPU was implemented, and no
+gameplay feature was implemented.

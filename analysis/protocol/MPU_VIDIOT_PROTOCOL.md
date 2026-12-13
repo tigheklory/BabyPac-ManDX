@@ -1,4 +1,26 @@
-# MPU/Vidiot protocol: initial findings
+# MPU/Vidiot protocol research index
+
+The verified Prompt 0001 investigation is documented in
+`docs/design/0001_MPU_VIDIOT_PROTOCOL.md`. It supersedes the initial unknown-state
+notes below and adds annotated ROM excerpts, reproducible MAME instrumentation, CSV
+captures, a command table, and a handshake state machine.
+
+## Verified Prompt 0001 summary
+
+- Startup is a logical MPU `$F0` request and Vidiot `$A0` reply.
+- MPU RAM `$0051` and `$0052` are one-byte pending/received slots using `$FF` as the
+  empty sentinel. Vidiot rings at runtime `$6130` and `$61B0` buffer each direction.
+- The MPU complements an outgoing logical byte's low nibble at `$58CB-$58D4`; MAME
+  0.276 reverses that port polarity with `XOR $0F` before the Vidiot reads it.
+- Rebounds produced logical `D0 A5`. Energizers 2 and 3 both produced `D1 A6 D1`.
+- Energizers 1/4 and the left/right saucers produced no event-correlated transaction
+  under the recorded state and timing. This is bounded negative evidence, not a
+  claim that they never communicate.
+- Return from pinball to video was not reproducibly established.
+
+See `analysis/protocol/captures/0001/README.md` for the machine-readable evidence.
+
+# Historical initial findings
 
 ## Verified transport behavior in current MAME
 

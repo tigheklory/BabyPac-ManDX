@@ -43,3 +43,41 @@ Append-only. Dates use America/New_York.
 - Added `docs/design/ROM_BASELINE_VERIFICATION.md` at Tighe's request, documenting the
   owner-supplied set-1 archive, member hashes, MAME verification, smoke-test limits,
   revision coverage, and design consequences. No prompt ID was allocated.
+
+## 2026-12-12 — Prompt 0001 original MPU/Vidiot protocol
+
+- Re-verified `roms/babypac.zip` and all seven set-1 members before disassembly. The
+  archive remained unchanged at SHA-256
+  `e9048fce81fb549e6bf9e8d8cedc72619b1f4f48cb5ea93f4b511aa5505cfb09`.
+- Built official F9DASM 1.83 source at commit
+  `ba842910cab9b343cb299fe74380950f22f04b70` in ignored project-local storage.
+  Java and Ghidra were absent but did not block MC6800/MC6809 disassembly.
+- Generated full disassemblies only under `/tmp`; committed only compact annotated
+  excerpts for original MPU initialization, queues, polling, transmit/receive,
+  acknowledgment and dispatch, and Vidiot initialization, rings, status interrupt,
+  transmit/receive, fast dispatch and sound selection.
+- Verified the logical `$F0` MPU startup request and `$A0` Vidiot reply at MPU
+  `$53A2-$53CC` and Vidiot `$8123-$8136`.
+- Verified MPU one-byte slots `$0051/$0052`, periodic transport `$58BF-$5917`, and
+  Vidiot 128-byte rings at runtime `$6130/$61B0` serviced by `$A120-$A198`.
+- Determined that MPU `$58CB-$58D4` complements the logical byte's low nibble before
+  the U10 A write. MAME 0.276 `u10_a_w` reverses that port polarity with `XOR $0F`,
+  so the Vidiot reads the original logical value. The exact high-nibble physical net
+  path remains to be transcribed and measured rather than inferred.
+- Added MAME 0.276-compatible Lua API probing and transaction tracing. The tracer
+  observes MPU U10/U11, Vidiot U7 and the latch window, and drives only authentic
+  named switch inputs; it never writes invented bytes to CPU memory.
+- Captured startup, coin/start, each isolated energizer, each isolated saucer and two
+  saucer-prerequisite probes as bounded CSV evidence.
+- Observed Rebounds produce logical `D0 A5`. Observed energizers 2 and 3 both produce
+  logical `D1 A6 D1`, proving those two inputs are not distinguishable from those
+  transactions alone. Energizers 1/4 and both saucers produced no event-correlated
+  transaction in the tested state; this is bounded negative evidence.
+- Could not reproducibly establish the original saucer-ready condition or return from
+  pinball to video. No event byte or prerequisite was invented to fill that gap.
+- Documented PIA settings, handshake state machines, command classes, verified ROM
+  addresses, capture integrity hashes, unresolved questions, and the recommended
+  authentic-state/cabinet-measurement follow-up in
+  `docs/design/0001_MPU_VIDIOT_PROTOCOL.md`.
+- Did not modify gameplay, implement a virtual MPU, touch cabinet hardware, or claim
+  that emulator automation establishes physical compatibility.
