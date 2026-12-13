@@ -70,6 +70,26 @@ Override `MAME_BIN` to compare a different Linux or Windows MAME build. Scripted
 will live under `tests/mame`; no test may bypass the MPU/Vidiot interface and then be
 presented as a protocol result.
 
+## Automated Vidiot decompilation
+
+Run the fully local MC6809 analysis and documentation export with:
+
+```sh
+make decompile-vidiot
+```
+
+The command verifies `roms/babypac.zip`, prepares the 32 KiB image temporarily,
+imports it at `$8000` with `6809:BE:16:default`, seeds the original memory map and
+vectors, and processes the persistent ignored Ghidra project until function discovery
+stabilizes. It uses all detected CPUs by default; set `BPDX_GHIDRA_WORKERS` to cap it.
+
+Set `GHIDRA_INSTALL_DIR` and `JAVA_HOME` only when automatic discovery under
+`$HOME/tools` is not appropriate. Generated C, reports and logs are under
+`artifacts/ghidra/vidiot-set1/`; the incremental database is under `.ghidra/projects/`.
+Both are ignored and must not be committed. See
+`docs/design/0007_AUTOMATED_VIDIOT_DECOMPILATION.md` for the output schema, measured
+results and limitations.
+
 ## Git while `.git` is managed read-only
 
 Use `./tools/git-local.sh status` and other normal subcommands. When the empty mounted

@@ -81,3 +81,42 @@ Append-only. Dates use America/New_York.
   `docs/design/0001_MPU_VIDIOT_PROTOCOL.md`.
 - Did not modify gameplay, implement a virtual MPU, touch cabinet hardware, or claim
   that emulator automation establishes physical compatibility.
+
+## 2026-12-13 — Prompt 0007 automated Vidiot decompilation
+
+- Read the existing project policy, Prompt 0001 protocol evidence, verified ROM
+  preparation code, F9DASM annotations, build instructions and current repository
+  state before changing the build.
+- Evaluated `totekuh/ghidra-decomp` and `clearbluejar/ghidrecomp`. Selected native
+  Ghidra headless because the installed API directly supports the required multi-vector
+  seeding, Vidiot memory map, persistent annotations and parallel decompilation without
+  an additional PyGhidra package.
+- Added `make decompile-vidiot`, using the existing archive/member verification and
+  temporary ROM preparation. The original archive remained unchanged at SHA-256
+  `e9048fce81fb549e6bf9e8d8cedc72619b1f4f48cb5ea93f4b511aa5505cfb09`.
+- Imported the prepared 32 KiB image at `$8000` as `6809:BE:16:default`, modeled the
+  latch, U7 PIA, TMS9928A, mirrored RAM and ROM windows, and defined all eight vector
+  words and targets.
+- Marked hardware I/O blocks volatile. This was necessary for Ghidra C to retain both
+  sound-selection port writes at `$8502` and all PIA/TMS writes at `$8091`.
+- Added idempotent verified symbol/comment seeding. Existing user-defined primary
+  symbols and non-empty comments are preserved in the ignored persistent Ghidra
+  project on subsequent runs.
+- Used Ghidra's `-max-cpu` analysis setting and `ParallelDecompiler`; validation used
+  all 24 detected CPUs.
+- Added convergence handling after observing first-pass discovery grow from 88 to 110
+  functions on the next pass. A clean command now continues until two consecutive
+  passes agree or fails after four passes.
+- Clean validation stabilized at 110 functions: all 110 generated C successfully and
+  none failed. Ghidra classified 13,699 instruction bytes, 801 defined-data bytes and
+  18,268 unclassified bytes, totaling the 32,768-byte ROM.
+- Measured final clean-pass analysis/export times of 12.153762/4.809151,
+  5.621491/4.934889 and 4.087837/4.969431 seconds with the physical/mirrored RAM
+  model; the clean command took 50.284 seconds end to end. A stable incremental
+  command took 15.014 seconds.
+- Spot-checked `$8091`, `$8123`, `$8502`, `$8A3A`, `$8A52`, `$A01F` and `$A120`
+  against F9DASM and the existing original-instruction annotations. Recorded the
+  known false indirect-call rendering of the `PULS PC` return idiom.
+- Kept original ROMs, prepared images, complete F9DASM output, decompiled C, Ghidra
+  databases, toolchains and logs out of Git. No gameplay or production ROM code was
+  changed.

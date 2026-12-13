@@ -6,9 +6,11 @@ Append-only. IDs are allocated by Tighe, never by an agent.
 |---|---|---|---|
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0000` | 2026-12-12 | Project initialization, development environment, and technical foundation | Completed with recorded blockers |
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0001` | 2026-12-12 | Original MPU/Vidiot protocol reverse engineering with ROM and controlled MAME evidence | Completed with saucer prerequisites and remaining command semantics recorded as unresolved |
+| `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0007` | 2026-12-13 | Fully local automated Ghidra decompilation pipeline for the set-1 MC6809 Vidiot ROM | Completed with stable measured export and documented decompiler limitations |
 
 The next prompt ID identified by Tighe's assignment is `0001`. This statement does
 not allocate or consume that ID.
 
 Prompt `0001` was subsequently allocated by Tighe and recorded above. No later prompt
-ID has been allocated in this ledger.
+ID was allocated here until Tighe supplied prompt `0007`; IDs `0002` through `0006`
+are not inferred or allocated by this entry.

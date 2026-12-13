@@ -1,4 +1,4 @@
-.PHONY: env roms mame-verify mame mame-debug smoke
+.PHONY: env roms mame-verify mame mame-debug smoke decompile-vidiot
 
 env:
 	./tools/verify-env.sh
@@ -17,3 +17,6 @@ mame-debug:
 
 smoke:
 	./tools/mame/smoke.sh
+
+decompile-vidiot:
+	./tools/analysis/decompile-vidiot.sh

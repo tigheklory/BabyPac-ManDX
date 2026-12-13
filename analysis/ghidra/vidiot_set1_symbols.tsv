@@ -1,0 +1,32 @@
+# address	kind	name	comment
+0000	label	MPU_LATCH_WINDOW	Bidirectional MPU/Vidiot data latch window.
+2000	label	U7_PIA_PORTA_DDRA	Vidiot U7 port A or DDRA.
+2001	label	U7_PIA_CONTROLA	Vidiot U7 control A.
+2002	label	U7_PIA_PORTB_DDRB	Vidiot U7 port B or DDRB.
+2003	label	U7_PIA_CONTROLB	Vidiot U7 control B.
+4000	label	TMS9928A_DATA	TMS9928A VRAM data port.
+4001	label	TMS9928A_CONTROL	TMS9928A control/status port.
+6000	label	VIDIOT_RAM_BASE	One KiB physical RAM mirrored through $7FFF.
+8010	function	VECTOR_STUB_RESERVED_8010	Vector stub leading to PIA initialization at $8091.
+8013	function	VECTOR_STUB_SWI3_8013	SWI3 vector stub.
+8016	function	VECTOR_STUB_SWI2_8016	SWI2 vector stub.
+8019	function	VECTOR_STUB_FIRQ_8019	FIRQ vector stub.
+801C	function	VECTOR_STUB_IRQ_801C	IRQ vector stub.
+801F	function	VECTOR_STUB_SWI_801F	SWI vector stub.
+8091	function	PIA_INIT_8091	Verified U7 PIA initialization routine.
+8123	label	LINK_INIT_8123	Wait for logical $F0, queue $A0, then wait for $F0 to end.
+8502	function	SOUND_SELECT_8502	Present zero-based sound selection nibbles through U7 port B.
+8A3A	function	DEQUEUE_MPU_8A3A	Blocking dequeue from the MPU-to-Vidiot ring.
+8A52	function	ENQUEUE_MPU_8A52	Blocking enqueue to the Vidiot-to-MPU ring.
+A01F	function	STATUS_IRQ_A01F	Update the low U7 status bits from CA1/CA2 interrupt flags.
+A120	label	VIDIOT_TRANSPORT_A120	Periodic Vidiot-to-MPU transmit and MPU-to-Vidiot receive service.
+E016	function	RESET_E016	MC6809 reset handler target.
+E17C	function	NMI_E17C	MC6809 NMI handler target.
+FFF0	label	VECTOR_RESERVED	Reserved vector word targeting $8010.
+FFF2	label	VECTOR_SWI3	SWI3 vector word targeting $8013.
+FFF4	label	VECTOR_SWI2	SWI2 vector word targeting $8016.
+FFF6	label	VECTOR_FIRQ	FIRQ vector word targeting $8019.
+FFF8	label	VECTOR_IRQ	IRQ vector word targeting $801C.
+FFFA	label	VECTOR_SWI	SWI vector word targeting $801F.
+FFFC	label	VECTOR_NMI	NMI vector word targeting $E17C.
+FFFE	label	VECTOR_RESET	Reset vector word targeting $E016.
