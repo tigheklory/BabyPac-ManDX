@@ -1,0 +1,21 @@
+# address	kind	expected_bytes	evidence
+8658	return	3586	PULS PC,D restores the matching saved registers and caller return address.
+8952	return	3586	PULS PC,D restores the matching saved registers and caller return address.
+89C4	return	3584	PULS PC,B restores the matching saved registers and caller return address.
+8A11	return	3584	PULS PC,B restores the matching saved registers and caller return address.
+8A50	return	3594	PULS PC,X,B returns from the dequeue routine entered through JSR/BSR.
+8A68	return	3590	PULS PC,X returns from the enqueue routine entered through JSR.
+8B72	return	3584	PULS PC,B restores the matching saved registers and caller return address.
+8D7F	return	3586	PULS PC,D restores the matching saved registers and caller return address.
+9053	return	35B6	PULS PC,Y,X,D restores the matching saved registers and caller return address.
+90C7	return	3586	PULS PC,D restores the matching saved registers and caller return address.
+9541	return	3592	PULS PC,X,A restores the matching saved registers and caller return address.
+9552	return	3590	PULS PC,X returns after the indexed subroutine dispatch.
+9662	return	3582	PULS PC,A restores the matching saved register and caller return address.
+9784	return	3586	PULS PC,D restores the matching saved registers and caller return address.
+97B8	return	3586	PULS PC,D restores the matching saved registers and caller return address.
+9801	return	3584	PULS PC,B restores the matching saved register and caller return address.
+BFA6	return	3586	PULS PC,D restores the matching saved registers and caller return address.
+BFEB	return	3586	PULS PC,D restores the matching saved registers and caller return address.
+E332	return	35A6	PULS PC,Y,D restores the matching saved registers and caller return address.
+8786	branch	6E9FFFFE	JMP through the reset vector is a non-returning indirect branch, not a call.

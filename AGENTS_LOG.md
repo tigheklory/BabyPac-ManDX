@@ -120,3 +120,36 @@ Append-only. Dates use America/New_York.
 - Kept original ROMs, prepared images, complete F9DASM output, decompiled C, Ghidra
   databases, toolchains and logs out of Git. No gameplay or production ROM code was
   changed.
+
+## 2026-12-13 — Prompt 0008 MC6809 control-flow analysis
+
+- Preserved the Prompt 0007 main Ghidra project while testing corrections first in a
+  separate project under `/tmp/bpdx-0008-flow-test.O6QV9S/`.
+- Verified that installed Ghidra 12.0.4 models `PULS ... PC` with computed `goto` and
+  models fixed extended `JSR`/`JMP` through computed SLEIGH flow operations.
+- Determined that `$A03D-$BC5A` is an original 7,198-byte IRQ state machine ending in
+  one `RTI`, not an incorrectly merged collection of conventional functions. It was
+  not split.
+- Added an exact-byte manifest for 19 verified `PULS ... PC` returns and the indirect
+  reset-vector jump. The analysis fails on a byte mismatch rather than applying a
+  rule to a different ROM.
+- Added an idempotent post-analysis script that applies supported Ghidra flow
+  overrides, classifies 482 fixed extended calls and 201 fixed extended jumps, and
+  leaves indexed calls and jump tables computed.
+- Corrected reference counts from 50/484 direct/computed calls to 532/1 and from
+  135/229 direct/computed jumps to 336/29. Two computed-call-terminator references
+  remain unchanged.
+- Eliminated all 32 unrecovered-jumptable warnings, including false calls at `$8A50`
+  and `$8A68`; total generated-C warning comments fell from 96 to 26.
+- Ghidra discovered one additional evidence-supported function at `$9036`, a one-byte
+  `RTI` alternate entry targeted by the `$8016/$801F` stubs. F9DASM's linear pass
+  instead consumes `$3B` as the second byte of the instruction at `$9035`.
+- Final stable results were 111 discovered and 111 successfully decompiled functions,
+  zero failures, 13,699 instruction bytes, 801 data bytes and 18,268 unclassified
+  bytes. `$A03D` remained 7,198 instruction bytes.
+- The final one-pass incremental command took 13.638 seconds: 4.267935 seconds of
+  analysis and 4.728943 seconds of export on this host.
+- Re-verified the original archive remained unchanged at SHA-256
+  `e9048fce81fb549e6bf9e8d8cedc72619b1f4f48cb5ea93f4b511aa5505cfb09`.
+- Did not edit generated C, modify the installed Ghidra processor module, classify
+  unknown bytes as code, analyze other CPUs, or change gameplay.

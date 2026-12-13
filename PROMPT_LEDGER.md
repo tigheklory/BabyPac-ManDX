@@ -7,6 +7,7 @@ Append-only. IDs are allocated by Tighe, never by an agent.
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0000` | 2026-12-12 | Project initialization, development environment, and technical foundation | Completed with recorded blockers |
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0001` | 2026-12-12 | Original MPU/Vidiot protocol reverse engineering with ROM and controlled MAME evidence | Completed with saucer prerequisites and remaining command semantics recorded as unresolved |
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0007` | 2026-12-13 | Fully local automated Ghidra decompilation pipeline for the set-1 MC6809 Vidiot ROM | Completed with stable measured export and documented decompiler limitations |
+| `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0008` | 2026-12-13 | Improve automated MC6809 control-flow analysis for the Vidiot ROM | Completed with verified return overrides, corrected fixed-target references and preserved coverage |
 
 The next prompt ID identified by Tighe's assignment is `0001`. This statement does
 not allocate or consume that ID.
@@ -14,3 +15,5 @@ not allocate or consume that ID.
 Prompt `0001` was subsequently allocated by Tighe and recorded above. No later prompt
 ID was allocated here until Tighe supplied prompt `0007`; IDs `0002` through `0006`
 are not inferred or allocated by this entry.
+
+Prompt `0008` was subsequently supplied by Tighe and recorded above.

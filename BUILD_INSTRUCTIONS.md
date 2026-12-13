@@ -90,6 +90,12 @@ Both are ignored and must not be committed. See
 `docs/design/0007_AUTOMATED_VIDIOT_DECOMPILATION.md` for the output schema, measured
 results and limitations.
 
+The pipeline also applies the byte-verified set-1 control-flow rules in
+`analysis/ghidra/vidiot_control_flow.tsv`. Correction details are written to
+`control_flow_corrections.tsv` and `control_flow_correction_stats.json` in the same
+ignored artifact directory. See `docs/design/0008_MC6809_CONTROL_FLOW_ANALYSIS.md`
+for the processor-definition root cause and before/after measurements.
+
 ## Git while `.git` is managed read-only
 
 Use `./tools/git-local.sh status` and other normal subcommands. When the empty mounted

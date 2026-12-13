@@ -8,6 +8,7 @@ project_dir=${BPDX_GHIDRA_PROJECT_DIR:-$project_root/.ghidra/projects}
 project_name=${BPDX_GHIDRA_PROJECT_NAME:-baby_pacman_dx_vidiot_set1_mapped}
 program_name=video_8000.bin
 workers=${BPDX_GHIDRA_WORKERS:-$(nproc)}
+control_flow_version=1
 
 find_ghidra() {
     if [[ -n "${GHIDRA_INSTALL_DIR:-}" && -x "$GHIDRA_INSTALL_DIR/support/analyzeHeadless" ]]; then
@@ -100,6 +101,10 @@ if [[ -f "$project_dir/$project_name.gpr" ]]; then
             "$output_dir/stats.json")
     fi
 fi
+if [[ ! -f "$output_dir/control_flow_version.txt" ]] ||
+        [[ $(tr -d '\r\n' <"$output_dir/control_flow_version.txt") != "$control_flow_version" ]]; then
+    previous_count=
+fi
 
 find "$output_dir" -maxdepth 1 -type f -name 'stats-pass*.json' -delete
 printf 'pass\tmode\tfunctions\tanalysis_seconds\texport_seconds\n' \
@@ -122,6 +127,8 @@ for ((pass = 1; pass <= max_passes; pass++)); do
         -scriptPath "$project_root/tools/ghidra" \
         -preScript SeedVidiot.java \
             "$project_root/analysis/ghidra/vidiot_set1_symbols.tsv" "$timer_file" \
+        -postScript CorrectVidiotControlFlow.java \
+            "$project_root/analysis/ghidra/vidiot_control_flow.tsv" "$output_dir" \
         -postScript ExportVidiot.java "$output_dir" "$timer_file" "$mode" "$workers" \
         -analysisTimeoutPerFile 900 \
         -max-cpu "$workers" \
