@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://baby-pacman-dx.invalid/schema/generated_address_map_v1.schema.json",
+  "title": "Baby Pac-Man DX generated semantic address map v1",
+  "type": "object",
+  "required": ["schema_version", "direction", "build", "mappings", "coverage"],
+  "properties": {
+    "schema_version": {"const": "bpdx.generated-address-map.v1"},
+    "direction": {"enum": ["forward", "reverse"]},
+    "build": {
+      "type": "object",
+      "required": ["spec_id", "spec_sha256", "profile", "source_commit", "input_sha256", "output_sha256"],
+      "properties": {
+        "spec_id": {"type": "string"},
+        "spec_sha256": {"$ref": "#/$defs/sha256"},
+        "profile": {"type": "string"},
+        "source_commit": {"type": "string"},
+        "input_sha256": {"$ref": "#/$defs/sha256"},
+        "output_sha256": {"$ref": "#/$defs/sha256"}
+      },
+      "additionalProperties": true
+    },
+    "mappings": {"type": "array", "items": {"$ref": "#/$defs/mapping"}},
+    "coverage": {
+      "type": "object",
+      "required": ["input_bytes", "input_accounted_bytes", "output_bytes", "output_accounted_bytes", "gaps", "overlaps"],
+      "properties": {
+        "input_bytes": {"type": "integer", "minimum": 0},
+        "input_accounted_bytes": {"type": "integer", "minimum": 0},
+        "output_bytes": {"type": "integer", "minimum": 0},
+        "output_accounted_bytes": {"type": "integer", "minimum": 0},
+        "gaps": {"type": "array"},
+        "overlaps": {"type": "array"}
+      },
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "endpoint": {
+      "type": ["object", "null"],
+      "properties": {
+        "cpu": {"type": "string"},
+        "address_space": {"type": "string"},
+        "start": {"type": "string", "pattern": "^0x[0-9A-Fa-f]+$"},
+        "end_exclusive": {"type": "string", "pattern": "^0x[0-9A-Fa-f]+$"}
+      },
+      "required": ["cpu", "address_space", "start", "end_exclusive"],
+      "additionalProperties": true
+    },
+    "mapping": {
+      "type": "object",
+      "required": ["mapping_id", "semantic_symbol", "classification", "cardinality", "original", "destination", "feature_id", "rationale"],
+      "properties": {
+        "mapping_id": {"type": "string"},
+        "semantic_symbol": {"type": "string"},
+        "classification": {"enum": ["unchanged", "relocated", "re-encoded", "modified", "replaced", "removed", "added", "duplicated", "padding"]},
+        "cardinality": {"enum": ["one_to_one", "one_to_many", "many_to_one"]},
+        "original": {"$ref": "#/$defs/endpoint"},
+        "destination": {"$ref": "#/$defs/endpoint"},
+        "feature_id": {"type": ["string", "null"]},
+        "rationale": {"type": "string"}
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

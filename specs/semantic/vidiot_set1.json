@@ -1,0 +1,104 @@
+{
+  "$schema": "schema/semantic_spec_v1.schema.json",
+  "schema_version": "bpdx.semantic-spec.v1",
+  "spec_id": "baby-pacman-vidiot-set1",
+  "description": "Canonical semantic build specification for the original Bally Baby Pac-Man set-1 Vidiot program.",
+  "identity": {
+    "rom_revision": "Bally Baby Pac-Man set 1",
+    "mame_set": "babypac",
+    "cpu": "vidiot_mc6809",
+    "address_space": "program",
+    "cpu_start": "0x8000",
+    "cpu_end_exclusive": "0x10000",
+    "archive": {
+      "filename": "babypac.zip",
+      "sha256": "e9048fce81fb549e6bf9e8d8cedc72619b1f4f48cb5ea93f4b511aa5505cfb09"
+    },
+    "combined_image": {
+      "filename": "video_8000.bin",
+      "size": 32768,
+      "sha256": "78be881c35477f75d534e59b108a2954d580565b41b277818dc250e0b30c1f9e"
+    }
+  },
+  "members": [
+    {
+      "socket": "U9",
+      "filename": "891-16-u09.764",
+      "cpu_start": "0x8000",
+      "cpu_end_exclusive": "0xA000",
+      "image_offset": "0x0000",
+      "size": 8192,
+      "sha256": "b80e79a5661d4cef39d6956d216b47646814a79d0e1aff111033681b91cc9810",
+      "semantic_symbol": "VIDIOT_SET1_U9"
+    },
+    {
+      "socket": "U10",
+      "filename": "891-11-u10.764",
+      "cpu_start": "0xA000",
+      "cpu_end_exclusive": "0xC000",
+      "image_offset": "0x2000",
+      "size": 8192,
+      "sha256": "ec0986073df17adcb9a38a77a9d5e7a8294def9b0144adaa14942335a145e379",
+      "semantic_symbol": "VIDIOT_SET1_U10"
+    },
+    {
+      "socket": "U11",
+      "filename": "891-05-u11.764",
+      "cpu_start": "0xC000",
+      "cpu_end_exclusive": "0xE000",
+      "image_offset": "0x4000",
+      "size": 8192,
+      "sha256": "dbf6327e882b3c764225c09fa4ab1f5a783ab7cda87da0eba0f2be8e3d0a9852",
+      "semantic_symbol": "VIDIOT_SET1_U11"
+    },
+    {
+      "socket": "U12",
+      "filename": "891-06-u12.764",
+      "cpu_start": "0xE000",
+      "cpu_end_exclusive": "0x10000",
+      "image_offset": "0x6000",
+      "size": 8192,
+      "sha256": "3addad9cbcdc90534633bb4c18bd84795d370b4b5451166d448037f0663e04dc",
+      "semantic_symbol": "VIDIOT_SET1_U12"
+    }
+  ],
+  "profiles": {
+    "stock": {
+      "inherits": null,
+      "description": "Byte-identical, independently preserved original Bally set-1 Vidiot image.",
+      "features": ["stock_baseline"],
+      "planned_features": [],
+      "replacements": []
+    },
+    "classic_plus": {
+      "inherits": "stock",
+      "description": "Original gameplay plus future arcade-derived Namco ghost movement and native TMS ghost colors.",
+      "features": [],
+      "planned_features": ["namco_ghost_movement", "native_tms_ghost_colors"],
+      "replacements": []
+    },
+    "dx": {
+      "inherits": "classic_plus",
+      "description": "Full Baby Pac-Man DX enhancement profile; currently an empty modification profile.",
+      "features": [],
+      "planned_features": ["baby_pacman_dx"],
+      "replacements": []
+    }
+  },
+  "classifications": [
+    "unchanged",
+    "relocated",
+    "re-encoded",
+    "modified",
+    "replaced",
+    "removed",
+    "added",
+    "duplicated",
+    "padding"
+  ],
+  "relocation": {
+    "schema_reserved": true,
+    "implemented": false,
+    "policy": "Length-changing transformations and reference relocation must be rejected until an MC6809-aware relocation stage proves every affected reference."
+  }
+}

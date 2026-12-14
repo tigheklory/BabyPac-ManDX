@@ -25,10 +25,11 @@ Updated 2026-12-14 (America/New_York).
 | Vidiot decompilation | `make decompile-vidiot` preserves an incremental project; verified control-flow and `$835F` setup-dispatch recovery produce 115/115 C exports with zero failures, 13,966 executable bytes, 812 data bytes and 17,990 unclassified bytes |
 | Ghost movement discovery | Four records at `$6015-$6024`, four inlined update blocks, shared movement helpers, direction encoding, timing fields and ten-byte maze-record access verified for set 1 |
 | Normal ghost targeting | All four ghosts target the player/reference coordinate; ghosts 0-2 rotate different axis priorities and ghost 3 applies stronger reverse rejection; synthetic special-mode reference remains separated |
+| Semantic ROM builds | `stock`, `classic_plus` and `dx` deterministically reproduce the set-1 U9-U12 image byte-for-byte; complete forward/reverse maps, per-byte provenance, difference reports and fixed-size replacement checks are operational |
 | Automated code/data discovery | Heuristic Code Finder compiled but was rejected after an isolated run selected the wrong platform, added verified data false positives and failed on 16-bit address overflow; persistent project unchanged |
 | Hardware/One ROM | Initial evidence documents created; physical communication polarity/timing still needs cabinet measurement |
 | Gameplay specification | Preserved in `GAME_DESIGN.md`; no gameplay implementation started |
-| Prompt ledger | Tighe-supplied assignments 0000, 0001, 0007 through 0010, and 0012 through 0014 recorded; intervening IDs were not inferred |
+| Prompt ledger | Tighe-supplied assignments 0000, 0001, 0007 through 0010, and 0012 through 0015 recorded; intervening IDs were not inferred |
 
 ## Material blockers
 
@@ -43,9 +44,12 @@ Updated 2026-12-14 (America/New_York).
    reproducible pinball-to-video return have not been established.
 5. Physical cabinet polarity and handshake timing have not yet been captured; MAME
    runtime verification does not establish cabinet compatibility.
+6. Variable-length MC6809 relocation and comprehensive reference repair are not
+   implemented; the semantic builder rejects such transformations.
 
 ## Not done
 
-No ROM was modified, no gameplay correctness was claimed, no physical hardware was
-touched, no protocol value was invented, no virtual MPU was implemented, and no
-gameplay feature was implemented.
+No production ROM profile was modified, no gameplay correctness was claimed, no physical
+hardware was touched, no protocol value was invented, no virtual MPU was implemented,
+and no gameplay feature was implemented. The only changed-byte exercise uses independent
+synthetic fixture bytes.

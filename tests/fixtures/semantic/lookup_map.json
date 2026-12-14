@@ -1,0 +1,132 @@
+{
+  "schema_version": "bpdx.generated-address-map.v1",
+  "direction": "forward",
+  "build": {
+    "spec_id": "semantic-lookup-fixture",
+    "spec_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "profile": "fixture",
+    "source_commit": "fixture",
+    "input_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "output_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+  },
+  "coverage": {
+    "input_bytes": 20,
+    "input_accounted_bytes": 20,
+    "output_bytes": 22,
+    "output_accounted_bytes": 22,
+    "gaps": [],
+    "overlaps": []
+  },
+  "mappings": [
+    {
+      "mapping_id": "unchanged",
+      "semantic_symbol": "UNCHANGED_RANGE",
+      "classification": "unchanged",
+      "cardinality": "one_to_one",
+      "original": {"cpu": "fixture_cpu", "address_space": "program", "start": "0x1000", "end_exclusive": "0x1004"},
+      "destination": {"cpu": "fixture_cpu", "address_space": "program", "start": "0x2000", "end_exclusive": "0x2004"},
+      "feature_id": null,
+      "rationale": "Fixture identity mapping."
+    },
+    {
+      "mapping_id": "relocated",
+      "semantic_symbol": "RELOCATED_RANGE",
+      "classification": "relocated",
+      "cardinality": "one_to_one",
+      "original": {"cpu": "fixture_cpu", "address_space": "program", "start": "0x1004", "end_exclusive": "0x1008"},
+      "destination": {"cpu": "fixture_cpu", "address_space": "program", "start": "0x3000", "end_exclusive": "0x3004"},
+      "feature_id": "fixture_relocation",
+      "rationale": "Fixture relocated mapping."
+    },
+    {
+      "mapping_id": "removed",
+      "semantic_symbol": "REMOVED_RANGE",
+      "classification": "removed",
+      "cardinality": "one_to_one",
+      "original": {"cpu": "fixture_cpu", "address_space": "program", "start": "0x1008", "end_exclusive": "0x100A"},
+      "destination": null,
+      "feature_id": "fixture_removal",
+      "rationale": "Fixture removed mapping."
+    },
+    {
+      "mapping_id": "added",
+      "semantic_symbol": "ADDED_RANGE",
+      "classification": "added",
+      "cardinality": "one_to_one",
+      "original": null,
+      "destination": {"cpu": "fixture_cpu", "address_space": "program", "start": "0x4000", "end_exclusive": "0x4002"},
+      "feature_id": "fixture_addition",
+      "rationale": "Fixture added mapping."
+    },
+    {
+      "mapping_id": "duplicated-a",
+      "semantic_symbol": "DUPLICATED_RANGE",
+      "classification": "duplicated",
+      "cardinality": "one_to_many",
+      "original": {"cpu": "fixture_cpu", "address_space": "program", "start": "0x100A", "end_exclusive": "0x100C"},
+      "destination": {"cpu": "fixture_cpu", "address_space": "program", "start": "0x5000", "end_exclusive": "0x5002"},
+      "feature_id": "fixture_duplication",
+      "rationale": "First fixture duplicate."
+    },
+    {
+      "mapping_id": "duplicated-b",
+      "semantic_symbol": "DUPLICATED_RANGE",
+      "classification": "duplicated",
+      "cardinality": "one_to_many",
+      "original": {"cpu": "fixture_cpu", "address_space": "program", "start": "0x100A", "end_exclusive": "0x100C"},
+      "destination": {"cpu": "fixture_cpu", "address_space": "program", "start": "0x6000", "end_exclusive": "0x6002"},
+      "feature_id": "fixture_duplication",
+      "rationale": "Second fixture duplicate."
+    },
+    {
+      "mapping_id": "many-to-one-a",
+      "semantic_symbol": "MERGED_RANGE",
+      "classification": "re-encoded",
+      "cardinality": "many_to_one",
+      "original": {"cpu": "fixture_cpu", "address_space": "program", "start": "0x100C", "end_exclusive": "0x100E"},
+      "destination": {"cpu": "fixture_cpu", "address_space": "program", "start": "0x7000", "end_exclusive": "0x7002"},
+      "feature_id": "fixture_merge",
+      "rationale": "First source of an ambiguous reverse mapping."
+    },
+    {
+      "mapping_id": "many-to-one-b",
+      "semantic_symbol": "MERGED_RANGE",
+      "classification": "re-encoded",
+      "cardinality": "many_to_one",
+      "original": {"cpu": "fixture_cpu", "address_space": "program", "start": "0x1010", "end_exclusive": "0x1012"},
+      "destination": {"cpu": "fixture_cpu", "address_space": "program", "start": "0x7000", "end_exclusive": "0x7002"},
+      "feature_id": "fixture_merge",
+      "rationale": "Second source of an ambiguous reverse mapping."
+    },
+    {
+      "mapping_id": "modified",
+      "semantic_symbol": "MODIFIED_RANGE",
+      "classification": "modified",
+      "cardinality": "one_to_one",
+      "original": {"cpu": "fixture_cpu", "address_space": "program", "start": "0x1012", "end_exclusive": "0x1014"},
+      "destination": {"cpu": "fixture_cpu", "address_space": "program", "start": "0x8000", "end_exclusive": "0x8002"},
+      "feature_id": "fixture_change",
+      "rationale": "Fixture modified range."
+    },
+    {
+      "mapping_id": "replaced",
+      "semantic_symbol": "REPLACED_RANGE",
+      "classification": "replaced",
+      "cardinality": "one_to_one",
+      "original": {"cpu": "fixture_cpu", "address_space": "program", "start": "0x1014", "end_exclusive": "0x1016"},
+      "destination": {"cpu": "fixture_cpu", "address_space": "program", "start": "0x9000", "end_exclusive": "0x9002"},
+      "feature_id": "fixture_replace",
+      "rationale": "Fixture replaced range."
+    },
+    {
+      "mapping_id": "padding",
+      "semantic_symbol": "PADDING_RANGE",
+      "classification": "padding",
+      "cardinality": "one_to_one",
+      "original": null,
+      "destination": {"cpu": "fixture_cpu", "address_space": "program", "start": "0xA000", "end_exclusive": "0xA002"},
+      "feature_id": "fixture_padding",
+      "rationale": "Fixture padding range."
+    }
+  ]
+}

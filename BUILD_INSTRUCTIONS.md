@@ -96,6 +96,43 @@ The pipeline also applies the byte-verified set-1 control-flow rules in
 ignored artifact directory. See `docs/design/0008_MC6809_CONTROL_FLOW_ANALYSIS.md`
 for the processor-definition root cause and before/after measurements.
 
+## Semantic Vidiot ROM builds
+
+The permanent semantic builder consumes only the verified owner-supplied set-1
+archive and emits generated artifacts under the ignored `artifacts/semantic/`
+directory. Build one profile or validate all three profiles with:
+
+```sh
+make semantic-stock
+make semantic-classic-plus
+make semantic-dx
+make semantic-validate
+```
+
+`semantic-validate` runs the isolated fixture suite, builds `stock`, `classic_plus`
+and `dx` twice, compares every generated artifact for determinism, verifies the
+four U9-U12 members byte-for-byte, accounts for every byte, and confirms that the
+input archive hash did not change. The current Classic+ and DX profiles contain no
+modifications, so all three combined outputs have the original SHA-256
+`78be881c35477f75d534e59b108a2954d580565b41b277818dc250e0b30c1f9e`.
+
+Look up an original address in a generated map, or reverse a destination address:
+
+```sh
+python3 tools/semantic/rom_remapper.py lookup \
+  --map artifacts/semantic/dx --direction forward --address 0xA01F
+python3 tools/semantic/rom_remapper.py lookup \
+  --map artifacts/semantic/dx --direction reverse --address 0xA01F
+```
+
+The v1 builder implements only fixed-size, in-place replacements with exact original-
+byte preconditions. Length-changing relocation is represented by the map schema but
+is rejected until an MC6809-aware reference-relocation stage exists. LWASM-authored
+replacement objects can be consumed as hash-pinned file sources; the empty profiles
+do not invoke the assembler. See
+`docs/design/0015_SEMANTIC_ROM_REMAPPER_FOUNDATION.md` for the schemas, artifacts and
+guarantees.
+
 ## Git while `.git` is managed read-only
 
 Use `./tools/git-local.sh status` and other normal subcommands. When the empty mounted

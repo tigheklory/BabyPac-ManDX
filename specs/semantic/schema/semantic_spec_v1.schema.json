@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://baby-pacman-dx.invalid/schema/semantic_spec_v1.schema.json",
+  "title": "Baby Pac-Man DX semantic ROM specification v1",
+  "type": "object",
+  "required": ["schema_version", "spec_id", "identity", "members", "profiles", "classifications", "relocation"],
+  "properties": {
+    "schema_version": {"const": "bpdx.semantic-spec.v1"},
+    "spec_id": {"type": "string", "minLength": 1},
+    "description": {"type": "string"},
+    "identity": {
+      "type": "object",
+      "required": ["rom_revision", "mame_set", "cpu", "address_space", "cpu_start", "cpu_end_exclusive", "archive", "combined_image"],
+      "properties": {
+        "rom_revision": {"type": "string"},
+        "mame_set": {"type": "string"},
+        "cpu": {"type": "string"},
+        "address_space": {"type": "string"},
+        "cpu_start": {"$ref": "#/$defs/hexAddress"},
+        "cpu_end_exclusive": {"$ref": "#/$defs/hexAddress"},
+        "archive": {"$ref": "#/$defs/hashedFile"},
+        "combined_image": {
+          "allOf": [
+            {"$ref": "#/$defs/hashedFile"},
+            {"type": "object", "required": ["size"], "properties": {"size": {"type": "integer", "minimum": 1}}}
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "members": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["socket", "filename", "cpu_start", "cpu_end_exclusive", "image_offset", "size", "sha256", "semantic_symbol"],
+        "properties": {
+          "socket": {"type": "string"},
+          "filename": {"type": "string"},
+          "cpu_start": {"$ref": "#/$defs/hexAddress"},
+          "cpu_end_exclusive": {"$ref": "#/$defs/hexAddress"},
+          "image_offset": {"$ref": "#/$defs/hexAddress"},
+          "size": {"type": "integer", "minimum": 1},
+          "sha256": {"$ref": "#/$defs/sha256"},
+          "semantic_symbol": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "profiles": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["inherits", "description", "features", "planned_features", "replacements"],
+        "properties": {
+          "inherits": {"type": ["string", "null"]},
+          "description": {"type": "string"},
+          "features": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+          "planned_features": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+          "replacements": {"type": "array", "items": {"$ref": "#/$defs/replacement"}}
+        },
+        "additionalProperties": false
+      }
+    },
+    "classifications": {"type": "array", "items": {"enum": ["unchanged", "relocated", "re-encoded", "modified", "replaced", "removed", "added", "duplicated", "padding"]}, "uniqueItems": true},
+    "relocation": {
+      "type": "object",
+      "required": ["schema_reserved", "implemented", "policy"],
+      "properties": {
+        "schema_reserved": {"const": true},
+        "implemented": {"const": false},
+        "policy": {"type": "string"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "hexAddress": {"type": "string", "pattern": "^0x[0-9A-Fa-f]+$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "hashedFile": {
+      "type": "object",
+      "required": ["filename", "sha256"],
+      "properties": {"filename": {"type": "string"}, "sha256": {"$ref": "#/$defs/sha256"}},
+      "additionalProperties": true
+    },
+    "replacement": {
+      "type": "object",
+      "required": ["id", "semantic_symbol", "classification", "feature_id", "rationale", "original", "destination", "expected_hex", "source"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "semantic_symbol": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"},
+        "classification": {"enum": ["modified", "replaced", "re-encoded"]},
+        "feature_id": {"type": "string", "minLength": 1},
+        "rationale": {"type": "string", "minLength": 1},
+        "original": {"$ref": "#/$defs/cpuRange"},
+        "destination": {"$ref": "#/$defs/cpuRange"},
+        "expected_hex": {"type": "string", "pattern": "^(?:[0-9A-Fa-f]{2})+$"},
+        "source": {
+          "oneOf": [
+            {"type": "object", "required": ["kind", "hex"], "properties": {"kind": {"const": "inline_hex"}, "hex": {"type": "string", "pattern": "^(?:[0-9A-Fa-f]{2})+$"}}, "additionalProperties": false},
+            {"type": "object", "required": ["kind", "path", "sha256"], "properties": {"kind": {"const": "file"}, "path": {"type": "string"}, "sha256": {"$ref": "#/$defs/sha256"}, "offset": {"type": "integer", "minimum": 0}, "length": {"type": "integer", "minimum": 1}}, "additionalProperties": false}
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "cpuRange": {
+      "type": "object",
+      "required": ["cpu", "address_space", "start", "end_exclusive"],
+      "properties": {
+        "cpu": {"type": "string"},
+        "address_space": {"type": "string"},
+        "start": {"$ref": "#/$defs/hexAddress"},
+        "end_exclusive": {"$ref": "#/$defs/hexAddress"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": true
+}

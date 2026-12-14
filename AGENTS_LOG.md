@@ -266,3 +266,35 @@ Append-only. Dates use America/New_York.
   `e9048fce81fb549e6bf9e8d8cedc72619b1f4f48cb5ea93f4b511aa5505cfb09`.
 - Did not edit generated C, modify gameplay, implement replacement AI, or infer
   frightened/returning-eyes semantics from normal-play evidence.
+
+## 2026-12-14 — Prompt 0015 semantic ROM remapper foundation
+
+- Inspected Rastan's real spec-driven postpatch and address-map implementation,
+  including `rastan_direct_remap.json`, `relocations.json`, segment overlay/finalization
+  in `postpatch_startup_rom.py`, and its generated complete address map. Reused the
+  proven spec/emission/coverage principles locally without a runtime dependency.
+- Added versioned semantic specification and generated-map schemas. Immutable set-1
+  MC6809 CPU addresses plus revision/hash are canonical; CPU addresses, socket offsets,
+  combined offsets and other hardware address spaces remain distinct.
+- Established `stock`, `classic_plus` and `dx` profile inheritance. Classic+ and DX
+  contain no modifications. Recorded future One ROM selection and coordinated sound-ROM
+  selection requirements while preserving an independent stock image.
+- Implemented deterministic Python builds, correct U9-U12 splitting, forward and reverse
+  range maps, per-byte JSONL provenance, difference reports, manifests and human audits.
+- Implemented fixed-size in-place replacements with exact original-byte preconditions,
+  hash-pinned file or inline sources, stable symbols, feature IDs and rationales.
+  Length-changing or moved ranges fail as unresolved relocation.
+- Added lookup support for range interiors and an isolated fixture covering all nine
+  classifications, one-to-one, one-to-many, many-to-one, added, removed, duplicated and
+  ambiguous reverse mappings.
+- The four-test synthetic suite passed and proved failure on overlap, wrong expected
+  bytes, out-of-range replacement, incompatible archive hash, unresolved relocation and
+  undeclared output differences.
+- `make semantic-validate` built all three production profiles twice. Every artifact was
+  deterministic; each profile accounted for 32,768 input and output bytes, changed zero
+  bytes, split four byte-identical 8 KiB members, and produced combined SHA-256
+  `78be881c35477f75d534e59b108a2954d580565b41b277818dc250e0b30c1f9e`.
+- Re-verified the original archive remained unchanged at SHA-256
+  `e9048fce81fb549e6bf9e8d8cedc72619b1f4f48cb5ea93f4b511aa5505cfb09`.
+- Did not implement gameplay, ghost AI, graphics, sound, a startup menu, One ROM firmware,
+  free-space inference or variable-length MC6809 relocation.

@@ -35,3 +35,16 @@ board reset or otherwise safe during USB programming.
 
 Ordinary four-EPROM output remains the compatibility baseline. Banking or expansion is
 a later design decision, not a current capability.
+
+## Future startup selection requirement
+
+A future One ROM design must offer startup selection among `stock`, `classic_plus`,
+and `dx`. The byte-identical stock image remains independently preserved and must not
+be reconstructed from either enhanced profile or hidden behind a mandatory menu patch.
+Selection firmware, bank layout, input mechanism, reset behavior, and cabinet-safe
+electrical design remain unimplemented.
+
+If a selected profile eventually requires a different U29 program, startup selection
+must coordinate the Vidiot bank with the matching sound-ROM selection. U29 remains a
+separate MC6803 address space and electrical bus; the semantic Vidiot builder does not
+presently build, bank, or select it.

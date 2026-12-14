@@ -13,6 +13,7 @@ Append-only. IDs are allocated by Tighe, never by an agent.
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0012` | 2026-12-13 | Discover the original set-1 ghost movement system | Completed with verified actor records, movement blocks, maze selection helpers and unresolved mode semantics documented |
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0013` | 2026-12-14 | Decode the original normal ghost targeting algorithms | Completed through the focused continuation in Prompt 0014 |
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0014` | 2026-12-14 | Continue and complete the interrupted Prompt 0013 targeting analysis | Completed with verified per-ghost priority, timing, reversal and shared-reference behavior documented |
+| `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0015` | 2026-12-14 | Establish the permanent semantic ROM remapper foundation and three byte-identical profiles | Completed with deterministic builds, complete provenance/maps, fixed-size replacement checks and isolated fixtures |
 
 The next prompt ID identified by Tighe's assignment is `0001`. This statement does
 not allocate or consume that ID.
@@ -29,3 +30,5 @@ Prompt `0012` was subsequently supplied by Tighe and recorded above. Prompt `001
 was not inferred or allocated by this entry.
 
 Prompts `0013` and `0014` were subsequently supplied by Tighe and recorded above.
+
+Prompt `0015` was subsequently supplied by Tighe and recorded above.

@@ -41,6 +41,10 @@ one 1K-by-8-bit (1 KiB) RAM. This is consistent with MAME's 1 KiB window.
 - `tests/`: protocol traces and scripted scenarios; test success is not hardware proof.
 - `analysis/`: evidence, source provenance, hypotheses, and unresolved questions.
 - `builds/`: ignored, sequential immutable outputs with manifests and hashes.
+- `specs/semantic/`: versioned canonical ROM identity, profile inheritance and
+  machine-readable semantic/map schemas.
+- `tools/semantic/`: deterministic build, byte provenance, difference auditing and
+  bidirectional address lookup.
 
 ## Build invariant
 
@@ -48,3 +52,22 @@ An authorized original ROM set is immutable input. Authored objects and explicit
 patches are applied to copies in a new build directory. A build manifest records
 source revision, input revision/hashes, build number, outputs, and test results.
 Complete ROM images are never committed or distributed.
+
+## Semantic build model
+
+Immutable set-1 MC6809 CPU addresses are canonical identities. `stock`,
+`classic_plus`, and `dx` share one semantic specification; Classic+ inherits stock,
+and DX inherits Classic+. Generated mappings keep CPU program addresses, combined-
+image offsets, socket member offsets, RAM/hardware/VRAM identities, and future device
+address spaces distinct rather than treating every number as a generic address.
+
+Every original and output byte must have explicit provenance. Unknown original bytes
+remain `unchanged`; they are never inferred to be padding or free space. Fixed-size
+changes require exact expected bytes, an authored source location, a feature ID and a
+rationale. Any overlap, input hash mismatch, uncovered output, undeclared difference,
+or currently unresolved relocation fails the build.
+
+The version-1 map vocabulary reserves `relocated`, `re-encoded`, `modified`,
+`replaced`, `removed`, `added`, `duplicated`, and `padding`, including one-to-one,
+one-to-many and many-to-one relationships. Only unchanged copying and evidence-checked
+fixed-size `modified`/`replaced`/`re-encoded` transformations are executable today.
