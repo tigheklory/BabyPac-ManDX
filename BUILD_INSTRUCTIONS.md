@@ -127,11 +127,35 @@ python3 tools/semantic/rom_remapper.py lookup \
 
 The v1 builder implements only fixed-size, in-place replacements with exact original-
 byte preconditions. Length-changing relocation is represented by the map schema but
-is rejected until an MC6809-aware reference-relocation stage exists. LWASM-authored
+is rejected in production profiles until a complete original reference manifest exists.
+The Prompt 0017 MC6809 relocation engine is available for evidence-complete fixtures.
+LWASM-authored
 replacement objects can be consumed as hash-pinned file sources; the empty profiles
 do not invoke the assembler. See
 `docs/design/0015_SEMANTIC_ROM_REMAPPER_FOUNDATION.md` for the schemas, artifacts and
 guarantees.
+
+Validate the native MC6809 variable-layout engine independently with:
+
+```sh
+make semantic-relocation-validate
+```
+
+This assembles an original and expected fixture with LWASM, applies a `+2/-2` reflow,
+repairs declared branches, absolute/PCR references, pointer/dispatch tables and vectors,
+then uses F9DASM as an independent instruction reference. Generated results are under
+`artifacts/semantic/mc6809-relocation-fixture/`.
+
+After `make decompile-vidiot`, audit whether original-ROM evidence is sufficient for a
+production relocation:
+
+```sh
+make semantic-relocation-readiness
+```
+
+The current result is deliberately blocked: 17,990 original bytes remain unclassified,
+so no complete original reference inventory or free-space claim is possible. Details are
+in `docs/design/0017_MC6809_SEMANTIC_REMAPPER_PORT.md`.
 
 ## Git while `.git` is managed read-only
 

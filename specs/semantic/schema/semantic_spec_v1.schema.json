@@ -65,10 +65,12 @@
     "classifications": {"type": "array", "items": {"enum": ["unchanged", "relocated", "re-encoded", "modified", "replaced", "removed", "added", "duplicated", "padding"]}, "uniqueItems": true},
     "relocation": {
       "type": "object",
-      "required": ["schema_reserved", "implemented", "policy"],
+      "required": ["schema_reserved", "implemented", "engine_available", "production_enabled", "policy"],
       "properties": {
         "schema_reserved": {"const": true},
         "implemented": {"const": false},
+        "engine_available": {"const": true},
+        "production_enabled": {"const": false},
         "policy": {"type": "string"}
       },
       "additionalProperties": false

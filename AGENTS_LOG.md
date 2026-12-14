@@ -298,3 +298,42 @@ Append-only. Dates use America/New_York.
   `e9048fce81fb549e6bf9e8d8cedc72619b1f4f48cb5ea93f4b511aa5505cfb09`.
 - Did not implement gameplay, ghost AI, graphics, sound, a startup menu, One ROM firmware,
   free-space inference or variable-length MC6809 relocation.
+
+## 2026-12-14 — Prompt 0017 Rastan semantic remapper port to MC6809
+
+- Recorded Rastan HEAD `5e3f8237e5d21cece95d1d52a807466e4c7a8a47` and hashes of
+  `shift_table_patcher.py`, `postpatch_startup_rom.py`, `rastan_direct_remap.json`
+  and `relocations.json` before work. The named files were clean; unrelated concurrent
+  graphics-editor changes were left untouched. No Rastan build/script was run.
+- Confirmed from available history that Prompt 0015 used only read-only Rastan inspection
+  and committed only BabyPacManDX files. No Prompt 0016 assignment, ledger entry, commit
+  or partial work existed; no claim about unrelated pre-existing Rastan changes was made.
+- Ported Rastan's `build_shift_table`, `new_offset`, `accumulated_shift_before`,
+  `new_target_offset` and splice model into `mc6809_relocator.py`, retaining explicit
+  source provenance and fail-closed byte preconditions.
+- Replaced 68000 repair logic with native MC6809 support for short/long branches,
+  explicit 16-bit ROM operands, 8/16-bit PCR indexed operands, 16-bit pointer tables,
+  absolute/base-relative dispatch tables and fixed vector tables. Explicit RAM/hardware/
+  VRAM targets are validated and preserved rather than relocated.
+- Added a versioned relocation schema requiring a declared-complete reference inventory
+  and evidence provenance. Unknown bytes are preserved and never treated as free space.
+- Built a 256-byte LWASM fixture with a `+2` expansion at `$8018`, `-2` contraction at
+  `$80E0`, and fixed vectors at `$80F0-$80FF`. The engine repaired 15 encodings, retained
+  4 already-correct relative/vector entries, preserved 2 external references and verified
+  all 21 reference entries.
+- The relocated fixture SHA-256
+  `167474f30dd47c020dcec08f88f7536620829ec46947eeb0c9355b45a747fb00`
+  matched an independently authored and assembled LWASM expected source byte-for-byte.
+  F9DASM confirmed the relocated instruction stream and all 256 input/output bytes were
+  accounted. Two full generated artifact runs were identical.
+- Added forward/reverse maps, per-byte provenance, semantic differences, reference repair
+  logs, validation reports and human audit artifacts for the fixture. Existing profile
+  builds and lookup tooling remain compatible.
+- Refreshed the Baby Ghidra/F9DASM pipeline: 115/115 functions, zero failures, 13,966
+  instruction bytes, 812 data bytes and 17,990 unclassified bytes. The original readiness
+  audit recorded 2,277 xrefs and the eight fixed `$FFF0-$FFFF` vectors.
+- Kept production variable relocation disabled because Ghidra/F9DASM do not yet prove
+  every original embedded/computed reference. No original code was moved and no gameplay
+  byte changed.
+- Did not implement branch promotion, direct-page relocation, computed-target inference,
+  gameplay, graphics, sound, startup selection or One ROM firmware.

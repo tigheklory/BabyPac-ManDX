@@ -64,7 +64,7 @@ class SemanticRemapperTests(unittest.TestCase):
                 "dx": {"inherits": "classic_plus", "description": "fixture", "features": [], "planned_features": [], "replacements": []},
             },
             "classifications": sorted(remap.CLASSIFICATIONS),
-            "relocation": {"schema_reserved": True, "implemented": False, "policy": "fixture"},
+            "relocation": {"schema_reserved": True, "implemented": False, "engine_available": True, "production_enabled": False, "policy": "fixture"},
         }
         spec_path = root / "fixture.json"
         spec_path.write_text(json.dumps(spec), encoding="utf-8")

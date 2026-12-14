@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://baby-pacman-dx.invalid/schema/mc6809_relocation_v1.schema.json",
+  "title": "Baby Pac-Man DX evidence-driven MC6809 relocation specification v1",
+  "type": "object",
+  "required": ["schema_version", "spec_id", "image", "replacements", "fixed_ranges", "references"],
+  "properties": {
+    "schema_version": {"const": "bpdx.mc6809-relocation.v1"},
+    "spec_id": {"type": "string", "minLength": 1},
+    "profile": {"type": "string"},
+    "image": {
+      "type": "object",
+      "required": ["cpu_start", "cpu_end_exclusive", "sha256", "reference_inventory_complete", "reference_inventory_evidence"],
+      "properties": {
+        "cpu": {"type": "string"},
+        "address_space": {"type": "string"},
+        "cpu_start": {"$ref": "#/$defs/hexAddress"},
+        "cpu_end_exclusive": {"$ref": "#/$defs/hexAddress"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "fixed_output_size": {"type": "boolean"},
+        "reference_inventory_complete": {"type": "boolean"},
+        "reference_inventory_evidence": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+      },
+      "additionalProperties": false
+    },
+    "replacements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "original_start", "original_end_exclusive", "expected_hex", "replacement_hex", "semantic_symbol", "feature_id", "rationale"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "original_start": {"$ref": "#/$defs/hexAddress"},
+          "original_end_exclusive": {"$ref": "#/$defs/hexAddress"},
+          "expected_hex": {"$ref": "#/$defs/hexBytes"},
+          "replacement_hex": {"$ref": "#/$defs/hexBytes"},
+          "semantic_symbol": {"type": "string"},
+          "feature_id": {"type": "string"},
+          "rationale": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "fixed_ranges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["start", "end_exclusive", "semantic_symbol"],
+        "properties": {
+          "start": {"$ref": "#/$defs/hexAddress"},
+          "end_exclusive": {"$ref": "#/$defs/hexAddress"},
+          "semantic_symbol": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "source"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "type": {"enum": ["branch8", "branch16", "absolute16", "pcr8", "pcr16", "pointer_table16", "dispatch_table16", "dispatch_relative16", "vector_table16"]},
+          "source": {"$ref": "#/$defs/hexAddress"},
+          "target": {"$ref": "#/$defs/hexAddress"},
+          "target_space": {"enum": ["rom", "ram", "hardware", "vram"]},
+          "instruction_size": {"type": "integer", "minimum": 1},
+          "operand_offset": {"type": "integer", "minimum": 0},
+          "postbyte_offset": {"type": "integer", "minimum": 0},
+          "expected_hex": {"$ref": "#/$defs/hexBytes"},
+          "entry_stride": {"type": "integer", "minimum": 2},
+          "pointer_offset": {"type": "integer", "minimum": 0},
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["address", "space"],
+              "properties": {
+                "address": {"$ref": "#/$defs/hexAddress"},
+                "space": {"enum": ["rom", "ram", "hardware", "vram"]}
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "$defs": {
+    "hexAddress": {"type": "string", "pattern": "^0x[0-9A-Fa-f]+$"},
+    "hexBytes": {"type": "string", "pattern": "^(?:[0-9A-Fa-f]{2})+$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "additionalProperties": false
+}

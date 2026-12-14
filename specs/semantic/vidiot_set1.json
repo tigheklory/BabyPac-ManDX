@@ -99,6 +99,8 @@
   "relocation": {
     "schema_reserved": true,
     "implemented": false,
-    "policy": "Length-changing transformations and reference relocation must be rejected until an MC6809-aware relocation stage proves every affected reference."
+    "engine_available": true,
+    "production_enabled": false,
+    "policy": "The MC6809 relocation engine is fixture-validated, but production profiles reject length-changing transformations until an evidence manifest proves every affected reference in the selected original range."
   }
 }

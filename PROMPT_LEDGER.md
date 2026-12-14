@@ -14,6 +14,7 @@ Append-only. IDs are allocated by Tighe, never by an agent.
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0013` | 2026-12-14 | Decode the original normal ghost targeting algorithms | Completed through the focused continuation in Prompt 0014 |
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0014` | 2026-12-14 | Continue and complete the interrupted Prompt 0013 targeting analysis | Completed with verified per-ghost priority, timing, reversal and shared-reference behavior documented |
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0015` | 2026-12-14 | Establish the permanent semantic ROM remapper foundation and three byte-identical profiles | Completed with deterministic builds, complete provenance/maps, fixed-size replacement checks and isolated fixtures |
+| `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0017` | 2026-12-14 | Port Rastan's semantic remapping infrastructure to native MC6809 relocation | Completed with fixture-validated expansion/contraction and an evidence gate on original-ROM relocation |
 
 The next prompt ID identified by Tighe's assignment is `0001`. This statement does
 not allocate or consume that ID.
@@ -32,3 +33,6 @@ was not inferred or allocated by this entry.
 Prompts `0013` and `0014` were subsequently supplied by Tighe and recorded above.
 
 Prompt `0015` was subsequently supplied by Tighe and recorded above.
+
+Prompt `0017` was subsequently supplied by Tighe and recorded above. No Prompt `0016`
+assignment or partial work was present, so ID `0016` was not inferred or allocated.

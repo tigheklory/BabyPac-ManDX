@@ -70,4 +70,14 @@ or currently unresolved relocation fails the build.
 The version-1 map vocabulary reserves `relocated`, `re-encoded`, `modified`,
 `replaced`, `removed`, `added`, `duplicated`, and `padding`, including one-to-one,
 one-to-many and many-to-one relationships. Only unchanged copying and evidence-checked
-fixed-size `modified`/`replaced`/`re-encoded` transformations are executable today.
+fixed-size `modified`/`replaced`/`re-encoded` transformations are enabled in production
+profiles today.
+
+The MC6809 variable-layout stage ports Rastan's shift-table and semantic-target model.
+It supports native branches, 16-bit absolute ROM operands, PCR indexed operands,
+pointer/dispatch tables and fixed vectors, but only with an explicitly complete reference
+manifest. RAM, hardware and VRAM operands are separate target spaces and are preserved.
+The stage is fixture-validated but not production-enabled: current original-ROM analysis
+does not prove every reference, and 17,990 bytes remain unclassified. Any unresolved
+reference, branch overflow, moved vector location or incomplete manifest rejects the
+layout.

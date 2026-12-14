@@ -237,11 +237,11 @@ Planned, not implemented:
 - One ROM bank layout/startup selection;
 - coordinated Vidiot/U29 sound-ROM selection.
 
-Variable-length relocation must eventually consume authoritative MC6809 assembly/linker
-symbols, enumerate and validate all affected references, retain original address identity
-after movement, reject unresolved computed references, and re-run full byte accounting.
-The schema's `relocated`, `added`, `removed`, `duplicated`, `padding`, one-to-many and
-many-to-one concepts are reserved for that evidence-backed implementation.
+Prompt 0017 added a fixture-validated MC6809 variable-layout engine using Rastan's shift-
+table model. Production profiles remain gated until an original-range reference inventory
+is complete. See `0017_MC6809_SEMANTIC_REMAPPER_PORT.md`. The schema's `relocated`,
+`added`, `removed`, `duplicated`, `padding`, one-to-many and many-to-one concepts remain
+available, but only evidence-manifested transformations may become executable.
 
 ## Recommended next assignment
 

@@ -1,0 +1,168 @@
+{
+  "$schema": "../../../specs/semantic/schema/mc6809_relocation_v1.schema.json",
+  "schema_version": "bpdx.mc6809-relocation.v1",
+  "spec_id": "mc6809-executable-relocation-fixture",
+  "profile": "fixture",
+  "image": {
+    "cpu": "fixture_mc6809",
+    "address_space": "program",
+    "cpu_start": "0x8000",
+    "cpu_end_exclusive": "0x8100",
+    "sha256": "b4f1a50b1e8714e71f8d579dca46e35f8a3cf05e8eb8073405bcc3fa92b17d98",
+    "fixed_output_size": true,
+    "reference_inventory_complete": true,
+    "reference_inventory_evidence": [
+      "Authored fixture source labels and LWASM 4.25 symbol/listing output",
+      "F9DASM 1.83 independent before/after instruction listing"
+    ]
+  },
+  "replacements": [
+    {
+      "id": "expand-one-to-three",
+      "original_start": "0x8018",
+      "original_end_exclusive": "0x8019",
+      "expected_hex": "12",
+      "replacement_hex": "121212",
+      "semantic_symbol": "FIXTURE_EXPANDED_NOP_SEQUENCE",
+      "feature_id": "mc6809_relocation_fixture",
+      "rationale": "Exercise a two-byte expansion ahead of every supported reference target."
+    },
+    {
+      "id": "contract-three-to-one",
+      "original_start": "0x80E0",
+      "original_end_exclusive": "0x80E3",
+      "expected_hex": "8E1234",
+      "replacement_hex": "12",
+      "semantic_symbol": "FIXTURE_CONTRACTED_SEQUENCE",
+      "feature_id": "mc6809_relocation_fixture",
+      "rationale": "Balance the expansion before the fixed vector range without treating intervening bytes as free."
+    }
+  ],
+  "fixed_ranges": [
+    {
+      "start": "0x80F0",
+      "end_exclusive": "0x8100",
+      "semantic_symbol": "FIXTURE_FIXED_VECTOR_LOCATIONS"
+    }
+  ],
+  "references": [
+    {
+      "id": "short-branch",
+      "type": "branch8",
+      "source": "0x8000",
+      "target": "0x8019",
+      "instruction_size": 2,
+      "expected_hex": "2017"
+    },
+    {
+      "id": "long-branch",
+      "type": "branch16",
+      "source": "0x8002",
+      "target": "0x801E",
+      "instruction_size": 3,
+      "expected_hex": "160019"
+    },
+    {
+      "id": "extended-jsr",
+      "type": "absolute16",
+      "source": "0x8005",
+      "target": "0x801B",
+      "target_space": "rom",
+      "operand_offset": 1,
+      "instruction_size": 3,
+      "expected_hex": "BD801B"
+    },
+    {
+      "id": "pcr-indexed-8",
+      "type": "pcr8",
+      "source": "0x8008",
+      "target": "0x8020",
+      "target_space": "rom",
+      "postbyte_offset": 1,
+      "operand_offset": 2,
+      "instruction_size": 3,
+      "expected_hex": "308C15"
+    },
+    {
+      "id": "pcr-indexed-16",
+      "type": "pcr16",
+      "source": "0x800B",
+      "target": "0x80C0",
+      "target_space": "rom",
+      "postbyte_offset": 1,
+      "operand_offset": 2,
+      "instruction_size": 4,
+      "expected_hex": "318D00B1"
+    },
+    {
+      "id": "immediate-rom-address",
+      "type": "absolute16",
+      "source": "0x800F",
+      "target": "0x8020",
+      "target_space": "rom",
+      "operand_offset": 1,
+      "instruction_size": 3,
+      "expected_hex": "8E8020"
+    },
+    {
+      "id": "preserved-ram-address",
+      "type": "absolute16",
+      "source": "0x8012",
+      "target": "0x6000",
+      "target_space": "ram",
+      "operand_offset": 1,
+      "instruction_size": 3,
+      "expected_hex": "BE6000"
+    },
+    {
+      "id": "preserved-hardware-address",
+      "type": "absolute16",
+      "source": "0x8015",
+      "target": "0x4000",
+      "target_space": "hardware",
+      "operand_offset": 1,
+      "instruction_size": 3,
+      "expected_hex": "B64000"
+    },
+    {
+      "id": "absolute-pointer-table",
+      "type": "pointer_table16",
+      "source": "0x8024",
+      "entry_stride": 2,
+      "pointer_offset": 0,
+      "targets": [
+        {"address": "0x801B", "space": "rom"},
+        {"address": "0x8020", "space": "rom"},
+        {"address": "0x80C0", "space": "rom"}
+      ]
+    },
+    {
+      "id": "relative-dispatch-table",
+      "type": "dispatch_relative16",
+      "source": "0x802A",
+      "entry_stride": 2,
+      "pointer_offset": 0,
+      "targets": [
+        {"address": "0x8019", "space": "rom"},
+        {"address": "0x801E", "space": "rom"}
+      ]
+    },
+    {
+      "id": "fixed-interrupt-vectors",
+      "type": "vector_table16",
+      "source": "0x80F0",
+      "entry_stride": 2,
+      "pointer_offset": 0,
+      "targets": [
+        {"address": "0x801B", "space": "rom"},
+        {"address": "0x801E", "space": "rom"},
+        {"address": "0x8019", "space": "rom"},
+        {"address": "0x8000", "space": "rom"},
+        {"address": "0x801B", "space": "rom"},
+        {"address": "0x801E", "space": "rom"},
+        {"address": "0x8019", "space": "rom"},
+        {"address": "0x8000", "space": "rom"}
+      ]
+    }
+  ]
+}
