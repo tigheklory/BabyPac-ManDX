@@ -226,3 +226,43 @@ Append-only. Dates use America/New_York.
   `e9048fce81fb549e6bf9e8d8cedc72619b1f4f48cb5ea93f4b511aa5505cfb09`.
 - Did not modify gameplay, edit generated C, revive Heuristic Code Finder, classify
   unrelated unknown ROM, or claim emulator observations establish cabinet behavior.
+
+## 2026-12-14 — Prompts 0013/0014 original ghost targeting
+
+- Resumed the interrupted Prompt 0013 work without repeating the completed Prompt
+  0012 movement discovery. Reused and completed `bpdx0013_target_trace.lua` as a
+  bounded read-only RAM sampler under `tools/mame/`.
+- Verified that all four ghosts normally target the same `$6006/$6007` reference,
+  which holds the player's native VDP Y/X. No normal target block reads player
+  direction or another ghost's position.
+- Decoded `$BCBB` as selectable Y-first, X-first or longest-axis targeting; `$BD15`
+  as perpendicular-toward, perpendicular-away, then reverse fallback; and `$BDD2`
+  as longest-axis-first targeting with the same route-aware fallback.
+- Verified the per-IRQ `$6031 = $6031 * 13 + $13` byte update at `$A0AB` and the
+  `$6011` priority cycle `$31 -> $46 -> $88 -> $31` at `$A1AF`, triggered when
+  `$6031` is `$00` or `$80`.
+- Verified distinct normal policies: ghosts 0-2 use three different rotations of
+  Y-first/X-first/longest-axis priority, while ghost 3 uses a fixed longest-axis,
+  X-first, Y-first search and rejects reverse candidates until its final fallback.
+- Documented ghost 0's `$6039/$6031` gate, ghost 1's different LCG mask, ghost 2's
+  ungated pattern use, and the two- or three-observation turn filters before a new
+  direction is committed.
+- Separated the shared high-`$6012` synthetic-reference code from normal behavior.
+  It temporarily targets `Y=$58`, `X=byte[$603C+$19]-$15`, then restores the player
+  SAT coordinates; its frightened/eyes meaning remains deliberately unresolved.
+- Recorded the original route-0 ghost-3 asymmetry at `$B925`, where `$BC6F` is
+  called without the current direction load present in the route-4 counterpart.
+- Ran a 1,331-row MAME 0.276 observation. It corroborated the `$6011` cycle exactly
+  at `$6031=$00/$80`, normal phase `$6039=$01`, zero `$6012` mode flags, opposite
+  changes for ghosts 0-2, and no opposite changes among eight ghost-3 changes.
+- Concluded that the maze engine can accept computed Namco-style reference targets
+  without replacement of corridor movement/collision, while exact Namco behavior
+  would still require target, tie-break and reversal-policy changes.
+- Persisted neutral RAM and targeting-entry symbols through the Ghidra seed manifest.
+  `make decompile-vidiot` remained stable at 115/115 exports, zero failures, 13,966
+  executable bytes, 812 data bytes and 17,990 unclassified bytes; the incremental
+  run took 16.707 seconds.
+- Re-verified the original archive remained unchanged at SHA-256
+  `e9048fce81fb549e6bf9e8d8cedc72619b1f4f48cb5ea93f4b511aa5505cfb09`.
+- Did not edit generated C, modify gameplay, implement replacement AI, or infer
+  frightened/returning-eyes semantics from normal-play evidence.

@@ -8,14 +8,15 @@
 4001	label	TMS9928A_CONTROL	TMS9928A control/status port.
 6000	label	VIDIOT_RAM_BASE	One KiB physical RAM mirrored through $7FFF.
 6002	label	VIDEO_IRQ_COUNTER_6002	Incremented once at $A074 on each video IRQ; movement routines use its low bits as timing gates.
-6006	label	PLAYER_VDP_Y_6006	Player native VDP Y coordinate mirrored from sprite attribute offset $10.
-6007	label	PLAYER_VDP_X_6007	Player native VDP X coordinate mirrored from sprite attribute offset $11.
+6006	label	TARGET_REFERENCE_VDP_Y_6006	Direction-selection reference Y; normally player SAT Y, temporarily synthetic in special targeting.		PLAYER_VDP_Y_6006	Player native VDP Y coordinate mirrored from sprite attribute offset $10.
+6007	label	TARGET_REFERENCE_VDP_X_6007	Direction-selection reference X; normally player SAT X, temporarily synthetic in special targeting.		PLAYER_VDP_X_6007	Player native VDP X coordinate mirrored from sprite attribute offset $11.
 6008	label	GHOST_ACTIVITY_SLOW_FLAGS_6008	Per-ghost activity/release and conditional half-speed flags; exact mode semantics remain partly unresolved.
 6009	label	GHOST_TURN_PHASE_FLAGS_6009	Per-ghost direction-selection phase flags toggled when a proposed direction changes.
 600A	label	GHOST_POSITION_X_SCRATCH_600A	Shared current-ghost X scratch used by direction selection.		GHOST_TARGET_X_SCRATCH_600A	Shared current-ghost target X scratch used by direction selection.
 600B	label	GHOST_POSITION_Y_SCRATCH_600B	Shared current-ghost Y scratch used by direction selection.		GHOST_TARGET_Y_SCRATCH_600B	Shared current-ghost target Y scratch used by direction selection.
 600F	label	GHOST_ROUTE_SET_600F	Selects one of two four-entry route groups in each ten-byte maze record.
 6010	label	GHOST_AXIS_PREFERENCE_6010	Shared axis/direction preference flags consumed by $BCBB.
+6011	label	GHOST_PRIORITY_PATTERN_6011	Three-state $31/$46/$88 pattern that gives ghosts 0-2 different normal axis priorities.
 6012	label	GHOST_MODE_FLAGS_6012	Two per-ghost bit planes affecting movement step, collision and sprite state; full semantics unresolved.
 6015	label	GHOST0_DIRECTION_6015	Ghost 0 direction: $10 Y-, $20 Y+, $40 X+, or $80 X- in native VDP axes.
 6016	label	GHOST0_MAZE_INDEX_6016	Ghost 0 ten-byte maze-record index.
@@ -33,6 +34,8 @@
 6022	label	GHOST3_MAZE_INDEX_6022	Ghost 3 ten-byte maze-record index.
 6023	label	GHOST3_VDP_Y_6023	Ghost 3 native VDP Y coordinate and sprite attribute $0C.
 6024	label	GHOST3_VDP_X_6024	Ghost 3 native VDP X coordinate and sprite attribute $0D.
+6031	label	IRQ_LCG_STATE_6031	Per-IRQ byte updated as state*13+$13; gates target policy and advances $6011 at states $00/$80.
+6039	label	GAMEPLAY_PHASE_6039	Shared phase byte used by the $835F setup dispatch and ghost 0/1 normal targeting gates.
 603C	label	MAZE_RECORDS_POINTER_603C	Big-endian pointer to ten-byte maze movement records.
 8010	function	VECTOR_STUB_RESERVED_8010	Vector stub leading to PIA initialization at $8091.
 8013	function	VECTOR_STUB_SWI3_8013	SWI3 vector stub.
@@ -56,14 +59,36 @@
 8A52	function	ENQUEUE_MPU_8A52	Blocking enqueue to the Vidiot-to-MPU ring.
 A01F	function	STATUS_IRQ_A01F	Update the low U7 status bits from CA1/CA2 interrupt flags.
 A120	label	VIDIOT_TRANSPORT_A120	Periodic Vidiot-to-MPU transmit and MPU-to-Vidiot receive service.
+A0AB	label	IRQ_LCG_UPDATE_A0AB	Update $6031 as low-byte state*13+$13 once per video IRQ.
+A1AF	label	GHOST_PRIORITY_PATTERN_UPDATE_A1AF	Advance $6011 through $31, $46 and $88 when $6031 reaches $00 or $80.
 AA81	label	GHOST0_UPDATE_AA81	Ghost 0 position, collision and direction-update block inside the video IRQ state machine.
 AAA2	label	GHOST0_MAZE_UPDATE_AAA2	Ghost 0 ten-byte maze-record lookup and direction-selection entry.
+AC18	label	GHOST0_ROUTESET4_SELECT_AC18	Ghost 0 normal route-set-4 position setup and targeting decision.
+AC41	label	GHOST0_PATTERN_PRIORITY_AC41	Ghost 0 $6011-derived normal axis-priority selection.
+AC88	label	GHOST0_SYNTHETIC_REFERENCE_AC88	Ghost 0 special-mode shared synthetic-reference path; not normal targeting.
+AD6A	label	GHOST0_ROUTESET0_SELECT_AD6A	Ghost 0 normal route-set-0 position setup and targeting decision.
+AD93	label	GHOST0_PATTERN_PRIORITY_AD93	Ghost 0 route-set-0 $6011-derived normal axis-priority selection.
 AE51	label	GHOST1_UPDATE_AE51	Ghost 1 position, collision and direction-update block inside the video IRQ state machine.
 AE98	label	GHOST1_MAZE_UPDATE_AE98	Ghost 1 ten-byte maze-record lookup and direction-selection entry.
+B002	label	GHOST1_SYNTHETIC_REFERENCE_B002	Ghost 1 special-mode shared synthetic-reference path; not normal targeting.
+B0E4	label	GHOST1_ROUTESET0_SELECT_B0E4	Ghost 1 normal route-set-0 position setup and targeting decision.
+B10D	label	GHOST1_PATTERN_PRIORITY_B10D	Ghost 1 transformed-$6011 normal axis-priority selection.
+B14C	label	GHOST1_ROUTESET4_SELECT_B14C	Ghost 1 normal route-set-4 position setup and targeting decision.
+B177	label	GHOST1_PATTERN_PRIORITY_B177	Ghost 1 route-set-4 transformed-$6011 normal axis-priority selection.
 B22F	label	GHOST2_UPDATE_B22F	Ghost 2 position, collision and direction-update block inside the video IRQ state machine.
 B29D	label	GHOST2_MAZE_UPDATE_B29D	Ghost 2 ten-byte maze-record lookup and direction-selection entry.
+B40A	label	GHOST2_SYNTHETIC_REFERENCE_B40A	Ghost 2 special-mode shared synthetic-reference path; not normal targeting.
+B4EC	label	GHOST2_ROUTESET0_SELECT_B4EC	Ghost 2 normal route-set-0 position setup and targeting decision.
+B507	label	GHOST2_PATTERN_PRIORITY_B507	Ghost 2 transformed-$6011 normal axis-priority selection.
+B544	label	GHOST2_ROUTESET4_SELECT_B544	Ghost 2 normal route-set-4 position setup and targeting decision.
+B561	label	GHOST2_PATTERN_PRIORITY_B561	Ghost 2 route-set-4 transformed-$6011 normal axis-priority selection.
 B617	label	GHOST3_UPDATE_B617	Ghost 3 position, collision and direction-update block inside the video IRQ state machine.
 B685	label	GHOST3_MAZE_UPDATE_B685	Ghost 3 ten-byte maze-record lookup and direction-selection entry.
+B7EA	label	GHOST3_SYNTHETIC_REFERENCE_B7EA	Ghost 3 special-mode shared synthetic-reference path; not normal targeting.
+B8CC	label	GHOST3_ROUTESET0_SELECT_B8CC	Ghost 3 normal route-set-0 position setup and multi-priority decision.
+B8E5	label	GHOST3_PRIORITY_SEQUENCE_B8E5	Ghost 3 normal dynamic, X-first, then Y-first preference sequence.
+B975	label	GHOST3_ROUTESET4_SELECT_B975	Ghost 3 normal route-set-4 position setup and multi-priority decision.
+B990	label	GHOST3_PRIORITY_SEQUENCE_B990	Ghost 3 route-set-4 dynamic, X-first, then Y-first preference sequence.
 BC5B	function	VDP_VRAM_READ_BYTE_BC5B	Read one byte from VDP VRAM page $1B using the low address in B.
 BC66	function	VDP_SPRITE_WRITE_BYTE_BC66	Write A to VDP VRAM page $1B using the low address in B.
 BC6F	function	GHOST_IS_REVERSE_DIRECTION_BC6F	Test whether a candidate direction is the reverse of the current direction.
