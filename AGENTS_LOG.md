@@ -153,3 +153,35 @@ Append-only. Dates use America/New_York.
   `e9048fce81fb549e6bf9e8d8cedc72619b1f4f48cb5ea93f4b511aa5505cfb09`.
 - Did not edit generated C, modify the installed Ghidra processor module, classify
   unknown bytes as code, analyze other CPUs, or change gameplay.
+
+## 2026-12-13 — Prompts 0009/0010 automated code/data discovery
+
+- Resumed the interrupted evaluation without repeating completed research and retained
+  the authored `EnableHeuristic.java` as an isolated-evaluation helper.
+- Evaluated upstream Heuristic Code Finder commit
+  `4ad3da7a3f15fee743d56abaa173585ee6535757`, described upstream as pre-alpha.
+- Compiled the unmodified source against Ghidra 12.0.4 and JDK 21.0.10: 29 class
+  files, zero errors and 12 old-comment-API warnings. The supplied packaging script's
+  missing `zip` command did not block direct temporary staging.
+- Confirmed the extension repeatedly assumes `memory.getBlocks()[0]` is ROM. In the
+  verified Vidiot map that block is the `$0000-$1FFF` MPU latch window, so its MC6809
+  vector pass found zero entries and its attempted `$0000` to `$8000` relocation
+  conflicted with the correct map.
+- Confirmed the extension's generated `babypac.xml` describes the 6800 MPU map, not
+  the MC6809 Vidiot. Automatic detection selected unrelated platform `truco` at 73%.
+- Ran one bounded evaluation on a copy of the Prompt 0008 project. The persistent
+  project was never modified.
+- The extension ran 3.993 seconds, added 148 instruction starts covering 335 bytes,
+  created no functions or structured-data definitions, and then failed while tracing
+  `$FFFE + 2` with a 16-bit address-overflow exception.
+- Temporary export totals were 111 functions, 111 successes, zero failures, 14,034
+  instruction bytes, 801 data bytes and 17,933 unclassified bytes. Total measured
+  analysis/export times were 11.309569/5.065837 seconds.
+- Original-byte, reference and F9DASM comparison proved at least 112 of the added
+  bytes were false-positive pointer, text, graphics or lookup-table instructions.
+  It also identified 98 credible code bytes, principally the `$8369-$83C6` routine,
+  but failed to create a function and began inside its pointer table at `$8361`.
+- Rejected permanent integration. No extension fork, replacement finder, persistent
+  project change, gameplay change, generated C edit or production-ROM change was made.
+- Re-verified `roms/babypac.zip` remained unchanged at SHA-256
+  `e9048fce81fb549e6bf9e8d8cedc72619b1f4f48cb5ea93f4b511aa5505cfb09`.

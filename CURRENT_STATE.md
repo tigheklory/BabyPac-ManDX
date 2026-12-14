@@ -23,9 +23,10 @@ Updated 2026-12-13 (America/New_York).
 | Playfield event traffic | Rebounds -> `D0 A5`; energizers 2 and 3 -> identical `D1 A6 D1`; energizers 1/4 and saucers unresolved in tested state |
 | Protocol tooling/evidence | Reusable MAME Lua tracer, temporary disassembly preparation, annotated excerpts, and ten bounded CSV captures committed |
 | Vidiot decompilation | `make decompile-vidiot` preserves an incremental project; verified control-flow corrections produce 111/111 C exports with zero failures and unchanged byte coverage |
+| Automated code/data discovery | Heuristic Code Finder compiled but was rejected after an isolated run selected the wrong platform, added verified data false positives and failed on 16-bit address overflow; persistent project unchanged |
 | Hardware/One ROM | Initial evidence documents created; physical communication polarity/timing still needs cabinet measurement |
 | Gameplay specification | Preserved in `GAME_DESIGN.md`; no gameplay implementation started |
-| Prompt ledger | Tighe-supplied assignments 0000, 0001, 0007 and 0008 recorded; intervening IDs were not inferred |
+| Prompt ledger | Tighe-supplied assignments 0000, 0001 and 0007 through 0010 recorded; intervening IDs were not inferred |
 
 ## Material blockers
 
