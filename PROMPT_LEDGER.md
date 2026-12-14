@@ -10,6 +10,7 @@ Append-only. IDs are allocated by Tighe, never by an agent.
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0008` | 2026-12-13 | Improve automated MC6809 control-flow analysis for the Vidiot ROM | Completed with verified return overrides, corrected fixed-target references and preserved coverage |
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0009` | 2026-12-13 | Evaluate automated ROM code/data discovery against the set-1 Vidiot ROM | Completed through the bounded continuation in Prompt 0010; extension rejected |
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0010` | 2026-12-13 | Finish the interrupted Heuristic Code Finder evaluation | Completed; isolated results documented without modifying the persistent project |
+| `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0012` | 2026-12-13 | Discover the original set-1 ghost movement system | Completed with verified actor records, movement blocks, maze selection helpers and unresolved mode semantics documented |
 
 The next prompt ID identified by Tighe's assignment is `0001`. This statement does
 not allocate or consume that ID.
@@ -21,3 +22,6 @@ are not inferred or allocated by this entry.
 Prompt `0008` was subsequently supplied by Tighe and recorded above.
 
 Prompts `0009` and `0010` were subsequently supplied by Tighe and recorded above.
+
+Prompt `0012` was subsequently supplied by Tighe and recorded above. Prompt `0011`
+was not inferred or allocated by this entry.

@@ -1,4 +1,4 @@
-# address	kind	name	comment
+# address	kind	name	comment	optional pointer16 target	optional prior seed name	optional prior seed comment
 0000	label	MPU_LATCH_WINDOW	Bidirectional MPU/Vidiot data latch window.
 2000	label	U7_PIA_PORTA_DDRA	Vidiot U7 port A or DDRA.
 2001	label	U7_PIA_CONTROLA	Vidiot U7 control A.
@@ -7,6 +7,33 @@
 4000	label	TMS9928A_DATA	TMS9928A VRAM data port.
 4001	label	TMS9928A_CONTROL	TMS9928A control/status port.
 6000	label	VIDIOT_RAM_BASE	One KiB physical RAM mirrored through $7FFF.
+6002	label	VIDEO_IRQ_COUNTER_6002	Incremented once at $A074 on each video IRQ; movement routines use its low bits as timing gates.
+6006	label	PLAYER_VDP_Y_6006	Player native VDP Y coordinate mirrored from sprite attribute offset $10.
+6007	label	PLAYER_VDP_X_6007	Player native VDP X coordinate mirrored from sprite attribute offset $11.
+6008	label	GHOST_ACTIVITY_SLOW_FLAGS_6008	Per-ghost activity/release and conditional half-speed flags; exact mode semantics remain partly unresolved.
+6009	label	GHOST_TURN_PHASE_FLAGS_6009	Per-ghost direction-selection phase flags toggled when a proposed direction changes.
+600A	label	GHOST_POSITION_X_SCRATCH_600A	Shared current-ghost X scratch used by direction selection.		GHOST_TARGET_X_SCRATCH_600A	Shared current-ghost target X scratch used by direction selection.
+600B	label	GHOST_POSITION_Y_SCRATCH_600B	Shared current-ghost Y scratch used by direction selection.		GHOST_TARGET_Y_SCRATCH_600B	Shared current-ghost target Y scratch used by direction selection.
+600F	label	GHOST_ROUTE_SET_600F	Selects one of two four-entry route groups in each ten-byte maze record.
+6010	label	GHOST_AXIS_PREFERENCE_6010	Shared axis/direction preference flags consumed by $BCBB.
+6012	label	GHOST_MODE_FLAGS_6012	Two per-ghost bit planes affecting movement step, collision and sprite state; full semantics unresolved.
+6015	label	GHOST0_DIRECTION_6015	Ghost 0 direction: $10 Y-, $20 Y+, $40 X+, or $80 X- in native VDP axes.
+6016	label	GHOST0_MAZE_INDEX_6016	Ghost 0 ten-byte maze-record index.
+6017	label	GHOST0_VDP_Y_6017	Ghost 0 native VDP Y coordinate and sprite attribute 0.
+6018	label	GHOST0_VDP_X_6018	Ghost 0 native VDP X coordinate and sprite attribute 1.
+6019	label	GHOST1_DIRECTION_6019	Ghost 1 direction: $10 Y-, $20 Y+, $40 X+, or $80 X- in native VDP axes.
+601A	label	GHOST1_MAZE_INDEX_601A	Ghost 1 ten-byte maze-record index.
+601B	label	GHOST1_VDP_Y_601B	Ghost 1 native VDP Y coordinate and sprite attribute 4.
+601C	label	GHOST1_VDP_X_601C	Ghost 1 native VDP X coordinate and sprite attribute 5.
+601D	label	GHOST2_DIRECTION_601D	Ghost 2 direction: $10 Y-, $20 Y+, $40 X+, or $80 X- in native VDP axes.
+601E	label	GHOST2_MAZE_INDEX_601E	Ghost 2 ten-byte maze-record index.
+601F	label	GHOST2_VDP_Y_601F	Ghost 2 native VDP Y coordinate and sprite attribute 8.
+6020	label	GHOST2_VDP_X_6020	Ghost 2 native VDP X coordinate and sprite attribute 9.
+6021	label	GHOST3_DIRECTION_6021	Ghost 3 direction: $10 Y-, $20 Y+, $40 X+, or $80 X- in native VDP axes.
+6022	label	GHOST3_MAZE_INDEX_6022	Ghost 3 ten-byte maze-record index.
+6023	label	GHOST3_VDP_Y_6023	Ghost 3 native VDP Y coordinate and sprite attribute $0C.
+6024	label	GHOST3_VDP_X_6024	Ghost 3 native VDP X coordinate and sprite attribute $0D.
+603C	label	MAZE_RECORDS_POINTER_603C	Big-endian pointer to ten-byte maze movement records.
 8010	function	VECTOR_STUB_RESERVED_8010	Vector stub leading to PIA initialization at $8091.
 8013	function	VECTOR_STUB_SWI3_8013	SWI3 vector stub.
 8016	function	VECTOR_STUB_SWI2_8016	SWI2 vector stub.
@@ -15,11 +42,34 @@
 801F	function	VECTOR_STUB_SWI_801F	SWI vector stub.
 8091	function	PIA_INIT_8091	Verified U7 PIA initialization routine.
 8123	label	LINK_INIT_8123	Wait for logical $F0, queue $A0, then wait for $F0 to end.
+835F	pointer16	GAMEPLAY_SETUP_DISPATCH_0_835F	Gameplay setup state 0 dispatch pointer.	83EB
+8361	pointer16	GAMEPLAY_SETUP_DISPATCH_1_8361	Gameplay setup state 1 dispatch pointer.	8369
+8363	pointer16	GAMEPLAY_SETUP_DISPATCH_2_8363	Gameplay setup state 2 dispatch pointer.	847A
+8365	pointer16	GAMEPLAY_SETUP_DISPATCH_3_8365	Gameplay setup state 3 dispatch pointer.	844B
+8367	pointer16	GAMEPLAY_SETUP_DISPATCH_4_8367	Gameplay setup state 4 duplicates the state 3 target.	844B
+8369	function	GAMEPLAY_SETUP_STATE1_8369	Second handler selected through the verified $835F setup dispatch table.
+83EB	function	GAMEPLAY_SETUP_STATE0_83EB	First handler selected through the verified $835F setup dispatch table.
+844B	function	GAMEPLAY_SETUP_STATE34_844B	Shared handler for setup dispatch states 3 and 4.
+847A	function	GAMEPLAY_SETUP_STATE2_847A	Third handler selected through the verified $835F setup dispatch table.
 8502	function	SOUND_SELECT_8502	Present zero-based sound selection nibbles through U7 port B.
 8A3A	function	DEQUEUE_MPU_8A3A	Blocking dequeue from the MPU-to-Vidiot ring.
 8A52	function	ENQUEUE_MPU_8A52	Blocking enqueue to the Vidiot-to-MPU ring.
 A01F	function	STATUS_IRQ_A01F	Update the low U7 status bits from CA1/CA2 interrupt flags.
 A120	label	VIDIOT_TRANSPORT_A120	Periodic Vidiot-to-MPU transmit and MPU-to-Vidiot receive service.
+AA81	label	GHOST0_UPDATE_AA81	Ghost 0 position, collision and direction-update block inside the video IRQ state machine.
+AAA2	label	GHOST0_MAZE_UPDATE_AAA2	Ghost 0 ten-byte maze-record lookup and direction-selection entry.
+AE51	label	GHOST1_UPDATE_AE51	Ghost 1 position, collision and direction-update block inside the video IRQ state machine.
+AE98	label	GHOST1_MAZE_UPDATE_AE98	Ghost 1 ten-byte maze-record lookup and direction-selection entry.
+B22F	label	GHOST2_UPDATE_B22F	Ghost 2 position, collision and direction-update block inside the video IRQ state machine.
+B29D	label	GHOST2_MAZE_UPDATE_B29D	Ghost 2 ten-byte maze-record lookup and direction-selection entry.
+B617	label	GHOST3_UPDATE_B617	Ghost 3 position, collision and direction-update block inside the video IRQ state machine.
+B685	label	GHOST3_MAZE_UPDATE_B685	Ghost 3 ten-byte maze-record lookup and direction-selection entry.
+BC5B	function	VDP_VRAM_READ_BYTE_BC5B	Read one byte from VDP VRAM page $1B using the low address in B.
+BC66	function	VDP_SPRITE_WRITE_BYTE_BC66	Write A to VDP VRAM page $1B using the low address in B.
+BC6F	function	GHOST_IS_REVERSE_DIRECTION_BC6F	Test whether a candidate direction is the reverse of the current direction.
+BCBB	function	GHOST_PREFERRED_DIRECTION_BCBB	Choose an axis preference toward the shared target and fetch its maze candidate.
+BD15	function	GHOST_FALLBACK_DIRECTION_BD15	Select an available fallback from ROM direction-priority tables.
+BDD2	function	GHOST_TARGET_DIRECTION_BDD2	Select an available target-directed turn with fallback.
 E016	function	RESET_E016	MC6809 reset handler target.
 E17C	function	NMI_E17C	MC6809 NMI handler target.
 FFF0	label	VECTOR_RESERVED	Reserved vector word targeting $8010.

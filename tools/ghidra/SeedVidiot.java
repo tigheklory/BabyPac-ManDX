@@ -19,12 +19,14 @@ import ghidra.program.model.listing.Listing;
 import ghidra.program.model.mem.Memory;
 import ghidra.program.model.mem.MemoryBlock;
 import ghidra.program.model.symbol.RefType;
+import ghidra.program.model.symbol.Reference;
 import ghidra.program.model.symbol.SourceType;
 import ghidra.program.model.symbol.Symbol;
 import ghidra.program.model.symbol.SymbolTable;
 
 public class SeedVidiot extends GhidraScript {
-    private record Seed(long address, String kind, String name, String comment) {}
+    private record Seed(long address, String kind, String name, String comment,
+            Long target, String priorName, String priorComment) {}
 
     private static final long[][] VECTOR_LAYOUT = {
         { 0xfff0, 0x8010 },
@@ -156,12 +158,18 @@ public class SeedVidiot extends GhidraScript {
                 if (line.isBlank() || line.startsWith("#")) {
                     continue;
                 }
-                String[] fields = line.split("\\t", 4);
-                if (fields.length != 4) {
+                String[] fields = line.split("\\t", -1);
+                if (fields.length < 4 || fields.length > 7) {
                     throw new IllegalArgumentException("invalid seed row: " + line);
                 }
+                Long target = fields.length >= 5 && !fields[4].isBlank()
+                    ? Long.parseLong(fields[4], 16) : null;
+                String priorName = fields.length >= 6 && !fields[5].isBlank()
+                    ? fields[5] : null;
+                String priorComment = fields.length == 7 && !fields[6].isBlank()
+                    ? fields[6] : null;
                 seeds.add(new Seed(Long.parseLong(fields[0], 16), fields[1], fields[2],
-                    fields[3]));
+                    fields[3], target, priorName, priorComment));
             }
         }
         return seeds;
@@ -181,8 +189,24 @@ public class SeedVidiot extends GhidraScript {
                 function.setName(seed.name(), SourceType.USER_DEFINED);
             }
         }
+        else if ("pointer16".equals(seed.kind())) {
+            applyPointerSeed(seed, address);
+        }
+        else if (!"label".equals(seed.kind())) {
+            throw new IllegalArgumentException("unknown seed kind: " + seed.kind());
+        }
 
         SymbolTable symbols = currentProgram.getSymbolTable();
+        boolean migrated = false;
+        if (seed.priorName() != null) {
+            for (Symbol symbol : symbols.getSymbols(address)) {
+                if (symbol.getName().equals(seed.priorName()) &&
+                        symbol.getSource() == SourceType.USER_DEFINED) {
+                    symbol.setName(seed.name(), SourceType.USER_DEFINED);
+                    migrated = true;
+                }
+            }
+        }
         boolean found = false;
         for (Symbol symbol : symbols.getSymbols(address)) {
             if (symbol.getName().equals(seed.name())) {
@@ -199,8 +223,50 @@ public class SeedVidiot extends GhidraScript {
 
         Listing listing = currentProgram.getListing();
         String existing = listing.getComment(CommentType.PLATE, address);
-        if (existing == null || existing.isBlank()) {
+        boolean priorCommentMatches = seed.priorComment() != null &&
+            seed.priorComment().equals(existing);
+        if (migrated || priorCommentMatches || existing == null || existing.isBlank()) {
             listing.setComment(address, CommentType.PLATE, seed.comment());
+        }
+    }
+
+    private void applyPointerSeed(Seed seed, Address address) throws Exception {
+        if (seed.target() == null) {
+            throw new IllegalArgumentException("pointer16 seed requires a target");
+        }
+        int encoded = getShort(address) & 0xffff;
+        if (encoded != seed.target()) {
+            throw new IllegalStateException(String.format(
+                "pointer mismatch at $%04X: expected $%04X, found $%04X",
+                seed.address(), seed.target(), encoded));
+        }
+
+        Listing listing = currentProgram.getListing();
+        if (listing.getInstructionContaining(address) != null ||
+                listing.getInstructionContaining(address.add(1)) != null) {
+            throw new IllegalStateException(String.format(
+                "verified pointer at $%04X overlaps an instruction", seed.address()));
+        }
+
+        Data data = listing.getDefinedDataAt(address);
+        Pointer16DataType pointerType = new Pointer16DataType();
+        if (data == null || !data.getDataType().isEquivalent(pointerType)) {
+            if (data != null) {
+                removeDataAt(address);
+            }
+            data = createData(address, pointerType);
+        }
+
+        Address target = toAddr(seed.target());
+        boolean found = false;
+        for (Reference reference : data.getReferencesFrom()) {
+            if (reference.getToAddress().equals(target)) {
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            createMemoryReference(data, target, RefType.DATA);
         }
     }
 }

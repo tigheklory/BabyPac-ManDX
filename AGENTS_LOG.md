@@ -185,3 +185,44 @@ Append-only. Dates use America/New_York.
   project change, gameplay change, generated C edit or production-ROM change was made.
 - Re-verified `roms/babypac.zip` remained unchanged at SHA-256
   `e9048fce81fb549e6bf9e8d8cedc72619b1f4f48cb5ea93f4b511aa5505cfb09`.
+
+## 2026-12-13 — Prompt 0012 original ghost movement discovery
+
+- Worked backward from the TMS9928A sprite attribute table accessors at `$BC5B` and
+  `$BC66` to four verified four-byte ghost records at `$6015-$6024`.
+- Identified record fields as direction, ten-byte maze-record index, native VDP Y
+  and native VDP X. Verified direction values `$10/$20/$40/$80` as Y-/Y+/X+/X-
+  and verified their opposite pairs in `$BC6F`.
+- Located four duplicated movement blocks at `$AA81-$AE4E`, `$AE51-$B22C`,
+  `$B22F-$B614` and `$B617-$BA95`, with maze entries `$AAA2`, `$AE98`, `$B29D`
+  and `$B685`. Preserved them as labels inside the genuine `$A03D` IRQ function.
+- Documented the shared direction helpers at `$BC6F`, `$BCBB`, `$BD15` and `$BDD2`,
+  the maze pointer at `$603C`, shared position/route scratch at `$600A`, `$600B`,
+  `$600F` and `$6010`, and the evidence boundary around unresolved mode semantics.
+- Verified that speed is implemented with the video IRQ counter `$6002`, activity/
+  slow flags `$6008`, per-ghost mode masks `$6012`, and one- or two-pixel updates;
+  no per-record speed scalar exists in the four-byte actor records.
+- Ran a bounded read-only MAME RAM observation using authentic coin, start and
+  joystick inputs. It corroborated the record fields, direction effects, `$8028`
+  maze pointer and sequential `$6008` release masks; `$6012` remained zero in the
+  normal sample.
+- Verified `$835F-$8368` as the five-entry setup dispatch to `$83EB`, `$8369`,
+  `$847A`, `$844B`, `$844B`; confirmed `$8369-$83EA` is setup-state code rather
+  than ghost movement.
+- Added exact-value, instruction-overlap-safe `pointer16` support to the persistent
+  Ghidra seed script. Tested on a copied project before updating the persistent one.
+- Ran `make decompile-vidiot` to convergence: 115 functions, 115 successful C
+  exports, zero failures, 13,966 executable bytes, 812 data bytes and 17,990
+  unclassified bytes. Initial dispatch recovery converged in 48.158 seconds; final
+  stable incremental validation took 17.550 seconds with 5.575694/5.633660-second
+  analysis/export times.
+- Briefly compared the historical Muncher Z80 listing. Its four 21-byte actor
+  records and frame-driven position/target logic are a useful architectural lead,
+  but no code, address, field or behavior was treated as equivalent proof.
+- Corrected obsolete GitHub-repository and `.git-local` blockers in
+  `CURRENT_STATE.md`: this project uses standard `.git`, has an existing `origin`,
+  and tracks `origin/main`.
+- Re-verified the original archive remained unchanged at SHA-256
+  `e9048fce81fb549e6bf9e8d8cedc72619b1f4f48cb5ea93f4b511aa5505cfb09`.
+- Did not modify gameplay, edit generated C, revive Heuristic Code Finder, classify
+  unrelated unknown ROM, or claim emulator observations establish cabinet behavior.
