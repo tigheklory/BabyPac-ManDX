@@ -157,6 +157,26 @@ The current result is deliberately blocked: 17,990 original bytes remain unclass
 so no complete original reference inventory or free-space claim is possible. Details are
 in `docs/design/0017_MC6809_SEMANTIC_REMAPPER_PORT.md`.
 
+Prompt 0019 adds one independently gated original-ROM experiment. Build and audit the
+bounded SAT-accessor reorder with:
+
+```sh
+make semantic-relocation-0019
+./tools/mame/validate_0019.sh
+```
+
+The experimental U9-U12 files, MAME archive, maps, provenance and repair logs are under
+`artifacts/semantic/experiments/0019-sat-accessor-swap/`. Visually test it with:
+
+```sh
+BPDX_ROMPATH="$PWD/artifacts/semantic/experiments/0019-sat-accessor-swap/mame-roms" \
+  BPDX_SET=babypac ./tools/mame/run.sh
+```
+
+This does not enable general production reflow. It proves only the evidence-complete
+`$BC5B-$BC6E` permutation described in
+`docs/design/0019_SAT_ACCESSOR_RELOCATION.md`.
+
 ## Git while `.git` is managed read-only
 
 Use `./tools/git-local.sh status` and other normal subcommands. When the empty mounted

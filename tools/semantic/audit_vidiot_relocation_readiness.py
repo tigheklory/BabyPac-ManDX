@@ -93,9 +93,16 @@ def main() -> int:
         "gate": {
             "reference_inventory_complete": False,
             "production_variable_relocation_allowed": False,
-            "original_relocation_attempted": False,
+            "original_relocation_attempted": True,
+            "bounded_original_experiment": {
+                "spec": "specs/semantic/experiments/0019_sat_accessor_swap.json",
+                "range": "0xBC5B-0xBC6E",
+                "reference_inventory_complete_for_range": True,
+                "production_profile_enabled": False,
+            },
             "reasons": [
-                "Ghidra cross-references cover classified instructions/data only and are not a proof of every embedded ROM pointer.",
+                "Prompt 0019 proves one bounded range; it does not make the global original-ROM reference inventory complete.",
+                "Ghidra cross-references cover classified instructions/data only and are not a proof of every embedded ROM pointer elsewhere.",
                 f"{stats.get('unclassified_bytes')} original ROM bytes remain unclassified and must be preserved, not treated as free space.",
                 "Computed references, mixed code/data tables and PCR-indexed uses require explicit instruction-level evidence before a complete inventory can be asserted.",
                 "Any non-zero shift before 0xFFF0 must be balanced before the fixed MC6809 vector window.",
@@ -106,7 +113,7 @@ def main() -> int:
             "ghidra_input_hash_correlated": True,
             "f9dasm_listing_present": True,
             "fixed_vectors_recorded": True,
-            "next_evidence_unit": "Build a complete reference manifest for one bounded original function/range and prove every crossing reference before requesting a production relocation.",
+            "next_evidence_unit": "After manual Prompt 0019 gameplay verification, prove a second bounded original range with an interior or table reference before broadening relocation support.",
         },
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)

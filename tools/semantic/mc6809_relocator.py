@@ -101,6 +101,226 @@ class RelocationResult:
     coverage: dict[str, Any]
 
 
+@dataclass(frozen=True)
+class BlockMove:
+    identifier: str
+    original_start: int
+    original_end: int
+    destination_start: int
+    original_bytes: bytes
+    semantic_symbol: str
+    feature_id: str
+    rationale: str
+
+    @property
+    def size(self) -> int:
+        return self.original_end - self.original_start
+
+    @property
+    def destination_end(self) -> int:
+        return self.destination_start + self.size
+
+
+@dataclass
+class BlockReorderResult:
+    output: bytes
+    blocks: list[BlockMove]
+    mappings: list[dict[str, Any]]
+    coverage: dict[str, Any]
+
+
+def _contiguous_union(intervals: list[tuple[int, int]], context: str) -> tuple[int, int]:
+    if not intervals:
+        raise RelocationError(f"{context} has no intervals")
+    ordered = sorted(intervals)
+    cursor = ordered[0][0]
+    start = cursor
+    for interval_start, interval_end in ordered:
+        if interval_end <= interval_start:
+            raise RelocationError(f"{context} has a non-positive interval")
+        if interval_start != cursor:
+            relation = "overlap" if interval_start < cursor else "gap"
+            raise RelocationError(
+                f"{context} has an interval {relation} at {hex_addr(interval_start)}"
+            )
+        cursor = interval_end
+    return start, cursor
+
+
+def translate_reordered_address(address: int, blocks: list[BlockMove]) -> int:
+    """Translate an immutable original address through a bounded block permutation."""
+    matches = [
+        block for block in blocks
+        if block.original_start <= address < block.original_end
+    ]
+    if len(matches) > 1:
+        raise RelocationError(f"ambiguous block mapping for {hex_addr(address)}")
+    if not matches:
+        return address
+    block = matches[0]
+    return block.destination_start + address - block.original_start
+
+
+def reorder_blocks(
+    image: bytes,
+    source_base: int,
+    raw_blocks: list[dict[str, Any]],
+) -> BlockReorderResult:
+    """Reorder complete adjacent blocks without changing any block's bytes.
+
+    Source and destination intervals must cover the same contiguous bounded region.
+    This prevents the operation from inventing free space or moving unrelated bytes.
+    """
+    image_end = source_base + len(image)
+    blocks: list[BlockMove] = []
+    identifiers: set[str] = set()
+    for index, item in enumerate(raw_blocks):
+        required = {
+            "id",
+            "original_start",
+            "original_end_exclusive",
+            "destination_start",
+            "expected_hex",
+            "semantic_symbol",
+            "feature_id",
+            "rationale",
+        }
+        missing = sorted(required - set(item))
+        if missing:
+            raise RelocationError(f"block {index} missing keys: {', '.join(missing)}")
+        identifier = str(item["id"])
+        if identifier in identifiers:
+            raise RelocationError(f"duplicate block id: {identifier}")
+        identifiers.add(identifier)
+        original_start = parse_int(item["original_start"])
+        original_end = parse_int(item["original_end_exclusive"])
+        destination_start = parse_int(item["destination_start"])
+        expected = _bytes(item["expected_hex"], f"block {identifier}")
+        size = original_end - original_start
+        if size <= 0 or len(expected) != size:
+            raise RelocationError(f"block {identifier} range/byte length mismatch")
+        _offset(original_start, source_base, len(image), size)
+        _offset(destination_start, source_base, len(image), size)
+        observed = image[original_start - source_base : original_end - source_base]
+        if observed != expected:
+            raise RelocationError(
+                f"block {identifier} byte precondition failed at {hex_addr(original_start)}"
+            )
+        blocks.append(
+            BlockMove(
+                identifier=identifier,
+                original_start=original_start,
+                original_end=original_end,
+                destination_start=destination_start,
+                original_bytes=expected,
+                semantic_symbol=str(item["semantic_symbol"]),
+                feature_id=str(item["feature_id"]),
+                rationale=str(item["rationale"]),
+            )
+        )
+
+    source_region = _contiguous_union(
+        [(block.original_start, block.original_end) for block in blocks],
+        "block source layout",
+    )
+    destination_region = _contiguous_union(
+        [(block.destination_start, block.destination_end) for block in blocks],
+        "block destination layout",
+    )
+    if source_region != destination_region:
+        raise RelocationError(
+            "bounded block reorder source and destination regions differ: "
+            f"{hex_addr(source_region[0])}..{hex_addr(source_region[1])} versus "
+            f"{hex_addr(destination_region[0])}..{hex_addr(destination_region[1])}"
+        )
+
+    output = bytearray(image)
+    for block in blocks:
+        destination_offset = block.destination_start - source_base
+        output[destination_offset : destination_offset + block.size] = block.original_bytes
+    region_start, region_end = source_region
+    if output[: region_start - source_base] != image[: region_start - source_base]:
+        raise RelocationError("block reorder changed bytes before its bounded region")
+    if output[region_end - source_base :] != image[region_end - source_base :]:
+        raise RelocationError("block reorder changed bytes after its bounded region")
+    for block in blocks:
+        destination_offset = block.destination_start - source_base
+        if output[destination_offset : destination_offset + block.size] != block.original_bytes:
+            raise RelocationError(f"block {block.identifier} destination byte audit failed")
+
+    mappings: list[dict[str, Any]] = []
+    cursor = source_base
+    for block in sorted(blocks, key=lambda value: value.original_start):
+        if cursor < block.original_start:
+            mappings.append(
+                _simple_mapping(
+                    cursor,
+                    block.original_start,
+                    cursor,
+                    "unchanged",
+                    f"ORIGINAL_{cursor:04X}_{block.original_start:04X}",
+                    "original_preservation",
+                    "Preserved original bytes outside the bounded block reorder.",
+                )
+            )
+        mappings.append(
+            _simple_mapping(
+                block.original_start,
+                block.original_end,
+                block.destination_start,
+                "relocated",
+                block.semantic_symbol,
+                block.feature_id,
+                block.rationale,
+                mapping_id=f"block:{block.identifier}",
+            )
+        )
+        cursor = block.original_end
+    if cursor < image_end:
+        mappings.append(
+            _simple_mapping(
+                cursor,
+                image_end,
+                cursor,
+                "unchanged",
+                f"ORIGINAL_{cursor:04X}_{image_end:04X}",
+                "original_preservation",
+                "Preserved original bytes outside the bounded block reorder.",
+            )
+        )
+    coverage = _coverage(mappings, len(image), len(output))
+    return BlockReorderResult(bytes(output), blocks, mappings, coverage)
+
+
+def _simple_mapping(
+    original_start: int,
+    original_end: int,
+    destination_start: int,
+    classification: str,
+    semantic_symbol: str,
+    feature_id: str,
+    rationale: str,
+    mapping_id: str | None = None,
+) -> dict[str, Any]:
+    size = original_end - original_start
+    return {
+        "mapping_id": mapping_id or f"layout:{original_start:04X}-{original_end:04X}",
+        "semantic_symbol": semantic_symbol,
+        "classification": classification,
+        "cardinality": "one_to_one",
+        "original": {
+            "start": hex_addr(original_start),
+            "end_exclusive": hex_addr(original_end),
+        },
+        "destination": {
+            "start": hex_addr(destination_start),
+            "end_exclusive": hex_addr(destination_start + size),
+        },
+        "feature_id": feature_id,
+        "rationale": rationale,
+    }
+
+
 # Adapted from Rastan shift_table_patcher.py::build_shift_table. Baby Pac-Man
 # addresses are CPU addresses, so source_base is subtracted before byte access.
 def build_shift_table(

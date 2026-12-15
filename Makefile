@@ -1,6 +1,7 @@
 .PHONY: env roms mame-verify mame mame-debug smoke decompile-vidiot \
 	semantic-stock semantic-classic-plus semantic-dx semantic-all semantic-test \
-	semantic-relocation-validate semantic-relocation-readiness semantic-validate
+	semantic-relocation-validate semantic-relocation-readiness semantic-validate \
+	semantic-relocation-0019
 
 env:
 	./tools/verify-env.sh
@@ -43,6 +44,9 @@ semantic-relocation-validate:
 
 semantic-relocation-readiness:
 	python3 tools/semantic/audit_vidiot_relocation_readiness.py
+
+semantic-relocation-0019:
+	python3 tools/semantic/build_sat_accessor_relocation.py
 
 semantic-validate: semantic-test semantic-relocation-validate semantic-relocation-readiness
 	python3 tools/semantic/rom_remapper.py validate

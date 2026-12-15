@@ -108,6 +108,72 @@ class MC6809RelocatorTests(unittest.TestCase):
         with self.assertRaisesRegex(relocator.RelocationError, "precondition failed"):
             relocator.relocate_image(self.original, wrong)
 
+    def test_bounded_block_reorder_preserves_bytes_and_translates_interiors(self) -> None:
+        image = bytes(range(32))
+        blocks = [
+            {
+                "id": "first",
+                "original_start": "0x8008",
+                "original_end_exclusive": "0x800D",
+                "destination_start": "0x800B",
+                "expected_hex": image[8:13].hex(),
+                "semantic_symbol": "FIRST",
+                "feature_id": "fixture",
+                "rationale": "fixture first block",
+            },
+            {
+                "id": "second",
+                "original_start": "0x800D",
+                "original_end_exclusive": "0x8010",
+                "destination_start": "0x8008",
+                "expected_hex": image[13:16].hex(),
+                "semantic_symbol": "SECOND",
+                "feature_id": "fixture",
+                "rationale": "fixture second block",
+            },
+        ]
+        result = relocator.reorder_blocks(image, 0x8000, blocks)
+        self.assertEqual(result.output[:8], image[:8])
+        self.assertEqual(result.output[8:16], image[13:16] + image[8:13])
+        self.assertEqual(result.output[16:], image[16:])
+        self.assertEqual(relocator.translate_reordered_address(0x8009, result.blocks), 0x800C)
+        self.assertEqual(relocator.translate_reordered_address(0x800E, result.blocks), 0x8009)
+        self.assertEqual(relocator.translate_reordered_address(0x8010, result.blocks), 0x8010)
+        self.assertEqual(result.coverage["input_accounted_bytes"], 32)
+        self.assertEqual(result.coverage["output_accounted_bytes"], 32)
+
+    def test_bounded_block_reorder_rejects_bad_layout_and_bytes(self) -> None:
+        image = bytes(range(32))
+        valid = [
+            {
+                "id": "a", "original_start": "0x8008",
+                "original_end_exclusive": "0x800C", "destination_start": "0x800C",
+                "expected_hex": image[8:12].hex(), "semantic_symbol": "A",
+                "feature_id": "fixture", "rationale": "fixture",
+            },
+            {
+                "id": "b", "original_start": "0x800C",
+                "original_end_exclusive": "0x8010", "destination_start": "0x8008",
+                "expected_hex": image[12:16].hex(), "semantic_symbol": "B",
+                "feature_id": "fixture", "rationale": "fixture",
+            },
+        ]
+        wrong_bytes = copy.deepcopy(valid)
+        wrong_bytes[0]["expected_hex"] = "00" * 4
+        with self.assertRaisesRegex(relocator.RelocationError, "precondition failed"):
+            relocator.reorder_blocks(image, 0x8000, wrong_bytes)
+
+        gap = copy.deepcopy(valid)
+        gap[1]["destination_start"] = "0x8007"
+        with self.assertRaisesRegex(relocator.RelocationError, "gap|differ"):
+            relocator.reorder_blocks(image, 0x8000, gap)
+
+        overlap = copy.deepcopy(valid)
+        overlap[1]["original_start"] = "0x800B"
+        overlap[1]["expected_hex"] = image[11:16].hex()
+        with self.assertRaisesRegex(relocator.RelocationError, "overlap"):
+            relocator.reorder_blocks(image, 0x8000, overlap)
+
 
 if __name__ == "__main__":
     unittest.main()

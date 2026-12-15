@@ -1,0 +1,68 @@
+{
+  "schema_version": "bpdx.bounded-block-reorder.v1",
+  "spec_id": "0019-sat-accessor-swap",
+  "profile": "experimental_0019_sat_accessor_swap",
+  "input": {
+    "rom_revision": "Bally Baby Pac-Man set 1",
+    "cpu": "vidiot_mc6809",
+    "address_space": "program",
+    "cpu_start": "0x8000",
+    "cpu_end_exclusive": "0x10000",
+    "sha256": "78be881c35477f75d534e59b108a2954d580565b41b277818dc250e0b30c1f9e"
+  },
+  "bounded_region": {
+    "start": "0xBC5B",
+    "end_exclusive": "0xBC6F",
+    "following_fixed_address": "0xBC6F"
+  },
+  "blocks": [
+    {
+      "id": "sat-read",
+      "original_start": "0xBC5B",
+      "original_end_exclusive": "0xBC66",
+      "destination_start": "0xBC64",
+      "expected_hex": "9701861B97011212960039",
+      "semantic_symbol": "VDP_VRAM_READ_BYTE_BC5B",
+      "feature_id": "0019_sat_accessor_relocation",
+      "rationale": "Move the complete original SAT/VRAM read accessor after the write accessor without changing its instruction bytes."
+    },
+    {
+      "id": "sat-write",
+      "original_start": "0xBC66",
+      "original_end_exclusive": "0xBC6F",
+      "destination_start": "0xBC5B",
+      "expected_hex": "D701C65BD701970039",
+      "semantic_symbol": "VDP_SPRITE_WRITE_BYTE_BC66",
+      "feature_id": "0019_sat_accessor_relocation",
+      "rationale": "Move the complete original SAT write accessor before the read accessor without changing its instruction bytes."
+    }
+  ],
+  "reference_discovery": {
+    "ghidra_xrefs": "artifacts/ghidra/vidiot-set1/xrefs.tsv",
+    "f9dasm_listing": "artifacts/ghidra/vidiot-set1/reference/vidiot_f9dasm.asm",
+    "raw_big_endian_word_scan": true,
+    "supported_absolute_opcodes": {
+      "0xBD": "JSR extended",
+      "0x7E": "JMP extended"
+    },
+    "reject_interior_targets": false,
+    "reject_unmatched_raw_words": true,
+    "reject_unmatched_ghidra_references": true,
+    "reject_computed_targets_in_region": true
+  },
+  "expected_inventory": {
+    "total_references": 197,
+    "sat_read_references": 36,
+    "sat_write_references": 161,
+    "unconditional_calls": 195,
+    "unconditional_jumps": 2,
+    "interior_targets": 0,
+    "ambiguous_references": 0
+  },
+  "integrity_repair": {
+    "algorithm": "per_member_additive_8bit",
+    "expected_sum": "0xFF",
+    "correction_offset": "0x0000",
+    "evidence": "The reset self-test at 0xE032-0xE06D sums each linked 0x2000-byte ROM member and enters the 0xE04D failure loop unless INCA produces zero. Each original member sums to 0xFF; its first header byte is the checksum compensation byte."
+  }
+}

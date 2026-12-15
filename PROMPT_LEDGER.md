@@ -15,6 +15,7 @@ Append-only. IDs are allocated by Tighe, never by an agent.
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0014` | 2026-12-14 | Continue and complete the interrupted Prompt 0013 targeting analysis | Completed with verified per-ghost priority, timing, reversal and shared-reference behavior documented |
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0015` | 2026-12-14 | Establish the permanent semantic ROM remapper foundation and three byte-identical profiles | Completed with deterministic builds, complete provenance/maps, fixed-size replacement checks and isolated fixtures |
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0017` | 2026-12-14 | Port Rastan's semantic remapping infrastructure to native MC6809 relocation | Completed with fixture-validated expansion/contraction and an evidence gate on original-ROM relocation |
+| `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0019` | 2026-12-15 | Perform the first bounded real original-ROM relocation by swapping the SAT accessors | Completed with 197 automatic reference repairs, checksum re-encoding, complete audit and identical scripted MAME gameplay traces |
 
 The next prompt ID identified by Tighe's assignment is `0001`. This statement does
 not allocate or consume that ID.
@@ -36,3 +37,7 @@ Prompt `0015` was subsequently supplied by Tighe and recorded above.
 
 Prompt `0017` was subsequently supplied by Tighe and recorded above. No Prompt `0016`
 assignment or partial work was present, so ID `0016` was not inferred or allocated.
+
+Prompt `0019` was subsequently supplied by Tighe and recorded above. No Prompt `0018`
+assignment, ledger entry, commit or partial work was present, so ID `0018` was not
+inferred or allocated.

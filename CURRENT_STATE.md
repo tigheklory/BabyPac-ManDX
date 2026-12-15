@@ -1,6 +1,6 @@
 # Current verified state
 
-Updated 2026-12-14 (America/New_York).
+Updated 2026-12-15 (America/New_York).
 
 | Acceptance item | Actual result |
 |---|---|
@@ -27,11 +27,12 @@ Updated 2026-12-14 (America/New_York).
 | Normal ghost targeting | All four ghosts target the player/reference coordinate; ghosts 0-2 rotate different axis priorities and ghost 3 applies stronger reverse rejection; synthetic special-mode reference remains separated |
 | Semantic ROM builds | `stock`, `classic_plus` and `dx` deterministically reproduce the set-1 U9-U12 image byte-for-byte; complete forward/reverse maps, per-byte provenance, difference reports and fixed-size replacement checks are operational |
 | MC6809 relocation | Rastan-derived shift/layout logic now supports evidence-manifested variable replacement plus native branch, absolute, PCR, pointer/dispatch and fixed-vector repair; executable fixture matches independent LWASM assembly byte-for-byte |
-| Original relocation gate | Production reflow remains disabled: current Ghidra/F9DASM evidence has 17,990 unclassified bytes and does not prove a complete reference inventory |
+| First original relocation | Experimental SAT write/read accessors are genuinely reordered within `$BC5B-$BC6E`; 197 references and one U10 checksum byte are automatically re-encoded, with complete maps/provenance and identical 1,331-frame stock/relocated MAME gameplay traces |
+| Original relocation gate | Broad production reflow remains disabled: the Prompt 0019 evidence gate applies only to `$BC5B-$BC6E`; current Ghidra/F9DASM evidence still has 17,990 unclassified bytes |
 | Automated code/data discovery | Heuristic Code Finder compiled but was rejected after an isolated run selected the wrong platform, added verified data false positives and failed on 16-bit address overflow; persistent project unchanged |
 | Hardware/One ROM | Initial evidence documents created; physical communication polarity/timing still needs cabinet measurement |
 | Gameplay specification | Preserved in `GAME_DESIGN.md`; no gameplay implementation started |
-| Prompt ledger | Tighe-supplied assignments 0000, 0001, 0007 through 0010, 0012 through 0015, and 0017 recorded; intervening IDs were not inferred |
+| Prompt ledger | Tighe-supplied assignments 0000, 0001, 0007 through 0010, 0012 through 0015, 0017, and 0019 recorded; intervening IDs were not inferred |
 
 ## Material blockers
 
@@ -46,14 +47,14 @@ Updated 2026-12-14 (America/New_York).
    reproducible pinball-to-video return have not been established.
 5. Physical cabinet polarity and handshake timing have not yet been captured; MAME
    runtime verification does not establish cabinet compatibility.
-6. Variable-length MC6809 relocation is fixture-validated, but production use is blocked
-   until a bounded original range has a complete reference manifest. Automatic short-
-   branch promotion, direct-page ROM references and arbitrary computed targets remain
-   unsupported.
+6. The `$BC5B-$BC6E` permutation is evidence-complete and experimentally relocated, but
+   broad production use remains blocked. Automatic short-branch promotion, direct-page
+   ROM references and arbitrary computed targets remain unsupported.
 
 ## Not done
 
-No production ROM profile was modified, no gameplay correctness was claimed, no physical
-hardware was touched, no protocol value was invented, no virtual MPU was implemented,
-and no gameplay feature was implemented. The only changed-byte exercise uses independent
-synthetic fixture bytes.
+No production ROM profile was modified, no physical hardware was touched, no protocol
+value was invented, no virtual MPU was implemented, and no gameplay feature was
+implemented. Prompt 0019 adds an isolated, generated original-ROM relocation experiment;
+its automated MAME agreement is not a cabinet-compatibility claim and still requires
+Tighe's manual visual gameplay verification.

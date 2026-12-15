@@ -337,3 +337,35 @@ Append-only. Dates use America/New_York.
   byte changed.
 - Did not implement branch promotion, direct-page relocation, computed-target inference,
   gameplay, graphics, sound, startup selection or One ROM firmware.
+
+## 2026-12-15 — Prompt 0019 first real original-ROM relocation
+
+- Confirmed original instruction boundaries: the 11-byte read accessor is
+  `$BC5B-$BC65`, the 9-byte write accessor is `$BC66-$BC6E`, both end in `RTS`, and
+  `$BC6F` begins an unrelated routine.
+- Added reusable bounded block permutation with exact byte, interval, coverage and
+  destination preservation checks plus unit tests for starts, interiors and rejection
+  conditions.
+- Built the reference inventory automatically from a complete raw 16-bit scan, Ghidra
+  xrefs and MC6809 opcodes. All 197 occurrences matched exactly: 195 `JSR`, 2 `JMP`,
+  36 read targets, 161 write targets, and no pointer, interior, computed, ambiguous or
+  unresolved target.
+- Re-encoded all 197 references to the semantic destinations, generated complete
+  forward/reverse maps, per-byte provenance, difference reports, repair logs, audits,
+  manifests and a relocated F9DASM spot-check.
+- Diagnosed the first runtime failure at the original `$E04D` checksum loop. Verified
+  `$E032-$E06D` requires every 8 KiB member to sum to `$FF`; added a general member
+  integrity pass that re-encoded U10 header byte `$A000` from `$08` to `$AF`.
+- Produced combined SHA-256
+  `9a107ec0f255196cc488474ab1b9c6dec551da576fecf4d538539fdf60b4ad6a`.
+  Only U10 differs; U9, U11 and U12 remain byte-identical. All 32,768 bytes are
+  accounted and there are zero unaccounted differences.
+- Ran stock and relocated MAME 0.276 through the same 6,200-frame authentic
+  coin/start/joystick scenario. The 1,331 sampled gameplay frames and live SAT-mirrored
+  actor coordinates were byte-identical; all four ghosts demonstrated movement.
+- `make semantic-validate` passed, reconfirming unchanged byte-identical `stock`,
+  `classic_plus` and `dx` profiles and the unchanged original archive SHA-256
+  `e9048fce81fb549e6bf9e8d8cedc72619b1f4f48cb5ea93f4b511aa5505cfb09`.
+- No Prompt 0018 work existed. No command was executed in or against Rastan and no
+  Rastan file was modified. No gameplay feature was implemented and no emulator result
+  was presented as physical-cabinet proof.

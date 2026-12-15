@@ -81,3 +81,9 @@ The stage is fixture-validated but not production-enabled: current original-ROM 
 does not prove every reference, and 17,990 bytes remain unclassified. Any unresolved
 reference, branch overflow, moved vector location or incomplete manifest rejects the
 layout.
+
+The Prompt 0019 SAT-accessor experiment is the first bounded exception to the broad
+original-ROM gate. It automatically correlates every raw 16-bit target in one verified
+range with Ghidra xrefs and MC6809 opcodes, permutes only that complete range, repairs
+the matched references, and re-encodes the original per-member checksum metadata. It is
+an isolated experimental profile; `stock`, `classic_plus`, and `dx` remain unchanged.
