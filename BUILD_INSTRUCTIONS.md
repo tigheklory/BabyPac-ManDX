@@ -199,6 +199,18 @@ make mame-validate-0026
 Validation needs Python Pillow, takes about two minutes and temporarily uses about 4 GB
 of temporary space. See `docs/design/0026_INDIVIDUAL_GHOST_COLORS.md`.
 
+Prompt 0028 exports the original ghost graphics to ignored local artifacts, and compares
+them with MAME's screen:
+
+```sh
+make ghost-graphics-0028
+make mame-validate-0028
+```
+
+The validation needs the 0026 outputs. Pac-Man frames are added once `pacman.5e` and
+`pacman.5f` are in a ZIP in `roms/`. See
+`docs/design/0028_ORIGINAL_GHOST_GRAPHICS_EXTRACTION.md`.
+
 ## Git while `.git` is managed read-only
 
 Use `./tools/git-local.sh status` and other normal subcommands. When the empty mounted

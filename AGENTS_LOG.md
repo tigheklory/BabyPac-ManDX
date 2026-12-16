@@ -425,3 +425,22 @@ Append-only. Dates use America/New_York.
 - A filesystem-wide search for a tool filtered Rastan out of its output but could still
   have listed its directories. It was stopped. No Rastan file was opened, run or changed.
 - Manual gameplay and cabinet tests were not performed.
+
+## 2026-12-16 — Prompt 0028 original ghost graphics extraction
+
+- Superseded Prompt 0027. Exported all seven Baby Pac-Man ghost patterns from U12
+  `$F4C2-$FCC1`: bodies `$54`/`$58`, eyes `$5C` and caught scores `$64`, `$6C`, `$78`, `$80`,
+  with masks, stock and 0026 color previews, sheets and a manifest.
+- The ROM has no directional ghost art and no separate frightened art.
+- Replayed the 0026 game on both ROM sets. 3,531 ghost samples per set were compared and 3,527 matched MAME's
+  pixels; four mismatches fall in one level-change frame with no sprites drawn. Scores 8000
+  and 16K were not in a sampled picture.
+- Pac-Man was not extracted: `pacman.5e` and `pacman.5f` are absent. Its color PROMs are in
+  the Ms. Pac-Man archive with matching hashes. Ms. Pac-Man graphics were not substituted;
+  they were used only in temporary storage to test the decoder.
+- Listed Pac-Man's ghost sprite and tile codes by running its program ROMs with blank
+  graphics in temporary storage, changing emulator memory to reach the intermissions.
+- The first replay drifted because it used a different MAME frame hook from 0026; fixed.
+- Images stay in ignored artifacts. No ROM, earlier artifact, gameplay or renderer changed.
+  No XCF was made, as GIMP was not found. Nothing was installed or downloaded.
+- Searches stayed inside this project. Rastan was not accessed.

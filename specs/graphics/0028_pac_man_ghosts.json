@@ -1,0 +1,510 @@
+{
+ "source": {
+  "game": "Pac-Man",
+  "maker": "Namco",
+  "year": 1980,
+  "revision": "MAME pacman (Midway license) or puckman (Namco); see alternatives",
+  "search": "roms/*.zip, matched by SHA-1 regardless of file name",
+  "components": {
+   "tiles": {
+    "size": 4096,
+    "alternatives": [
+     [
+      [
+       "pacman.5e",
+       "06ef227747a440831c9a3a613b76693d52a2f0a9"
+      ]
+     ],
+     [
+      [
+       "pm1_chg1.5e",
+       "6d4ccc27d6be185589e08aa9f18702b679e49a4a"
+      ],
+      [
+       "pm1_chg2.5h",
+       "79bb456be6c39c1ccd7d077fbe181523131fb300"
+      ]
+     ]
+    ]
+   },
+   "sprites": {
+    "size": 4096,
+    "alternatives": [
+     [
+      [
+       "pacman.5f",
+       "4a937ac02216ea8c96477d4a15522070507fb599"
+      ]
+     ],
+     [
+      [
+       "pm1_chg3.5f",
+       "be933e691df4dbe7d12123913c3b7b7b585b7a35"
+      ],
+      [
+       "pm1_chg4.5j",
+       "53771c573051db43e7185b1d188533056290a620"
+      ]
+     ]
+    ]
+   },
+   "colors": {
+    "size": 32,
+    "alternatives": [
+     [
+      [
+       "82s123.7f",
+       "8d0268dee78e47c712202b0ec4f1f51109b1f2a5"
+      ]
+     ]
+    ]
+   },
+   "lookup": {
+    "size": 256,
+    "alternatives": [
+     [
+      [
+       "82s126.4a",
+       "19097b5f60d1030f8b82d9f1d3a241f93e5c75d6"
+      ]
+     ]
+    ]
+   }
+  }
+ },
+ "palette_names": {
+  "0x01": "red-ghost",
+  "0x03": "pink-ghost",
+  "0x05": "cyan-ghost",
+  "0x07": "orange-ghost",
+  "0x11": "frightened-blue",
+  "0x12": "frightened-flash",
+  "0x18": "score",
+  "0x19": "returning-eyes",
+  "0x1D": "intermission-torn",
+  "0x1E": "intermission-companion"
+ },
+ "frames": [
+  {
+   "kind": "sprite",
+   "codes": [
+    "0x20"
+   ],
+   "name": "body_right_frame-1",
+   "state": "normal",
+   "direction": "right",
+   "frame": 1,
+   "palettes": [
+    "0x01",
+    "0x03",
+    "0x05",
+    "0x07"
+   ],
+   "eyes_palette": "0x19"
+  },
+  {
+   "kind": "sprite",
+   "codes": [
+    "0x21"
+   ],
+   "name": "body_right_frame-2",
+   "state": "normal",
+   "direction": "right",
+   "frame": 2,
+   "palettes": [
+    "0x01",
+    "0x03",
+    "0x05",
+    "0x07"
+   ],
+   "eyes_palette": "0x19"
+  },
+  {
+   "kind": "sprite",
+   "codes": [
+    "0x22"
+   ],
+   "name": "body_down_frame-1",
+   "state": "normal",
+   "direction": "down",
+   "frame": 1,
+   "palettes": [
+    "0x01",
+    "0x03",
+    "0x05",
+    "0x07"
+   ],
+   "eyes_palette": "0x19"
+  },
+  {
+   "kind": "sprite",
+   "codes": [
+    "0x23"
+   ],
+   "name": "body_down_frame-2",
+   "state": "normal",
+   "direction": "down",
+   "frame": 2,
+   "palettes": [
+    "0x01",
+    "0x03",
+    "0x05",
+    "0x07"
+   ],
+   "eyes_palette": "0x19"
+  },
+  {
+   "kind": "sprite",
+   "codes": [
+    "0x24"
+   ],
+   "name": "body_left_frame-1",
+   "state": "normal",
+   "direction": "left",
+   "frame": 1,
+   "palettes": [
+    "0x01",
+    "0x03",
+    "0x05",
+    "0x07"
+   ],
+   "eyes_palette": "0x19"
+  },
+  {
+   "kind": "sprite",
+   "codes": [
+    "0x25"
+   ],
+   "name": "body_left_frame-2",
+   "state": "normal",
+   "direction": "left",
+   "frame": 2,
+   "palettes": [
+    "0x01",
+    "0x03",
+    "0x05",
+    "0x07"
+   ],
+   "eyes_palette": "0x19"
+  },
+  {
+   "kind": "sprite",
+   "codes": [
+    "0x26"
+   ],
+   "name": "body_up_frame-1",
+   "state": "normal",
+   "direction": "up",
+   "frame": 1,
+   "palettes": [
+    "0x01",
+    "0x03",
+    "0x05",
+    "0x07"
+   ],
+   "eyes_palette": "0x19"
+  },
+  {
+   "kind": "sprite",
+   "codes": [
+    "0x27"
+   ],
+   "name": "body_up_frame-2",
+   "state": "normal",
+   "direction": "up",
+   "frame": 2,
+   "palettes": [
+    "0x01",
+    "0x03",
+    "0x05",
+    "0x07"
+   ],
+   "eyes_palette": "0x19"
+  },
+  {
+   "kind": "sprite",
+   "codes": [
+    "0x1C"
+   ],
+   "name": "frightened_frame-1",
+   "state": "frightened",
+   "direction": null,
+   "frame": 1,
+   "palettes": [
+    "0x11",
+    "0x12"
+   ]
+  },
+  {
+   "kind": "sprite",
+   "codes": [
+    "0x1D"
+   ],
+   "name": "frightened_frame-2",
+   "state": "frightened",
+   "direction": null,
+   "frame": 2,
+   "palettes": [
+    "0x11",
+    "0x12"
+   ]
+  },
+  {
+   "kind": "sprite",
+   "codes": [
+    "0x28"
+   ],
+   "name": "caught-score_200",
+   "state": "caught",
+   "direction": null,
+   "frame": 1,
+   "palettes": [
+    "0x18"
+   ]
+  },
+  {
+   "kind": "sprite",
+   "codes": [
+    "0x29"
+   ],
+   "name": "caught-score_400",
+   "state": "caught",
+   "direction": null,
+   "frame": 1,
+   "palettes": [
+    "0x18"
+   ]
+  },
+  {
+   "kind": "sprite",
+   "codes": [
+    "0x2A"
+   ],
+   "name": "caught-score_800",
+   "state": "caught",
+   "direction": null,
+   "frame": 1,
+   "palettes": [
+    "0x18"
+   ]
+  },
+  {
+   "kind": "sprite",
+   "codes": [
+    "0x2B"
+   ],
+   "name": "caught-score_1600",
+   "state": "caught",
+   "direction": null,
+   "frame": 1,
+   "palettes": [
+    "0x18"
+   ]
+  },
+  {
+   "kind": "sprite",
+   "codes": [
+    "0x32"
+   ],
+   "name": "intermission-2_torn_frame-1",
+   "state": "intermission 2, after the cloak tears",
+   "direction": null,
+   "frame": 1,
+   "palettes": [
+    "0x1D"
+   ]
+  },
+  {
+   "kind": "sprite",
+   "codes": [
+    "0x33"
+   ],
+   "name": "intermission-2_torn_frame-2",
+   "state": "intermission 2, after the cloak tears",
+   "direction": null,
+   "frame": 2,
+   "palettes": [
+    "0x1D"
+   ]
+  },
+  {
+   "kind": "sprite",
+   "codes": [
+    "0x08"
+   ],
+   "name": "intermission-3_chasing_frame-1",
+   "state": "intermission 3, first pass",
+   "direction": "left",
+   "frame": 1,
+   "palettes": [
+    "0x01"
+   ]
+  },
+  {
+   "kind": "sprite",
+   "codes": [
+    "0x09"
+   ],
+   "name": "intermission-3_chasing_frame-2",
+   "state": "intermission 3, first pass",
+   "direction": "left",
+   "frame": 2,
+   "palettes": [
+    "0x01"
+   ]
+  },
+  {
+   "kind": "sprite",
+   "codes": [
+    "0x0C"
+   ],
+   "name": "intermission-3_returning-main_frame-1",
+   "state": "intermission 3, second pass; main sprite, slot 1",
+   "direction": "right",
+   "frame": 1,
+   "palettes": [
+    "0x01"
+   ]
+  },
+  {
+   "kind": "sprite",
+   "codes": [
+    "0x0D"
+   ],
+   "name": "intermission-3_returning-main_frame-2",
+   "state": "intermission 3, second pass; main sprite, slot 1",
+   "direction": "right",
+   "frame": 2,
+   "palettes": [
+    "0x01"
+   ]
+  },
+  {
+   "kind": "sprite",
+   "codes": [
+    "0x0A"
+   ],
+   "name": "intermission-3_returning-companion_frame-1",
+   "state": "intermission 3, second pass; companion sprite, slot 6, shown with 0x0C",
+   "direction": "right",
+   "frame": 1,
+   "palettes": [
+    "0x1E"
+   ]
+  },
+  {
+   "kind": "sprite",
+   "codes": [
+    "0x0B"
+   ],
+   "name": "intermission-3_returning-companion_frame-2",
+   "state": "intermission 3, second pass; companion sprite, slot 6, shown with 0x0D",
+   "direction": "right",
+   "frame": 2,
+   "palettes": [
+    "0x1E"
+   ]
+  },
+  {
+   "kind": "tiles",
+   "codes": [
+    "0xB0",
+    "0xB1",
+    "0xB2",
+    "0xB3",
+    "0xB4",
+    "0xB5"
+   ],
+   "columns": 2,
+   "name": "introduction_ghost",
+   "state": "character introduction screen",
+   "direction": null,
+   "frame": 1,
+   "palettes": [
+    "0x01",
+    "0x03",
+    "0x05",
+    "0x07"
+   ]
+  },
+  {
+   "kind": "tiles",
+   "codes": [
+    "0x60",
+    "0x61"
+   ],
+   "columns": 1,
+   "name": "intermission-2_snag_stage-1",
+   "state": "intermission 2, snag and torn cloak drawn as background tiles",
+   "direction": null,
+   "frame": 1,
+   "palettes": [
+    "0x01"
+   ]
+  },
+  {
+   "kind": "tiles",
+   "codes": [
+    "0x62",
+    "0x63"
+   ],
+   "columns": 1,
+   "name": "intermission-2_snag_stage-2",
+   "state": "intermission 2, snag and torn cloak drawn as background tiles",
+   "direction": null,
+   "frame": 2,
+   "palettes": [
+    "0x01"
+   ]
+  },
+  {
+   "kind": "tiles",
+   "codes": [
+    "0x66",
+    "0x64",
+    "0x67",
+    "0x65"
+   ],
+   "columns": 2,
+   "name": "intermission-2_snag_stage-3",
+   "state": "intermission 2, snag and torn cloak drawn as background tiles",
+   "direction": null,
+   "frame": 3,
+   "palettes": [
+    "0x01"
+   ]
+  },
+  {
+   "kind": "tiles",
+   "codes": [
+    "0x6A",
+    "0x68",
+    "0x6B",
+    "0x69"
+   ],
+   "columns": 2,
+   "name": "intermission-2_snag_stage-4",
+   "state": "intermission 2, snag and torn cloak drawn as background tiles",
+   "direction": null,
+   "frame": 4,
+   "palettes": [
+    "0x01"
+   ]
+  },
+  {
+   "kind": "tiles",
+   "codes": [
+    "0x6C",
+    "0x6D"
+   ],
+   "columns": 1,
+   "name": "intermission-2_snag_stage-5",
+   "state": "intermission 2, snag and torn cloak drawn as background tiles",
+   "direction": null,
+   "frame": 5,
+   "palettes": [
+    "0x01"
+   ]
+  }
+ ]
+}

@@ -31,12 +31,13 @@ Updated 2026-12-16 (America/New_York).
 | 0019 acceptance | Accepted by Tighe for tested MAME behavior, with manual visual gameplay and audio working. The first-seen audio problem is no longer reproducible and its cause is unknown. Cabinet behavior is unverified |
 | Variable-length original relocation | Experimental Prompt 0025 set expands `$8300` and contracts `$8423`, moving `$8302-$8422` by one byte. Five references, including two pointer-table entries, and one U9 checksum byte are repaired. Relocation alone is capture-identical in MAME; a 3-cycle timing change makes the WAV differ from stock. Tighe manually tested the ROM and confirmed that it works; cabinet behavior is unverified |
 | Individual ghost colors | Experimental Prompt 0026 set makes Binky `$08`, Sly `$0A`, Pippy `$0D` and Dinky `$07` in every normal state. Seven bytes change (U9 and U10). A replayed 17,000-frame MAME game matches stock except for those colors. Sly shares Baby Pac-Man's color. Tighe's manual test is pending |
+| Original ghost graphics | Prompt 0028 exported all seven Baby Pac-Man ghost patterns with stock and 0026 color previews to ignored artifacts, matched against MAME pixels. Pac-Man extraction waits for `pacman.5e` and `pacman.5f`; the exporter is ready |
 | Original relocation gate | Broad production reflow remains disabled. Evidence is complete only for `$BC5B-$BC6E` (0019) and `$8300-$8425` (0025) |
 | Unresolved code found | `$9550` dispatches through a four-entry table at `$9554`; `$955C-$95C0` is code that the current Ghidra export lists as unclassified |
 | Automated code/data discovery | Heuristic Code Finder compiled but was rejected after an isolated run selected the wrong platform, added verified data false positives and failed on 16-bit address overflow; persistent project unchanged |
 | Hardware/One ROM | Initial evidence documents created; physical communication polarity/timing still needs cabinet measurement |
 | Gameplay specification | Preserved in `GAME_DESIGN.md`; no gameplay implementation started |
-| Prompt ledger | Tighe-supplied assignments 0000, 0001, 0007 through 0010, 0012 through 0015, 0017, and 0019 through 0026 recorded, including superseded 0023 and 0024; other intervening IDs were not inferred |
+| Prompt ledger | Tighe-supplied assignments 0000, 0001, 0007 through 0010, 0012 through 0015, 0017, and 0019 through 0028 recorded, including superseded 0023, 0024 and 0027; other intervening IDs were not inferred |
 
 ## Material blockers
 

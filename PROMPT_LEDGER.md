@@ -23,6 +23,8 @@ Append-only. IDs are allocated by Tighe, never by an agent.
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0024` | 2026-12-16 | Andy onboarding and variable-length relocation | Incomplete prompt, superseded by 0025; only read-only onboarding was done under it |
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0025` | 2026-12-16 | Andy onboarding and variable-length original-ROM relocation | Completed in MAME with 5 reference repairs and one checksum repair; manual gameplay and cabinet tests pending |
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0026` | 2026-12-16 | First visual enhancement: individual ghost colors | Completed in MAME with six color bytes and one checksum byte; Tighe's manual test pending |
+| `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0027` | not recorded | Superseded assignment | Superseded by 0028; its text was not supplied to Andy and it was not executed |
+| `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0028` | 2026-12-16 | Extract original ghost graphics for Tighe's GIMP editing | Baby Pac-Man complete; Pac-Man waits for two graphics ROMs |
 
 The next prompt ID identified by Tighe's assignment is `0001`. This statement does
 not allocate or consume that ID.
@@ -53,3 +55,6 @@ Prompts `0020` through `0025` are recorded from the status list Tighe supplied i
 Prompt `0025`. Reported status is Tighe's; none of these IDs may be reused.
 
 Prompt `0026` was subsequently supplied by Tighe and recorded above.
+
+Prompt `0028` was subsequently supplied by Tighe and recorded above. It states that it
+supersedes Prompt `0027`, so `0027` is recorded as superseded.

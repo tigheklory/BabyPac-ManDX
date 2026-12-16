@@ -2,7 +2,8 @@
 	semantic-stock semantic-classic-plus semantic-dx semantic-all semantic-test \
 	semantic-relocation-validate semantic-relocation-readiness semantic-validate \
 	semantic-relocation-0019 semantic-relocation-0025 mame-validate-0025 \
-	ghost-colors-0026 mame-validate-0026
+	ghost-colors-0026 mame-validate-0026 \
+	ghost-graphics-0028 mame-validate-0028
 
 env:
 	./tools/verify-env.sh
@@ -60,6 +61,12 @@ ghost-colors-0026:
 
 mame-validate-0026:
 	python3 tools/mame/validate_0026.py
+
+ghost-graphics-0028:
+	python3 tools/graphics/extract_ghost_graphics.py
+
+mame-validate-0028:
+	python3 tools/mame/validate_0028.py
 
 semantic-validate: semantic-test semantic-relocation-validate semantic-relocation-readiness
 	python3 tools/semantic/rom_remapper.py validate

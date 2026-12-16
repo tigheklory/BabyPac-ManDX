@@ -1,0 +1,388 @@
+{
+ "source": {
+  "game": "Baby Pac-Man",
+  "maker": "Bally Midway",
+  "year": 1982,
+  "revision": "MAME babypac, set 1",
+  "archive": "roms/babypac.zip",
+  "member": "891-06-u12.764",
+  "socket": "U12",
+  "member_cpu_base": "0xE000",
+  "member_sha256": "3addad9cbcdc90534633bb4c18bd84795d370b4b5451166d448037f0663e04dc",
+  "table_cpu_start": "0xF4C2",
+  "table_bytes": 2048,
+  "vram_start": "0x3800",
+  "copy_routines": [
+   "$80F0-$8104 at power-up",
+   "$9037-$9053 before maze and level screens"
+  ],
+  "sat_start": "0x1B00"
+ },
+ "display": {
+  "native_size": [
+   16,
+   16
+  ],
+  "rotation": "native image rotated 90 degrees clockwise",
+  "reverse": "rotate 90 degrees counter-clockwise before converting back to TMS9928A bytes",
+  "origin": "the hardware X/Y position is the native top-left pixel, which is the top-right pixel of the exported portrait image; hardware draws at Y+1"
+ },
+ "patterns": [
+  {
+   "index": "0x54",
+   "name": "body_frame-1",
+   "role": "body",
+   "feet": "first foot position",
+   "consumers": [
+    "ghost 0 SAT pattern $1B02",
+    "ghost 1 SAT pattern $1B06",
+    "ghost 2 SAT pattern $1B0A",
+    "ghost 3 SAT pattern $1B0E",
+    "initial pattern of all four ghosts in the $900E template",
+    "pen restore writes at $AD3D, $B0B7, $B4BF, $B89F"
+   ],
+   "animation": "$BB25-$BB5C writes $54 + ($6002 & 4), so the two body frames alternate every 4 game ticks",
+   "eyes": "two 2x2-pixel holes in the body; not a separate pattern"
+  },
+  {
+   "index": "0x58",
+   "name": "body_frame-2",
+   "role": "body",
+   "feet": "second foot position",
+   "consumers": [
+    "ghost 0 SAT pattern $1B02",
+    "ghost 1 SAT pattern $1B06",
+    "ghost 2 SAT pattern $1B0A",
+    "ghost 3 SAT pattern $1B0E"
+   ],
+   "animation": "$BB25-$BB5C writes $54 + ($6002 & 4), so the two body frames alternate every 4 game ticks",
+   "eyes": "two 2x2-pixel holes in the body; not a separate pattern"
+  },
+  {
+   "index": "0x5C",
+   "name": "eyes",
+   "role": "eyes",
+   "consumers": [
+    "ghost 0 SAT pattern $1B02",
+    "ghost 1 SAT pattern $1B06",
+    "ghost 2 SAT pattern $1B0A",
+    "ghost 3 SAT pattern $1B0E"
+   ],
+   "animation": "single frame, written at $A51A when the caught pause ends",
+   "eyes": "two outlined rings without pupils; the same pattern is used for every travel direction"
+  },
+  {
+   "index": "0x64",
+   "name": "caught-score_2000",
+   "role": "score",
+   "consumers": [
+    "ghost 0 SAT pattern $1B02",
+    "ghost 1 SAT pattern $1B06",
+    "ghost 2 SAT pattern $1B0A",
+    "ghost 3 SAT pattern $1B0E"
+   ],
+   "producer": "$BC8F",
+   "shown": "caught ghost number 1 of one energizer; held until the $6033 pause ends"
+  },
+  {
+   "index": "0x6C",
+   "name": "caught-score_4000",
+   "role": "score",
+   "consumers": [
+    "ghost 0 SAT pattern $1B02",
+    "ghost 1 SAT pattern $1B06",
+    "ghost 2 SAT pattern $1B0A",
+    "ghost 3 SAT pattern $1B0E"
+   ],
+   "producer": "$BC9E",
+   "shown": "caught ghost number 2 of one energizer; held until the $6033 pause ends"
+  },
+  {
+   "index": "0x78",
+   "name": "caught-score_8000",
+   "role": "score",
+   "consumers": [
+    "ghost 0 SAT pattern $1B02",
+    "ghost 1 SAT pattern $1B06",
+    "ghost 2 SAT pattern $1B0A",
+    "ghost 3 SAT pattern $1B0E"
+   ],
+   "producer": "$BCAB",
+   "shown": "caught ghost number 3 of one energizer; held until the $6033 pause ends"
+  },
+  {
+   "index": "0x80",
+   "name": "caught-score_16K",
+   "role": "score",
+   "consumers": [
+    "ghost 0 SAT pattern $1B02",
+    "ghost 1 SAT pattern $1B06",
+    "ghost 2 SAT pattern $1B0A",
+    "ghost 3 SAT pattern $1B0E"
+   ],
+   "producer": "$BCB8",
+   "shown": "caught ghost number 4 of one energizer; held until the $6033 pause ends"
+  }
+ ],
+ "palette": {
+  "comment": "RGB is MAME 0.276's TMS9928A approximation, confirmed from emulator pixels; a CRT will differ",
+  "colors": {
+   "0x02": [
+    "medium-green",
+    [
+     33,
+     200,
+     66
+    ]
+   ],
+   "0x04": [
+    "dark-blue",
+    [
+     84,
+     85,
+     237
+    ]
+   ],
+   "0x06": [
+    "dark-red",
+    [
+     212,
+     82,
+     77
+    ]
+   ],
+   "0x07": [
+    "cyan",
+    [
+     66,
+     235,
+     245
+    ]
+   ],
+   "0x08": [
+    "medium-red",
+    [
+     252,
+     85,
+     84
+    ]
+   ],
+   "0x0A": [
+    "dark-yellow",
+    [
+     212,
+     193,
+     84
+    ]
+   ],
+   "0x0C": [
+    "dark-green",
+    [
+     33,
+     176,
+     59
+    ]
+   ],
+   "0x0D": [
+    "magenta",
+    [
+     201,
+     91,
+     186
+    ]
+   ],
+   "0x0E": [
+    "gray",
+    [
+     204,
+     204,
+     204
+    ]
+   ],
+   "0x0F": [
+    "white",
+    [
+     255,
+     255,
+     255
+    ]
+   ]
+  }
+ },
+ "palette_sets": {
+  "stock": [
+   {
+    "ghost": "binky",
+    "sat_entry": 0,
+    "state": "normal",
+    "color": "0x06",
+    "when": "spawn, after frightened, respawn",
+    "roles": [
+     "body"
+    ]
+   },
+   {
+    "ghost": "sly",
+    "sat_entry": 1,
+    "state": "normal-spawn",
+    "color": "0x0C",
+    "when": "maze start",
+    "roles": [
+     "body"
+    ]
+   },
+   {
+    "ghost": "sly",
+    "sat_entry": 1,
+    "state": "normal-later",
+    "color": "0x02",
+    "when": "after frightened, respawn",
+    "roles": [
+     "body"
+    ]
+   },
+   {
+    "ghost": "pippy",
+    "sat_entry": 2,
+    "state": "normal",
+    "color": "0x0D",
+    "when": "spawn, after frightened, respawn",
+    "roles": [
+     "body"
+    ]
+   },
+   {
+    "ghost": "dinky",
+    "sat_entry": 3,
+    "state": "normal",
+    "color": "0x07",
+    "when": "spawn, after frightened, respawn",
+    "roles": [
+     "body"
+    ]
+   },
+   {
+    "ghost": "any-ghost",
+    "sat_entry": null,
+    "state": "frightened",
+    "color": "0x04",
+    "when": "energizer active",
+    "roles": [
+     "body"
+    ]
+   },
+   {
+    "ghost": "any-ghost",
+    "sat_entry": null,
+    "state": "frightened-flash",
+    "color": "0x0E",
+    "when": "alternates with $04 every 16 counts while $08 bit 7 is clear",
+    "roles": [
+     "body"
+    ]
+   },
+   {
+    "ghost": "any-ghost",
+    "sat_entry": null,
+    "state": "returning",
+    "color": "0x0F",
+    "when": "after the caught pause until restored in the pen",
+    "roles": [
+     "eyes"
+    ]
+   },
+   {
+    "ghost": "any-ghost",
+    "sat_entry": null,
+    "state": "caught",
+    "color": "0x0F",
+    "when": "during the caught pause",
+    "roles": [
+     "score"
+    ]
+   }
+  ],
+  "prompt-0026": [
+   {
+    "ghost": "binky",
+    "sat_entry": 0,
+    "state": "normal",
+    "color": "0x08",
+    "when": "spawn, after frightened, respawn",
+    "roles": [
+     "body"
+    ]
+   },
+   {
+    "ghost": "sly",
+    "sat_entry": 1,
+    "state": "normal",
+    "color": "0x0A",
+    "when": "spawn, after frightened, respawn",
+    "roles": [
+     "body"
+    ]
+   },
+   {
+    "ghost": "pippy",
+    "sat_entry": 2,
+    "state": "normal",
+    "color": "0x0D",
+    "when": "spawn, after frightened, respawn",
+    "roles": [
+     "body"
+    ]
+   },
+   {
+    "ghost": "dinky",
+    "sat_entry": 3,
+    "state": "normal",
+    "color": "0x07",
+    "when": "spawn, after frightened, respawn",
+    "roles": [
+     "body"
+    ]
+   },
+   {
+    "ghost": "any-ghost",
+    "sat_entry": null,
+    "state": "frightened",
+    "color": "0x04",
+    "when": "energizer active",
+    "roles": [
+     "body"
+    ]
+   },
+   {
+    "ghost": "any-ghost",
+    "sat_entry": null,
+    "state": "frightened-flash",
+    "color": "0x0E",
+    "when": "alternates with $04 every 16 counts while $08 bit 7 is clear",
+    "roles": [
+     "body"
+    ]
+   },
+   {
+    "ghost": "any-ghost",
+    "sat_entry": null,
+    "state": "returning",
+    "color": "0x0F",
+    "when": "after the caught pause until restored in the pen",
+    "roles": [
+     "eyes"
+    ]
+   },
+   {
+    "ghost": "any-ghost",
+    "sat_entry": null,
+    "state": "caught",
+    "color": "0x0F",
+    "when": "during the caught pause",
+    "roles": [
+     "score"
+    ]
+   }
+  ]
+ }
+}
