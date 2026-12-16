@@ -1,0 +1,44 @@
+{
+  "schema_version": "bpdx.ghost-color-experiment.v1",
+  "spec_id": "0026-individual-ghost-colors",
+  "profile": "ghost_colors_0026",
+  "description": "Individual normal ghost colors through fixed-size replacement of original color operands. Built from the canonical set-1 image only; 0019 and 0025 are not included.",
+  "feature_id": "individual_ghost_colors_0026",
+  "identity_note": "The original ROM contains no ghost names. Names are Tighe's, matched to records by original color: red Binky, magenta Pippy, cyan Dinky, and Sly for the remaining green ghost.",
+  "ghosts": [
+    {"index": 0, "name": "Binky", "record": "0x6015", "sat_color": "0x1B03", "color": "0x08",
+     "spawn": "0x9011", "after_fright": "0xA665", "respawn": "0xAD49",
+     "original": {"spawn": "0x06", "after_fright": "0x06", "respawn": "0x06"}},
+    {"index": 1, "name": "Sly", "record": "0x6019", "sat_color": "0x1B07", "color": "0x0A",
+     "spawn": "0x9015", "after_fright": "0xA674", "respawn": "0xB0C3",
+     "original": {"spawn": "0x0C", "after_fright": "0x02", "respawn": "0x02"}},
+    {"index": 2, "name": "Pippy", "record": "0x601D", "sat_color": "0x1B0B", "color": "0x0D",
+     "spawn": "0x9019", "after_fright": "0xA683", "respawn": "0xB4CB",
+     "original": {"spawn": "0x0D", "after_fright": "0x0D", "respawn": "0x0D"}},
+    {"index": 3, "name": "Dinky", "record": "0x6021", "sat_color": "0x1B0F", "color": "0x07",
+     "spawn": "0x901D", "after_fright": "0xA690", "respawn": "0xB8AB",
+     "original": {"spawn": "0x07", "after_fright": "0x07", "respawn": "0x07"}}
+  ],
+  "template": {"start": "0x900E", "length": 40, "loaded_by": "0x93F6"},
+  "special_writers": {
+    "frightened": {"0xBC2C": ["0x1B03", null], "0xBC38": ["0x1B07", null], "0xBC44": ["0x1B0B", null], "0xBC50": ["0x1B0F", null]},
+    "eaten": {"0xAE47": ["0x1B03", "0x0F"], "0xB225": ["0x1B07", "0x0F"], "0xB60D": ["0x1B0B", "0x0F"], "0xBA8E": ["0x1B0F", "0x0F"]},
+    "flashing": {"0xA5BC": ["0x1B03", "0x0E"], "0xA5DA": ["0x1B07", "0x0E"], "0xA5FA": ["0x1B0B", "0x0E"], "0xA61A": ["0x1B0F", "0x0E"]}
+  },
+  "other_writers": {
+    "attract_animation": {"0x819F": ["0x1B03", null]}
+  },
+  "writer_notes": {
+    "null": "A is not loaded by the instruction before LDB, so no immediate is recorded.",
+    "0xBC2C-0xBC50": "All four use the single LDA #$04 at 0xBC21.",
+    "0x819F": "Attract-mode title animation using sprite slot 0. Its values ($01 and $0A observed) are not read from any ghost color operand."
+  },
+  "computed_offset_writers": {
+    "0xA51A": "Eaten-ghost pattern write: B is $02, $06, $0A or $0E, so it can never reach a color byte."
+  },
+  "normal_writers": {
+    "after_fright": {"0xA668": "0x1B03", "0xA677": "0x1B07", "0xA686": "0x1B0B", "0xA693": "0x1B0F"},
+    "respawn": {"0xAD4C": "0x1B03", "0xB0C6": "0x1B07", "0xB4CE": "0x1B0B", "0xB8AE": "0x1B0F"}
+  },
+  "checksum_bytes": {"0x8000": "U9", "0xA000": "U10"}
+}

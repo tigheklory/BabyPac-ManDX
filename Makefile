@@ -1,7 +1,8 @@
 .PHONY: env roms mame-verify mame mame-debug smoke decompile-vidiot \
 	semantic-stock semantic-classic-plus semantic-dx semantic-all semantic-test \
 	semantic-relocation-validate semantic-relocation-readiness semantic-validate \
-	semantic-relocation-0019 semantic-relocation-0025 mame-validate-0025
+	semantic-relocation-0019 semantic-relocation-0025 mame-validate-0025 \
+	ghost-colors-0026 mame-validate-0026
 
 env:
 	./tools/verify-env.sh
@@ -53,6 +54,12 @@ semantic-relocation-0025:
 
 mame-validate-0025:
 	python3 tools/mame/validate_0025.py
+
+ghost-colors-0026:
+	python3 tools/semantic/build_ghost_colors.py
+
+mame-validate-0026:
+	python3 tools/mame/validate_0026.py
 
 semantic-validate: semantic-test semantic-relocation-validate semantic-relocation-readiness
 	python3 tools/semantic/rom_remapper.py validate

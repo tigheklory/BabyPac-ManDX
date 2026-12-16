@@ -399,3 +399,29 @@ Append-only. Dates use America/New_York.
 - Verified 235 existing ROM and artifact hashes unchanged. Cody's 0020 artifacts and
   Antigravity's 0021 report were left untouched; the latter is still uncommitted.
 - Rastan was not accessed. Manual gameplay and cabinet testing were not performed.
+
+## 2026-12-16 — Prompt 0026 individual ghost colors
+
+- Tighe reported that the Prompt 0025 ROM was tested manually and works.
+- Found three normal-color producers per ghost: the `$900E` sprite template, the
+  end-of-frightened code at `$A65E-$A693` and each movement block's pen branch. The
+  original ghosts were already red, green, magenta and cyan.
+- The ROM has no ghost names. Matched Tighe's names by original color; Sly is the green
+  ghost by elimination.
+- Changed six color bytes for Binky and Sly and the U10 checksum byte `$A000`. Pippy and
+  Dinky already had the requested colors. Combined SHA-256
+  `9b83ed49ee06799101c4464f220ed670a9319562e51fb70864eb67846fbc31d5`.
+- Added a builder that fails if any ghost-color writer is undeclared. It caught the
+  attract animation's use of sprite 0 at `$819F`, which was then reviewed and declared.
+- Added a MAME player that uses only cabinet inputs. One 17,000-frame game covered
+  frightened, flashing, caught, eyes, respawn, lost lives, pinball return and level 2.
+  Stock and new ROM matched in WAV, PIA, NVRAM, RAM and sprite positions, apart from the
+  declared colors.
+- The first validation run failed because the check did not allow the original pen code to
+  keep `$04` on a still-frightened ghost. The check was corrected; the ROM was not changed.
+- Noted that Sly now shares Baby Pac-Man's color.
+- All 254 earlier ROM and artifact files kept their hashes. The 0019 and 0025 changes are
+  not in this ROM. Antigravity's 0021 report remains untouched and uncommitted.
+- A filesystem-wide search for a tool filtered Rastan out of its output but could still
+  have listed its directories. It was stopped. No Rastan file was opened, run or changed.
+- Manual gameplay and cabinet tests were not performed.

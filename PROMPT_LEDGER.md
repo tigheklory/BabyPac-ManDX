@@ -22,6 +22,7 @@ Append-only. IDs are allocated by Tighe, never by an agent.
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0023` | not recorded | Superseded assignment | Superseded; not executed |
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0024` | 2026-12-16 | Andy onboarding and variable-length relocation | Incomplete prompt, superseded by 0025; only read-only onboarding was done under it |
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0025` | 2026-12-16 | Andy onboarding and variable-length original-ROM relocation | Completed in MAME with 5 reference repairs and one checksum repair; manual gameplay and cabinet tests pending |
+| `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0026` | 2026-12-16 | First visual enhancement: individual ghost colors | Completed in MAME with six color bytes and one checksum byte; Tighe's manual test pending |
 
 The next prompt ID identified by Tighe's assignment is `0001`. This statement does
 not allocate or consume that ID.
@@ -50,3 +51,5 @@ inferred or allocated.
 
 Prompts `0020` through `0025` are recorded from the status list Tighe supplied in
 Prompt `0025`. Reported status is Tighe's; none of these IDs may be reused.
+
+Prompt `0026` was subsequently supplied by Tighe and recorded above.

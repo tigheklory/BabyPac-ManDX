@@ -29,13 +29,14 @@ Updated 2026-12-16 (America/New_York).
 | MC6809 relocation | Rastan-derived shift/layout logic now supports evidence-manifested variable replacement plus native branch, absolute, PCR, pointer/dispatch and fixed-vector repair; executable fixture matches independent LWASM assembly byte-for-byte |
 | First original relocation | Experimental SAT write/read accessors are genuinely reordered within `$BC5B-$BC6E`; 197 references and one U10 checksum byte are automatically re-encoded, with complete maps/provenance and identical 1,331-frame stock/relocated MAME gameplay traces |
 | 0019 acceptance | Accepted by Tighe for tested MAME behavior, with manual visual gameplay and audio working. The first-seen audio problem is no longer reproducible and its cause is unknown. Cabinet behavior is unverified |
-| Variable-length original relocation | Experimental Prompt 0025 set expands `$8300` and contracts `$8423`, moving `$8302-$8422` by one byte. Five references, including two pointer-table entries, and one U9 checksum byte are repaired. Relocation alone is capture-identical in MAME; a 3-cycle timing change makes the WAV differ from stock. Tighe's manual test is pending |
+| Variable-length original relocation | Experimental Prompt 0025 set expands `$8300` and contracts `$8423`, moving `$8302-$8422` by one byte. Five references, including two pointer-table entries, and one U9 checksum byte are repaired. Relocation alone is capture-identical in MAME; a 3-cycle timing change makes the WAV differ from stock. Tighe manually tested the ROM and confirmed that it works; cabinet behavior is unverified |
+| Individual ghost colors | Experimental Prompt 0026 set makes Binky `$08`, Sly `$0A`, Pippy `$0D` and Dinky `$07` in every normal state. Seven bytes change (U9 and U10). A replayed 17,000-frame MAME game matches stock except for those colors. Sly shares Baby Pac-Man's color. Tighe's manual test is pending |
 | Original relocation gate | Broad production reflow remains disabled. Evidence is complete only for `$BC5B-$BC6E` (0019) and `$8300-$8425` (0025) |
 | Unresolved code found | `$9550` dispatches through a four-entry table at `$9554`; `$955C-$95C0` is code that the current Ghidra export lists as unclassified |
 | Automated code/data discovery | Heuristic Code Finder compiled but was rejected after an isolated run selected the wrong platform, added verified data false positives and failed on 16-bit address overflow; persistent project unchanged |
 | Hardware/One ROM | Initial evidence documents created; physical communication polarity/timing still needs cabinet measurement |
 | Gameplay specification | Preserved in `GAME_DESIGN.md`; no gameplay implementation started |
-| Prompt ledger | Tighe-supplied assignments 0000, 0001, 0007 through 0010, 0012 through 0015, 0017, and 0019 through 0025 recorded, including superseded 0023 and 0024; other intervening IDs were not inferred |
+| Prompt ledger | Tighe-supplied assignments 0000, 0001, 0007 through 0010, 0012 through 0015, 0017, and 0019 through 0026 recorded, including superseded 0023 and 0024; other intervening IDs were not inferred |
 
 ## Material blockers
 
@@ -46,8 +47,9 @@ Updated 2026-12-16 (America/New_York).
    is no longer blocked.
 3. One ROM consolidation needs high-resolution schematic net transcription and
    physical-board verification before any adapter wiring can be recommended.
-4. Original-game prerequisites for energizers 1/4, left/right saucers, and a
-   reproducible pinball-to-video return have not been established.
+4. Original-game prerequisites for individual energizers and the left/right saucers have
+   not been established. Prompt 0026 reproduced earning all four energizers and the
+   pinball-to-video return in MAME through scripted cabinet switches.
 5. Physical cabinet polarity and handshake timing have not yet been captured; MAME
    runtime verification does not establish cabinet compatibility.
 6. The `$BC5B-$BC6E` and `$8300-$8425` windows are evidence-complete and experimentally
@@ -57,8 +59,9 @@ Updated 2026-12-16 (America/New_York).
 ## Not done
 
 No production ROM profile was modified, no physical hardware was touched, no protocol
-value was invented, no virtual MPU was implemented, and no gameplay feature was
+value was invented, no virtual MPU was implemented, and no gameplay change was
 implemented. Prompt 0019 adds an isolated, generated original-ROM relocation experiment;
 Tighe has since verified its gameplay and audio in MAME. Prompt 0025 adds a second
-isolated experiment that still requires Tighe's manual gameplay test. Neither result is a
+isolated experiment, which Tighe has also tested and confirmed. Prompt 0026 adds an
+isolated visual experiment that still requires Tighe's manual test. None of these is a
 cabinet-compatibility claim.

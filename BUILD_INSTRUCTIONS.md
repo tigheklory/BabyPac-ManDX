@@ -189,6 +189,16 @@ The builder refuses to replace an existing output that differs; pass `--output` 
 the Ghidra export from `make decompile-vidiot`. See
 `docs/design/0025_VARIABLE_LENGTH_ORIGINAL_ROM_RELOCATION.md`.
 
+Prompt 0026 builds and validates the individual-ghost-color experiment with:
+
+```sh
+make ghost-colors-0026
+make mame-validate-0026
+```
+
+Validation needs Python Pillow, takes about two minutes and temporarily uses about 4 GB
+of temporary space. See `docs/design/0026_INDIVIDUAL_GHOST_COLORS.md`.
+
 ## Git while `.git` is managed read-only
 
 Use `./tools/git-local.sh status` and other normal subcommands. When the empty mounted
