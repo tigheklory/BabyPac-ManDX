@@ -458,3 +458,12 @@ Append-only. Dates use America/New_York.
   check ignored sprite-row wraparound; the check was fixed, not the ROM.
 - The 0028 manifest now hashes pixels instead of files, so re-saving a PNG does not matter.
 - Manual gameplay and cabinet tests were not performed.
+
+## 2026-12-16 — Pac-Man ghost extraction completed (Prompt 0028)
+
+- Tighe added `roms/puckman.zip`; MAME verifies the set. The exporter produced 28 ghost
+  frames and 65 color previews. All were reviewed by eye.
+- Compared with `puckman` running in MAME from temporary storage. Unobscured frames matched
+  exactly; mismatches were sprite overlaps. A few combinations were not seen on screen.
+- Intermission 3 sprites were renamed after review: patched cloak, dragged cloak, and the
+  ghost without its cloak. No ROM was changed.

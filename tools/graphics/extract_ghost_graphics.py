@@ -315,6 +315,7 @@ def extract_pac(writer: Writer, archives: list[Path]) -> dict[str, Any]:
         variants = [(item, frame["state"]) for item in frame["palettes"]]
         if "eyes_palette" in frame:
             variants.append((frame["eyes_palette"], "returning eyes"))
+        short = frame["name"].replace("intermission-", "int").replace("_frame-", " ").replace("_stage-", " ")
         region = "sprites" if frame["kind"] == "sprite" else "tiles"
         unit = 64 if frame["kind"] == "sprite" else 16
         entry = {"id": f"pac-{frame['kind']}-{code}", "name": frame["name"], "state": frame["state"],
@@ -330,10 +331,10 @@ def extract_pac(writer: Writer, archives: list[Path]) -> dict[str, Any]:
             if position == 0:
                 entry["original"] = {"palette": palette, **writer.image(
                     f"pac-man/original-frames/{stem}.png", image)}
-                originals.append((f"{frame['name'][:24]}\n{region[:-1]} ${code}"[:60], image))
+                originals.append((f"{short}\n${code}", image))
             entry["previews"].append({"palette": palette, "palette_name": label, "state": state,
                 **writer.image(f"pac-man/color-previews/{label}_{stem}.png", image)})
-            previews.append((f"{label}\n{frame['name'][:24]}\n${code}"[:70], image))
+            previews.append((f"{label}\n{short}\n${code}", image))
         frames.append(entry)
     all_sheets = sheets(writer, "pac-man_original-frames", originals, 8)
     all_sheets += sheets(writer, "pac-man_color-previews", previews, 10)

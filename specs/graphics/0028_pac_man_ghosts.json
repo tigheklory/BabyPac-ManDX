@@ -81,8 +81,8 @@
   "0x12": "frightened-flash",
   "0x18": "score",
   "0x19": "returning-eyes",
-  "0x1D": "intermission-torn",
-  "0x1E": "intermission-companion"
+  "0x1D": "torn-cloak",
+  "0x1E": "without-cloak"
  },
  "frames": [
   {
@@ -332,7 +332,7 @@
    "codes": [
     "0x08"
    ],
-   "name": "intermission-3_chasing_frame-1",
+   "name": "intermission-3_patched-cloak_frame-1",
    "state": "intermission 3, first pass",
    "direction": "left",
    "frame": 1,
@@ -345,7 +345,7 @@
    "codes": [
     "0x09"
    ],
-   "name": "intermission-3_chasing_frame-2",
+   "name": "intermission-3_patched-cloak_frame-2",
    "state": "intermission 3, first pass",
    "direction": "left",
    "frame": 2,
@@ -358,7 +358,7 @@
    "codes": [
     "0x0C"
    ],
-   "name": "intermission-3_returning-main_frame-1",
+   "name": "intermission-3_dragged-cloak_frame-1",
    "state": "intermission 3, second pass; main sprite, slot 1",
    "direction": "right",
    "frame": 1,
@@ -371,7 +371,7 @@
    "codes": [
     "0x0D"
    ],
-   "name": "intermission-3_returning-main_frame-2",
+   "name": "intermission-3_dragged-cloak_frame-2",
    "state": "intermission 3, second pass; main sprite, slot 1",
    "direction": "right",
    "frame": 2,
@@ -384,7 +384,7 @@
    "codes": [
     "0x0A"
    ],
-   "name": "intermission-3_returning-companion_frame-1",
+   "name": "intermission-3_without-cloak_frame-1",
    "state": "intermission 3, second pass; companion sprite, slot 6, shown with 0x0C",
    "direction": "right",
    "frame": 1,
@@ -397,7 +397,7 @@
    "codes": [
     "0x0B"
    ],
-   "name": "intermission-3_returning-companion_frame-2",
+   "name": "intermission-3_without-cloak_frame-2",
    "state": "intermission 3, second pass; companion sprite, slot 6, shown with 0x0D",
    "direction": "right",
    "frame": 2,

@@ -8,7 +8,7 @@ Date: 2026-12-16 (America/New_York). Supersedes Prompt 0027.
 | Game | Status |
 |---|---|
 | Baby Pac-Man, set 1 | Complete: all 7 ghost patterns, 36 color previews |
-| Pac-Man | **Not extracted.** Two graphics ROMs are missing; the exporter is ready for them |
+| Pac-Man | Complete: 28 ghost frames, 65 color previews, from the `puckman` set Tighe added after the first delivery |
 
 Baby Pac-Man's ghosts use very little art: two body frames, one eyes frame and four
 score frames. There are **no directional bodies or eyes** and **no separate frightened
@@ -27,7 +27,8 @@ Under `artifacts/graphics/0028-ghost-artwork/`:
 | `baby-pac-man/monochrome-masks/` | The same 7 patterns as 1-bit black and white PNGs |
 | `baby-pac-man/color-previews/stock/` | 19 frames in original colors |
 | `baby-pac-man/color-previews/prompt-0026/` | 17 frames in the 0026 colors |
-| `pac-man/` | `MISSING_ROMS.txt` until the ROMs are supplied |
+| `pac-man/original-frames/` | 28 frames in original colors; bodies use the red ghost |
+| `pac-man/color-previews/` | 65 frames: all four ghosts, returning eyes, flashing and intermissions |
 | `sprite-sheets/` | Each sheet at native size without labels, and at 8× with labels and pixel grid |
 | `working-artwork/` | Empty, for Tighe. The exporter never writes here |
 
@@ -113,24 +114,13 @@ during the same game but not in a sampled picture. The 16K score is supported by
 
 ## Pac-Man
 
-### ROMs Tighe needs to supply
+### Source
 
-| File | Contents | SHA-1 | Same data in the Namco `puckman` set |
-|---|---|---|---|
-| `pacman.5f` | Sprites: all playing ghosts | `4a937ac02216ea8c96477d4a15522070507fb599` | `pm1_chg3.5f` + `pm1_chg4.5j` |
-| `pacman.5e` | Tiles: introduction ghosts, snagged cloak | `06ef227747a440831c9a3a613b76693d52a2f0a9` | `pm1_chg1.5e` + `pm1_chg2.5h` |
+`roms/puckman.zip`, which MAME verifies as the complete Namco set. Graphics come from
+`pm1_chg1.5e` to `pm1_chg4.5j`, colors from the `82s123.7f` and `82s126.4a` data. Every file is
+matched by SHA-1; the manifest lists those used. Ms. Pac-Man graphics were not used.
 
-Put them in any ZIP in `roms/`, then run `make ghost-graphics-0028`. Files are recognized by
-hash, so their names do not matter. Do not replace the existing archives.
-
-What is already present:
-
-- `roms/pacman.zip` has only the four program ROMs, all verified.
-- The color PROMs `82s123.7f` and `82s126.4a` are missing there, but `roms/mspacman.zip`
-  contains both, with the exact hashes MAME lists for Pac-Man.
-- Ms. Pac-Man's own `5e` and `5f` have different hashes and were **not** used as substitutes.
-
-### Frames that will be exported
+### Frame inventory
 
 Found by running the verified program ROMs with blank graphics in a temporary directory, with
 memory changes in the emulator to reach the intermissions:
@@ -142,23 +132,27 @@ memory changes in the emulator to reach the intermissions:
 | Frightened, 2 frames | `$1C-$1D` | `$11`; flashing `$12` |
 | Scores 200, 400, 800, 1600 | `$28-$2B` | `$18` |
 | Intermission 2, torn cloak, 2 frames | `$32-$33` | `$1D` |
-| Intermission 3, first pass, 2 frames | `$08-$09` | `$01` |
-| Intermission 3, second pass, two sprites side by side, 2 frames | `$0C-$0D` and `$0A-$0B` | `$01` and `$1E` |
+| Intermission 3, patched cloak, 2 frames | `$08-$09` | `$01` |
+| Intermission 3, dragged cloak over the ghost without it, 2 frames | `$0C-$0D` and `$0A-$0B` | `$01` and `$1E` |
 | Introduction-screen ghost, 16×24 | tiles `$B0-$B5` | `$01`, `$03`, `$05`, `$07` |
 | Intermission 2, snag in 5 stages | tiles `$60-$6D` | `$01` |
 
 - The body art contains the eyes as separate pixel values, so the eyes are a palette-only
   variation. The tile frames are composed at runtime from 8×8 tiles.
-- The codes are runtime observations. What the intermission frames show has not been
-  confirmed by eye, because their graphics are missing.
+- The codes are runtime observations, and every exported frame was reviewed by eye.
+- Pac-Man's ghost bodies are 14×14 pixels; Baby Pac-Man's are 12×12.
 - The introduction nickname text and intermission Pac-Man sprites are not ghost art.
 
-### Decoder check
+### Checks
 
-The decoder was tested in temporary storage on the complete Ms. Pac-Man set. Against MAME,
-97.8% of 71,680 screen tiles matched exactly; sprites covering tiles were not excluded.
-Ghost sprites matched exactly for bodies in all four directions, frightened, eyes and scores.
-No Ms. Pac-Man image was delivered. Pac-Man's own frames still need to be reviewed once extracted.
+`puckman` was run in MAME from temporary storage, and ghosts in 435 screenshots
+were compared with the exports. Every frame seen without another sprite over it
+matched exactly. The snag pieces of intermission 2 are partly hidden by the ghost and were
+checked by eye. The ghost without its cloak was compared together with the cloak over it.
+
+A few color and frame combinations were not seen on screen: one flashing frame, the second
+right-facing frame of the pink and orange ghosts, and four of the eight returning-eyes frames. They share
+verified art and verified colors with frames that were seen.
 
 ## Manifest and tools
 
@@ -166,7 +160,7 @@ No Ms. Pac-Man image was delivered. Pac-Man's own frames still need to be review
 |---|---|
 | `baby-pac-man/manifest.json` (local) | Per frame: ROM address, VRAM and pattern index, consumers, state, colors, hashes |
 | `specs/graphics/0028_baby_pac_man_ghosts.json` | Reviewed source data for that manifest |
-| `specs/graphics/0028_pac_man_ghosts.json` | Pac-Man frame list and required ROM hashes; its manifest is written on extraction |
+| `specs/graphics/0028_pac_man_ghosts.json` | Pac-Man frame list and required ROM hashes |
 | `tools/graphics/extract_ghost_graphics.py` | Exporter; stops rather than replace a file that differs |
 | `tools/mame/bpdx0028_ghost_frames.lua`, `tools/mame/validate_0028.py` | Screen comparison |
 | `tests/test_ghost_graphics.py` | Decoder, round-trip and protection tests |

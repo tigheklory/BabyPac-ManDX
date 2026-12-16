@@ -207,8 +207,8 @@ make ghost-graphics-0028
 make mame-validate-0028
 ```
 
-The validation needs the 0026 outputs. Pac-Man frames are added once `pacman.5e` and
-`pacman.5f` are in a ZIP in `roms/`. See
+The validation needs the 0026 outputs. Pac-Man frames need the
+`puckman` set, or `pacman.5e` and `pacman.5f`, in a ZIP in `roms/`. See
 `docs/design/0028_ORIGINAL_GHOST_GRAPHICS_EXTRACTION.md`.
 
 Tighe's ghost body art is built into a test ROM set, then compared with the 0026 set, with:
