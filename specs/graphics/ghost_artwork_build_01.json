@@ -1,0 +1,13 @@
+{
+  "spec_id": "ghost-artwork-build-01",
+  "profile": "ghost_artwork_build_01",
+  "description": "Tighe's one-color ghost body art with the Prompt 0026 ghost colors. Built from the canonical set-1 image; 0019 and 0025 are not included.",
+  "feature_id": "ghost_artwork_build_01",
+  "artwork_directory": "artifacts/graphics/0028-ghost-artwork/baby-pac-man/working-artwork",
+  "corrections_note": "Approved by Tighe. Applied to copies only: pixels below 50% opacity are cleared, and frame 2 moves right by one pixel so both frames share columns 3-14.",
+  "checksum_bytes": {"0x8000": "U9", "0xA000": "U10", "0xE000": "U12"},
+  "frames": [
+    {"pattern": "0x54", "file": "body_frame-1_pattern-54.png", "sha256": "9d271b8568f322251a9aed9de83222ef1bdc01af62c2597e050ec692a14fc869", "shift_right": 0},
+    {"pattern": "0x58", "file": "body_frame-2_pattern-58.png", "sha256": "958a5d45b594848cd8d473bc9dac1bb85073ed94c41bd7ef81442d538523b0c8", "shift_right": 1}
+  ]
+}

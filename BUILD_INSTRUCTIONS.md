@@ -211,6 +211,16 @@ The validation needs the 0026 outputs. Pac-Man frames are added once `pacman.5e`
 `pacman.5f` are in a ZIP in `roms/`. See
 `docs/design/0028_ORIGINAL_GHOST_GRAPHICS_EXTRACTION.md`.
 
+Tighe's ghost body art is built into a test ROM set, then compared with the 0026 set, with:
+
+```sh
+make ghost-artwork
+make mame-validate-ghost-artwork
+```
+
+The PNGs are local and not in Git. `specs/graphics/ghost_artwork_build_01.json` records their
+hashes; edited art needs a new numbered build.
+
 ## Git while `.git` is managed read-only
 
 Use `./tools/git-local.sh status` and other normal subcommands. When the empty mounted

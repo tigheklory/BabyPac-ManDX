@@ -444,3 +444,17 @@ Append-only. Dates use America/New_York.
 - Images stay in ignored artifacts. No ROM, earlier artifact, gameplay or renderer changed.
   No XCF was made, as GIMP was not found. Nothing was installed or downloaded.
 - Searches stayed inside this project. Rastan was not accessed.
+
+## 2026-12-16 — Ghost artwork build 01 (follow-up to Prompt 0028, no new prompt ID)
+
+- Tighe drew two one-color body frames in GIMP and asked for a test ROM using them.
+- With Tighe's approval, corrected copies move frame 2 right by one pixel and clear one faint
+  pixel in frame 1. Tighe's files were not changed. One shifted original export was restored.
+- Built from the canonical ROM with the 0026 colors. Patterns `$54` and `$58`, six color
+  operands and the U9-U12 checksum bytes where needed change. Combined SHA-256
+  `7bcdfdf1d44aac378bdd856c02012bbe76e20f2f9875150b60b263e137e864d9`.
+- The replayed 17,000-frame game matched 0026 in RAM, sprite attributes, PIA writes, audio and
+  NVRAM. Screen differences were confined to ghost cells. The first run failed because the
+  check ignored sprite-row wraparound; the check was fixed, not the ROM.
+- The 0028 manifest now hashes pixels instead of files, so re-saving a PNG does not matter.
+- Manual gameplay and cabinet tests were not performed.

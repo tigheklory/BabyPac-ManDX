@@ -1,4 +1,5 @@
 import hashlib
+import io
 import json
 from pathlib import Path
 import sys
@@ -11,6 +12,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools/graphics"))
+import build_ghost_artwork as artwork  # noqa: E402
 import extract_ghost_graphics as extract  # noqa: E402
 
 ARCHIVE = ROOT / "roms/babypac.zip"
@@ -77,6 +79,28 @@ class OutputTests(unittest.TestCase):
             self.assertEqual(sum(len(item["previews"]) for item in manifest["frames"]), result["previews"])
             intro = next(item for item in manifest["frames"] if item["name"] == "introduction_ghost")
             self.assertEqual(intro["size"], [16, 24])
+
+
+class ArtworkTests(unittest.TestCase):
+    @staticmethod
+    def png(pixels, size=(16, 16)):
+        image = Image.new("RGBA", size)
+        for place, color in pixels.items():
+            image.putpixel(place, color)
+        stream = io.BytesIO()
+        image.save(stream, "PNG")
+        return stream.getvalue()
+
+    def test_shift_and_faint_pixels(self):
+        mask = artwork.corrected(self.png({(2, 5): extract.INK, (8, 13): (255, 255, 255, 12)}), 1)
+        self.assertEqual((mask.getpixel((3, 5)), sum(mask.tobytes())), (1, 1))
+
+    def test_rejects_unusable_art(self):
+        for data, shift in ((self.png({}, (16, 17)), 0), (self.png({}), 0),
+                            (self.png({(0, 0): extract.INK, (1, 0): (255, 0, 0, 255)}), 0),
+                            (self.png({(15, 0): extract.INK}), 1)):
+            with self.assertRaises(artwork.ArtworkError):
+                artwork.corrected(data, shift)
 
 
 @unittest.skipUnless(ARCHIVE.exists(), "owner-supplied ROMs are absent")

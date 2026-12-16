@@ -141,7 +141,7 @@ class Writer:
             stream = io.BytesIO()
             image.save(stream, "PNG")
             self.data(name, stream.getvalue())
-        return {"file": name, "size": list(image.size), "sha256": sha256(path.read_bytes())}
+        return {"file": name, "size": list(image.size), "pixel_sha256": sha256(image.tobytes())}
 
     def json(self, name: str, value: Any) -> None:
         self.data(name, (json.dumps(value, indent=2) + "\n").encode())
