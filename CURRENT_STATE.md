@@ -33,13 +33,14 @@ Updated 2026-12-16 (America/New_York).
 | Individual ghost colors | Experimental Prompt 0026 set makes Binky `$08`, Sly `$0A`, Pippy `$0D` and Dinky `$07` in every normal state. Seven bytes change (U9 and U10). A replayed 17,000-frame MAME game matches stock except for those colors. Sly shares Baby Pac-Man's color. Tighe's manual test is pending |
 | Original ghost graphics | Prompt 0028 exported all seven Baby Pac-Man ghost patterns with stock and 0026 color previews to ignored artifacts, matched against MAME pixels. Pac-Man is also complete: 28 ghost frames from the verified `puckman` set |
 | Ghost artwork build 01 | Experimental set with Tighe's two one-color body frames and the 0026 colors. Gameplay, audio and sprite data match 0026 in a replayed 17,000-frame MAME game; only the two patterns differ. Tighe's manual test is pending |
-| Frightened ghost frames | Experimental `frightened-ghosts-build-02` shows Tighe's separate frightened art in pattern slots `$F4`/`$F8`. MAME replay, all three mazes, two players and attract mode passed. Tighe's manual test is pending |
+| Frightened ghost frames | Experimental `frightened-ghosts-build-02` shows Tighe's separate frightened art in pattern slots `$F4`/`$F8`. MAME replay, all three mazes, two players and attract mode passed. Tighe tested it successfully; it is the current visual baseline. A change in the order of some neighboring MPU messages remains an open cabinet check |
+| Maze graphics | Prompt 0031 decodes all three mazes exactly from ROM. Editable mazes are in ignored artifacts. Graphics II bitmap with no shared tiles; pellet detection reads the picture. No maze art has been imported |
 | Original relocation gate | Broad production reflow remains disabled. Evidence is complete only for `$BC5B-$BC6E` (0019) and `$8300-$8425` (0025) |
 | Unresolved code found | `$9550` dispatches through a four-entry table at `$9554`; `$955C-$95C0` is code that the current Ghidra export lists as unclassified |
 | Automated code/data discovery | Heuristic Code Finder compiled but was rejected after an isolated run selected the wrong platform, added verified data false positives and failed on 16-bit address overflow; persistent project unchanged |
 | Hardware/One ROM | Initial evidence documents created; physical communication polarity/timing still needs cabinet measurement |
 | Gameplay specification | Preserved in `GAME_DESIGN.md`; no gameplay implementation started |
-| Prompt ledger | Tighe-supplied assignments 0000, 0001, 0007 through 0010, 0012 through 0015, 0017, 0019 through 0028, and 0030 recorded, including superseded 0023, 0024 and 0027; other intervening IDs were not inferred |
+| Prompt ledger | Tighe-supplied assignments 0000, 0001, 0007 through 0010, 0012 through 0015, 0017, 0019 through 0031 recorded, including superseded 0023, 0024, 0027 and 0029; other intervening IDs were not inferred |
 
 ## Material blockers
 

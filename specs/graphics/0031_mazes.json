@@ -1,0 +1,408 @@
+{
+ "schema_version": "bpdx.maze-graphics.v1",
+ "tms9928a_palette": {
+  "0x1": [
+   "black",
+   [
+    0,
+    0,
+    0
+   ]
+  ],
+  "0x2": [
+   "medium green",
+   [
+    33,
+    200,
+    66
+   ]
+  ],
+  "0x3": [
+   "light green",
+   [
+    94,
+    220,
+    120
+   ]
+  ],
+  "0x4": [
+   "dark blue",
+   [
+    84,
+    85,
+    237
+   ]
+  ],
+  "0x5": [
+   "light blue",
+   [
+    125,
+    118,
+    252
+   ]
+  ],
+  "0x6": [
+   "dark red",
+   [
+    212,
+    82,
+    77
+   ]
+  ],
+  "0x7": [
+   "cyan",
+   [
+    66,
+    235,
+    245
+   ]
+  ],
+  "0x8": [
+   "medium red",
+   [
+    252,
+    85,
+    84
+   ]
+  ],
+  "0x9": [
+   "light red",
+   [
+    255,
+    121,
+    120
+   ]
+  ],
+  "0xA": [
+   "dark yellow",
+   [
+    212,
+    193,
+    84
+   ]
+  ],
+  "0xB": [
+   "light yellow",
+   [
+    230,
+    206,
+    128
+   ]
+  ],
+  "0xC": [
+   "dark green",
+   [
+    33,
+    176,
+    59
+   ]
+  ],
+  "0xD": [
+   "magenta",
+   [
+    201,
+    91,
+    186
+   ]
+  ],
+  "0xE": [
+   "gray",
+   [
+    204,
+    204,
+    204
+   ]
+  ],
+  "0xF": [
+   "white",
+   [
+    255,
+    255,
+    255
+   ]
+  ]
+ },
+ "palette_note": "RGB values are MAME 0.276's approximation. A CRT will differ.",
+ "baby_pac_man": {
+  "members": [
+   "891-16-u09.764",
+   "891-11-u10.764",
+   "891-05-u11.764",
+   "891-06-u12.764"
+  ],
+  "combined_sha256": "78be881c35477f75d534e59b108a2954d580565b41b277818dc250e0b30c1f9e",
+  "vdp_registers": [
+   "0x02",
+   "0xC2 (0xE2 with interrupts on)",
+   "0x06",
+   "0x7F",
+   "0x07",
+   "0x36",
+   "0x07",
+   "0x01"
+  ],
+  "regions": {
+   "1": {
+    "ghost-house": [
+     [
+      68,
+      68,
+      123,
+      101
+     ]
+    ],
+    "escape-routes": [
+     [
+      34,
+      182,
+      65,
+      223
+     ],
+     [
+      126,
+      182,
+      157,
+      223
+     ]
+    ]
+   },
+   "2": {
+    "ghost-house": [
+     [
+      68,
+      79,
+      123,
+      109
+     ]
+    ],
+    "escape-routes": [
+     [
+      34,
+      199,
+      157,
+      223
+     ]
+    ]
+   },
+   "3": {
+    "ghost-house": [
+     [
+      68,
+      85,
+      123,
+      115
+     ]
+    ],
+    "escape-routes": [
+     [
+      34,
+      199,
+      157,
+      223
+     ]
+    ]
+   }
+  },
+  "color_examples": [
+   [
+    "Wall corner: each yellow strip is\n1 x 8 pixels and holds 2 colors",
+    [
+     "walls",
+     "ghost-house",
+     "escape-routes",
+     "escape-doors",
+     "pellets",
+     "energizers"
+    ],
+    [
+     8,
+     8,
+     24,
+     24
+    ]
+   ],
+   [
+    "Strips with pellets already use\nwhite and black",
+    [
+     "walls",
+     "ghost-house",
+     "escape-routes",
+     "escape-doors",
+     "pellets",
+     "energizers"
+    ],
+    [
+     0,
+     0,
+     16,
+     16
+    ]
+   ],
+   [
+    "Energizer cells are always white\nand black",
+    [
+     "walls",
+     "ghost-house",
+     "escape-routes",
+     "escape-doors",
+     "pellets",
+     "energizers"
+    ],
+    [
+     0,
+     48,
+     16,
+     64
+    ]
+   ]
+  ],
+  "routines": {
+   "register setup": "$80B6-$80C7",
+   "name table identity map": "$90AE-$90C7",
+   "maze setup": "$92D4-$93F4",
+   "color slots to VRAM": "$92F8-$9358",
+   "wall bitmap, stored half": "$9368-$938D",
+   "wall bitmap, mirrored half": "$938F-$93C4",
+   "open escape routes": "$97CA-$9801",
+   "side tunnel bars": "$9786-$97B8",
+   "draw pellets": "$9505-$95C0",
+   "read pellets back for saving": "$9609-$9660",
+   "energizer color": "$BEC2-$BF17",
+   "pellet test": "$BF80-$BFA6",
+   "erase pellet pixel": "$BFB0-$BFEB",
+   "lives icons": "$8929-$8952"
+  },
+  "regions_note": "Reviewed portrait rectangles (left, top, right, bottom) that only sort stored wall pixels into layers."
+ },
+ "pac_man": {
+  "game": "Pac-Man",
+  "mame_set": "puckman",
+  "directory": "pac-man",
+  "maze_directory": "complete-maze",
+  "components": {
+   "tiles": {
+    "size": 4096,
+    "alternatives": [
+     [
+      [
+       "pacman.5e",
+       "06ef227747a440831c9a3a613b76693d52a2f0a9"
+      ]
+     ],
+     [
+      [
+       "pm1_chg1.5e",
+       "6d4ccc27d6be185589e08aa9f18702b679e49a4a"
+      ],
+      [
+       "pm1_chg2.5h",
+       "79bb456be6c39c1ccd7d077fbe181523131fb300"
+      ]
+     ]
+    ]
+   },
+   "lookup": {
+    "size": 256,
+    "alternatives": [
+     [
+      [
+       "82s126.4a",
+       "19097b5f60d1030f8b82d9f1d3a241f93e5c75d6"
+      ]
+     ]
+    ]
+   },
+   "colors": {
+    "size": 32,
+    "alternatives": [
+     [
+      [
+       "82s123.7f",
+       "8d0268dee78e47c712202b0ec4f1f51109b1f2a5"
+      ]
+     ]
+    ]
+   }
+  },
+  "mazes": [
+   {
+    "name": "maze",
+    "level": 1,
+    "pellets": 240
+   }
+  ]
+ },
+ "ms_pac_man": {
+  "game": "Ms. Pac-Man",
+  "mame_set": "mspacman",
+  "directory": "ms-pac-man",
+  "maze_directory": "complete-mazes",
+  "components": {
+   "tiles": {
+    "size": 4096,
+    "alternatives": [
+     [
+      [
+       "5e",
+       "5e8b472b615f12efca3fe792410c23619f067845"
+      ]
+     ]
+    ]
+   },
+   "lookup": {
+    "size": 256,
+    "alternatives": [
+     [
+      [
+       "82s126.4a",
+       "19097b5f60d1030f8b82d9f1d3a241f93e5c75d6"
+      ]
+     ]
+    ]
+   },
+   "colors": {
+    "size": 32,
+    "alternatives": [
+     [
+      [
+       "82s123.7f",
+       "8d0268dee78e47c712202b0ec4f1f51109b1f2a5"
+      ]
+     ]
+    ]
+   }
+  },
+  "mazes": [
+   {
+    "name": "maze-1_levels-1-2",
+    "level": 1,
+    "pellets": 220
+   },
+   {
+    "name": "maze-2_levels-3-5",
+    "level": 3,
+    "pellets": 240
+   },
+   {
+    "name": "maze-3_levels-6-9",
+    "level": 6,
+    "pellets": 238
+   },
+   {
+    "name": "maze-4_levels-10-13",
+    "level": 10,
+    "pellets": 234
+   },
+   {
+    "name": "maze-3_second-colors_from-level-14",
+    "level": 14,
+    "pellets": 238
+   },
+   {
+    "name": "maze-4_second-colors_from-level-18",
+    "level": 18,
+    "pellets": 234
+   }
+  ]
+ }
+}

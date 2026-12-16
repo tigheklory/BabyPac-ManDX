@@ -486,3 +486,20 @@ Append-only. Dates use America/New_York.
 - The shared build code in `build_ghost_artwork.py` was split for reuse; build 01 of the ghost
   artwork is still reproduced exactly. Earlier ROMs are unchanged.
 - Rastan was not accessed. Manual gameplay and cabinet tests were not performed.
+
+## 2026-12-16 — Prompt 0031 maze graphics extraction
+
+- Tighe reported that `frightened-ghosts-build-02` was tested successfully.
+- Decoded all three mazes from ROM: mirrored half bitmaps, two-bit color slots, level palettes,
+  pellets, doors, side tunnel bars, energizers and corridor records.
+- The maze is a Graphics II bitmap with an identity name table, so no screen cells share tiles.
+- Movement uses corridor records only, but the pellet test reads ink at corridor centers.
+- 22 VRAM and screen captures, covering 16 levels and the closed and earned states, matched
+  exactly. 29,274 recorded positions lay on the decoded corridors and none lay off them.
+- Exported Pac-Man's maze and four Ms. Pac-Man layouts in six color schemes; all matched MAME.
+- Created editable mazes and guides for Tighe, which the tool never overwrites. The layered
+  `.ora` files have not been opened in GIMP. No maze was redesigned.
+- The first validation run counted two eaten pellets as errors; the check was corrected.
+- The shared sheet function in the 0028 tool gained a folder setting; 0028 output is unchanged.
+- No ROM was changed. The 0030 MPU message-order question was left as an open cabinet check.
+- Nothing was installed or downloaded. Rastan was not accessed.

@@ -147,7 +147,8 @@ class Writer:
         self.data(name, (json.dumps(value, indent=2) + "\n").encode())
 
 
-def sheets(writer: Writer, name: str, frames: list[tuple[str, Image.Image]], columns: int) -> list[str]:
+def sheets(writer: Writer, name: str, frames: list[tuple[str, Image.Image]], columns: int,
+           folder: str = "sprite-sheets") -> list[str]:
     """One unlabelled native sheet and one labelled 8x sheet with a pixel grid."""
     width = max(image.width for _, image in frames)
     height = max(image.height for _, image in frames)
@@ -172,7 +173,7 @@ def sheets(writer: Writer, name: str, frames: list[tuple[str, Image.Image]], col
         for step in range(image.height + 1):
             shade = (130, 130, 130) if step % 8 == 0 else (70, 70, 70)
             draw.line((x, y + step * SCALE, x + box[0], y + step * SCALE), fill=shade)
-    paths = [f"sprite-sheets/{name}_native.png", f"sprite-sheets/{name}_8x-labeled.png"]
+    paths = [f"{folder}/{name}_native.png", f"{folder}/{name}_8x-labeled.png"]
     writer.image(paths[0], native)
     writer.image(paths[1], large)
     return paths

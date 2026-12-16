@@ -232,6 +232,17 @@ make mame-validate-0030
 Each change of art creates a new numbered build and prints its MAME command. See
 `docs/design/0030_DEDICATED_FRIGHTENED_GHOST_FRAMES.md`.
 
+Prompt 0031 exports maze references and creates missing working artwork, then checks them in
+MAME. It needs Pillow, MAME and the `babypac`, `puckman` and `mspacman` sets:
+
+```sh
+make maze-graphics-0031
+make mame-validate-0031
+```
+
+Edit only `artifacts/graphics/0031-maze-artwork/working-artwork/`. See
+`docs/design/0031_MAZE_GRAPHICS_EXTRACTION.md`.
+
 ## Git while `.git` is managed read-only
 
 Use `./tools/git-local.sh status` and other normal subcommands. When the empty mounted
