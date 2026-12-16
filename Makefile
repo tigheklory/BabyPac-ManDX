@@ -4,7 +4,8 @@
 	semantic-relocation-0019 semantic-relocation-0025 mame-validate-0025 \
 	ghost-colors-0026 mame-validate-0026 \
 	ghost-graphics-0028 mame-validate-0028 \
-	ghost-artwork mame-validate-ghost-artwork
+	ghost-artwork mame-validate-ghost-artwork \
+	frightened-ghost-artwork frightened-ghosts-rom mame-validate-0030
 
 env:
 	./tools/verify-env.sh
@@ -74,6 +75,15 @@ ghost-artwork:
 
 mame-validate-ghost-artwork:
 	python3 tools/mame/validate_ghost_artwork.py
+
+frightened-ghost-artwork:
+	python3 tools/graphics/build_frightened_ghosts.py prepare
+
+frightened-ghosts-rom:
+	python3 tools/graphics/build_frightened_ghosts.py build
+
+mame-validate-0030:
+	python3 tools/mame/validate_0030.py
 
 semantic-validate: semantic-test semantic-relocation-validate semantic-relocation-readiness
 	python3 tools/semantic/rom_remapper.py validate

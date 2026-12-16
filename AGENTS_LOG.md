@@ -467,3 +467,22 @@ Append-only. Dates use America/New_York.
   exactly; mismatches were sprite overlaps. A few combinations were not seen on screen.
 - Intermission 3 sprites were renamed after review: patched cloak, dragged cloak, and the
   ghost without its cloak. No ROM was changed.
+
+## 2026-12-16 — Prompt 0030 dedicated frightened ghost frames
+
+- Traced all sprite pattern producers. Patterns `$EC`, `$F0`, `$F4` and `$F8` are never
+  displayed by the original game.
+- Put two frightened frames in `$F4`/`$F8` and 29 bytes of code in the `$EC`/`$F0` slots.
+  Rewrote the selector `$BB25-$BB5E` in place and redirected 12 ghost color writes.
+- The first design read sprites on every tick. MAME validation showed that it missed ghosts
+  waiting in the pen, so it was replaced. Its undelivered build was deleted and number 01 reused.
+- Build 01 uses copies of the normal art. Tighe saved frightened drawings in the older
+  `working-artwork` folder during this work; corrected copies became the art for build 02,
+  combined SHA-256 `80f66a9c84f277e3063087403e85ee002af3808b5881373bdb61bd9f5ed91331`.
+  Tighe's files were not changed.
+- Replay showed the expected sprite data in every frame and identical sound output and NVRAM.
+  Six pairs of neighboring MPU messages changed order; none was lost.
+- All three mazes, a two-player game and attract mode passed. Levels were set in emulator RAM.
+- The shared build code in `build_ghost_artwork.py` was split for reuse; build 01 of the ghost
+  artwork is still reproduced exactly. Earlier ROMs are unchanged.
+- Rastan was not accessed. Manual gameplay and cabinet tests were not performed.

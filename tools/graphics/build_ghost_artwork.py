@@ -56,7 +56,7 @@ def build(output: Path, archive: Path = colors.ARCHIVE) -> dict[str, Any]:
     spec = json.loads(SPEC.read_text())
     semantic = rom_remapper.read_json(colors.SEMANTIC_SPEC)
     rom_remapper.validate_spec(semantic)
-    original, members, _ = rom_remapper.load_archive(semantic, archive)
+    original, _, _ = rom_remapper.load_archive(semantic, archive)
     changes = colors.replacements(rom_remapper.read_json(colors.SPEC), original)
     masks = {}
     for frame in spec["frames"]:
@@ -64,17 +64,30 @@ def build(output: Path, archive: Path = colors.ARCHIVE) -> dict[str, Any]:
         if graphics.sha256(data) != frame["sha256"]:
             raise ArtworkError(f"{frame['file']} has changed; make a new numbered build for it")
         mask = masks[frame["file"]] = corrected(data, frame["shift_right"])
-        pattern = number(frame["pattern"])
-        start = TABLE + pattern * 8
-        place = {"cpu": "vidiot_mc6809", "address_space": "program",
-                 "start": f"0x{start:04X}", "end_exclusive": f"0x{start + 32:04X}"}
-        changes.append({
-            "id": f"ghost_body_pattern_{pattern:02x}", "semantic_symbol": f"GHOST_BODY_PATTERN_{pattern:02X}",
-            "classification": "modified", "feature_id": spec["feature_id"],
-            "rationale": "Tighe's authored ghost body frame in the original sprite pattern slot.",
+        changes.append(pattern_change(spec, original, number(frame["pattern"]), mask, "ghost_body",
+                                      "Tighe's authored ghost body frame in the original sprite pattern slot."))
+    extra = {"artwork_sha256": {item["file"]: item["sha256"] for item in spec["frames"]}}
+    return assemble(spec, changes, masks, extra, output, archive)
+
+
+def pattern_change(spec: dict[str, Any], original: bytes, pattern: int, mask: Image.Image,
+                   symbol: str, rationale: str) -> dict[str, Any]:
+    """Replace one 32-byte entry of the original sprite pattern table."""
+    start = TABLE + pattern * 8
+    place = {"cpu": "vidiot_mc6809", "address_space": "program",
+             "start": f"0x{start:04X}", "end_exclusive": f"0x{start + 32:04X}"}
+    return {"id": f"{symbol}_pattern_{pattern:02x}", "semantic_symbol": f"{symbol.upper()}_PATTERN_{pattern:02X}",
+            "classification": "modified", "feature_id": spec["feature_id"], "rationale": rationale,
             "original": place, "destination": place,
             "expected_hex": original[start - BASE:start - BASE + 32].hex(),
-            "source": {"kind": "inline_hex", "hex": graphics.tms_bytes(graphics.landscape(mask)).hex()}})
+            "source": {"kind": "inline_hex", "hex": graphics.tms_bytes(graphics.landscape(mask)).hex()}}
+
+
+def assemble(spec: dict[str, Any], changes: list[dict[str, Any]], masks: dict[str, Image.Image],
+             extra: dict[str, Any], output: Path, archive: Path) -> dict[str, Any]:
+    """Add checksum bytes, build through the remapper, check and publish once."""
+    semantic = rom_remapper.read_json(colors.SEMANTIC_SPEC)
+    original, members, _ = rom_remapper.load_archive(semantic, archive)
     wanted = bytearray(original)
     for item in changes:
         at = number(item["original"]["start"]) - BASE
@@ -116,7 +129,7 @@ def build(output: Path, archive: Path = colors.ARCHIVE) -> dict[str, Any]:
             graphics.paint(mask, [graphics.CLEAR, graphics.INK]).save(stage / "corrected-artwork" / name)
         audit = {"spec_id": spec["spec_id"], "input_sha256": digest(original), "output_sha256": digest(image),
                  "mame_archive_sha256": digest((stage / "mame-roms/babypac.zip").read_bytes()),
-                 "artwork_sha256": {item["file"]: item["sha256"] for item in spec["frames"]},
+                 **extra,
                  "changed_bytes": [f"0x{BASE + index:04X}" for index, (a, b) in enumerate(zip(original, image)) if a != b],
                  "members": {name: {"sha256": digest(data), "byte_identical": data == members[name]}
                              for name, data in built.items()}}

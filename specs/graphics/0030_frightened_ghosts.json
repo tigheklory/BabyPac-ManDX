@@ -1,0 +1,80 @@
+{
+  "spec_id": "0030-frightened-ghosts",
+  "profile": "frightened_ghosts_0030",
+  "feature_id": "dedicated_frightened_ghosts_0030",
+  "description": "Tighe's normal ghost art and the 0026 colors from ghost-artwork-build-01, plus two dedicated frightened body frames. Built from the canonical set-1 image; 0019 and 0025 are not included.",
+  "base_build": "artifacts/semantic/experiments/ghost-artwork-build-01",
+  "base_output_sha256": "7bcdfdf1d44aac378bdd856c02012bbe76e20f2f9875150b60b263e137e864d9",
+  "artwork_directory": "artifacts/graphics/frightened-ghost-artwork",
+  "build_prefix": "frightened-ghosts-build-",
+  "frames": [
+    {
+      "pattern": "0xF4",
+      "file": "frightened_frame-1.png",
+      "copied_from": "body_frame-1_pattern-54.png"
+    },
+    {
+      "pattern": "0xF8",
+      "file": "frightened_frame-2.png",
+      "copied_from": "body_frame-2_pattern-58.png"
+    }
+  ],
+  "slot_evidence": {
+    "EC, F0, F4 and F8": "In 6,173 traced instructions no immediate, template, table or masked calculation yields these SAT pattern values; the table at $F4C2 is addressed only by the copy loops $80F0 and $9039. The fruit index $603A is clamped to 8 at $86D3.",
+    "producers": {
+      "player": "$00-$3C in gameplay; $34-$50 on death ($9082)",
+      "ghosts": "$54,$58,$5C,$64,$6C,$78,$80",
+      "fruit scores $85D2": "$60,$68,$70,$74,$7C,$84,$88,$8C",
+      "fruit $805A": "$90-$CC",
+      "title and attract": "$0C,$2C,$D0,$D4,$D8,$DC,$E0,$E4,$E8",
+      "initials entry $8C09": "$FC"
+    }
+  },
+  "checksum_bytes": {
+    "0x8000": "U9",
+    "0xA000": "U10",
+    "0xE000": "U12"
+  },
+  "code": [
+    {
+      "name": "GHOST_PATTERN_SELECTOR",
+      "start": "0xBB25",
+      "end_exclusive": "0xBB5F",
+      "source": "specs/graphics/0030_selector.asm",
+      "hex": "a6428503263484048b543402a6c812c6103deac812a6483406c60ea66264e424028aa0686125073404bdbc663504c0042ae93263200412121212",
+      "rationale": "Choose frightened art for ghosts whose $6008 bit is set, on the original ticks."
+    },
+    {
+      "name": "GHOST_COLOR_AND_ART",
+      "start": "0xFC22",
+      "end_exclusive": "0xFC3F",
+      "source": "specs/graphics/0030_color_art.asm",
+      "hex": "3406bdbc66a6614abdbc5b845fe6e4c10426028aa0e6615abdbc663586",
+      "rationale": "Write a ghost color and make its art agree. Uses pattern slots $EC-$F3, which the original never displays."
+    }
+  ],
+  "redirected_calls": {
+    "from": "0xBC66",
+    "to": "0xFC22",
+    "calls": {
+      "energizer eaten": [
+        "0xBC2C",
+        "0xBC38",
+        "0xBC44",
+        "0xBC50"
+      ],
+      "frightened ends": [
+        "0xA668",
+        "0xA677",
+        "0xA686",
+        "0xA693"
+      ],
+      "waiting in the pen": [
+        "0xAD4C",
+        "0xB0C6",
+        "0xB4CE",
+        "0xB8AE"
+      ]
+    }
+  }
+}

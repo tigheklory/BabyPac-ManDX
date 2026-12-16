@@ -221,6 +221,17 @@ make mame-validate-ghost-artwork
 The PNGs are local and not in Git. `specs/graphics/ghost_artwork_build_01.json` records their
 hashes; edited art needs a new numbered build.
 
+Edit the frightened ghost PNGs in `artifacts/graphics/frightened-ghost-artwork/`, then:
+
+```sh
+make frightened-ghost-artwork
+make frightened-ghosts-rom
+make mame-validate-0030
+```
+
+Each change of art creates a new numbered build and prints its MAME command. See
+`docs/design/0030_DEDICATED_FRIGHTENED_GHOST_FRAMES.md`.
+
 ## Git while `.git` is managed read-only
 
 Use `./tools/git-local.sh status` and other normal subcommands. When the empty mounted
