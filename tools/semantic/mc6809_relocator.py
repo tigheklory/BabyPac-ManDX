@@ -85,6 +85,7 @@ class Replacement:
     semantic_symbol: str
     feature_id: str
     rationale: str
+    relocations: tuple[dict[str, Any], ...] = ()
 
     @property
     def delta(self) -> int:
@@ -99,6 +100,7 @@ class RelocationResult:
     mappings: list[dict[str, Any]]
     repair_log: list[dict[str, Any]]
     coverage: dict[str, Any]
+    replacement_log: list[dict[str, Any]]
 
 
 @dataclass(frozen=True)
@@ -371,6 +373,7 @@ def build_shift_table(
                 semantic_symbol=str(item["semantic_symbol"]),
                 feature_id=str(item["feature_id"]),
                 rationale=str(item["rationale"]),
+                relocations=tuple(item.get("relocations", ())),
             )
         )
         prior_end = end
@@ -419,6 +422,76 @@ def apply_replacements(
         cursor = replacement.original_end
     output.extend(image[cursor - source_base :])
     return output
+
+
+def validate_target_identity(
+    target: int, replacements: list[Replacement], context: str
+) -> None:
+    """Reject a target inside a replaced instruction: it has no semantic successor."""
+    for replacement in replacements:
+        if replacement.original_start < target < replacement.original_end:
+            raise RelocationError(
+                f"{context} targets the interior {hex_addr(target)} of replacement "
+                f"{replacement.identifier}"
+            )
+
+
+def encode_replacement_relocations(
+    output: bytearray,
+    replacements: list[Replacement],
+    shifts: list[tuple[int, int]],
+    source_base: int,
+    source_size: int,
+) -> list[dict[str, Any]]:
+    """Encode references authored inside replacements from original target identities.
+
+    Operand bytes must be zero placeholders in ``replacement_hex``, so an authored
+    displacement can never silently bypass the final layout calculation.
+    """
+    log: list[dict[str, Any]] = []
+    for replacement in replacements:
+        destination_start = replacement.original_start + accumulated_shift_before(
+            replacement.original_start, shifts
+        )
+        occupied: set[int] = set()
+        for index, item in enumerate(replacement.relocations):
+            context = f"replacement {replacement.identifier} relocation {index}"
+            kind = str(item["type"])
+            width = {"branch8": 1, "branch16": 2, "absolute16": 2}.get(kind)
+            if width is None:
+                raise RelocationError(f"{context} has unsupported type: {kind}")
+            operand = int(item["operand_offset"])
+            positions = set(range(operand, operand + width))
+            if operand < 1 or operand + width > len(replacement.replacement_bytes):
+                raise RelocationError(f"{context} operand is outside the replacement")
+            if positions & occupied:
+                raise RelocationError(f"{context} overlaps another relocation")
+            occupied |= positions
+            if any(replacement.replacement_bytes[operand : operand + width]):
+                raise RelocationError(f"{context} operand placeholder is not zero")
+            target = parse_int(item["target"])
+            _offset(target, source_base, source_size)
+            validate_target_identity(target, replacements, context)
+            new_target = new_target_offset(target, shifts)
+            offset = destination_start - source_base + operand
+            if kind == "absolute16":
+                struct.pack_into(">H", output, offset, new_target)
+            else:
+                # MC6809 relative operands end their instruction.
+                displacement = new_target - (destination_start + operand + width)
+                pack = _pack_signed8 if width == 1 else _pack_signed16
+                pack(output, offset, displacement, context)
+            log.append(
+                {
+                    "replacement_id": replacement.identifier,
+                    "type": kind,
+                    "operand_destination": hex_addr(destination_start + operand),
+                    "target_original": hex_addr(target),
+                    "target_destination": hex_addr(new_target),
+                    "operand_hex": bytes(output[offset : offset + width]).hex(),
+                }
+            )
+    return log
 
 
 def build_layout_mappings(
@@ -836,6 +909,19 @@ def relocate_image(image: bytes, spec: dict[str, Any]) -> RelocationResult:
     _validate_fixed_ranges(
         spec.get("fixed_ranges", []), replacements, shifts, image_base, len(image)
     )
+    for reference in spec.get("references", []):
+        targets = [reference["target"]] if "target" in reference else [
+            entry["address"] for entry in reference.get("targets", [])
+            if entry.get("space", "rom") == "rom"
+        ]
+        if reference.get("target_space", "rom") == "rom":
+            for target in targets:
+                validate_target_identity(
+                    parse_int(target), replacements, f"reference {reference.get('id')}"
+                )
+    replacement_log = encode_replacement_relocations(
+        output, replacements, shifts, image_base, len(image)
+    )
     repair_log = repair_references(
         output, image, image_base, shifts, spec.get("references", [])
     )
@@ -850,6 +936,7 @@ def relocate_image(image: bytes, spec: dict[str, Any]) -> RelocationResult:
         mappings=mappings,
         repair_log=repair_log,
         coverage=coverage,
+        replacement_log=replacement_log,
     )
 
 

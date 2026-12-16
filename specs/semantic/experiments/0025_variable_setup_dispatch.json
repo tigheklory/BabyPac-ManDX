@@ -1,0 +1,178 @@
+{
+  "schema_version": "bpdx.variable-relocation-experiment.v1",
+  "spec_id": "0025-variable-setup-dispatch",
+  "profile": "experimental_0025_variable_setup_dispatch",
+  "input": {
+    "rom_revision": "Bally Baby Pac-Man set 1",
+    "cpu": "vidiot_mc6809",
+    "address_space": "program",
+    "cpu_start": "0x8000",
+    "cpu_end_exclusive": "0x10000",
+    "sha256": "78be881c35477f75d534e59b108a2954d580565b41b277818dc250e0b30c1f9e"
+  },
+  "replacements": [
+    {
+      "id": "expand-lda-offset",
+      "original_start": "0x8300",
+      "original_end_exclusive": "0x8302",
+      "expected_hex": "A642",
+      "replacement_hex": "A6C802",
+      "semantic_symbol": "SETUP_STATE3_LDA_IRQ_COUNTER_8300",
+      "feature_id": "0025_variable_setup_dispatch",
+      "rationale": "Encode LDA $02,U with an 8-bit instead of 5-bit constant offset: one inserted byte, identical effect and cycle count.",
+      "equivalence": "index_offset_widening",
+      "assembly": [
+        "lda <2,u"
+      ]
+    },
+    {
+      "id": "contract-state0-tail",
+      "original_start": "0x8423",
+      "original_end_exclusive": "0x8426",
+      "expected_hex": "864B39",
+      "replacement_hex": "2000",
+      "relocations": [
+        {
+          "type": "branch8",
+          "operand_offset": 1,
+          "target": "0x8477"
+        }
+      ],
+      "semantic_symbol": "SETUP_STATE0_RETURN_8423",
+      "feature_id": "0025_variable_setup_dispatch",
+      "rationale": "Share the byte-identical original LDA #$4B / RTS tail at $8477 through a two-byte BRA: one removed byte.",
+      "equivalence": "tail_merge",
+      "tail_start": "0x8477",
+      "assembly": [
+        "bra L8477"
+      ]
+    }
+  ],
+  "fixed_ranges": [
+    {
+      "start": "0x8000",
+      "end_exclusive": "0x8300",
+      "semantic_symbol": "U9_HEADER_ENTRY_STUBS_AND_PRECEDING_CODE"
+    },
+    {
+      "start": "0x8426",
+      "end_exclusive": "0xFFF0",
+      "semantic_symbol": "ALL_FOLLOWING_ORIGINAL_ROM"
+    },
+    {
+      "start": "0xFFF0",
+      "end_exclusive": "0x10000",
+      "semantic_symbol": "MC6809_VECTORS"
+    }
+  ],
+  "dispatch_tables": [
+    {
+      "id": "setup-835f",
+      "start": "0x835F",
+      "entry_count": 5,
+      "dispatch_site": "0x82EC",
+      "dispatch_hex": "AD96",
+      "base_loader": "0x82DD",
+      "base_loader_hex": "8E835F",
+      "bound_evidence": "$82E3 CMPA #$04 / BLS, otherwise CLRA, bounds the index to 0-4 before ASLA and JSR [A,X]. The table ends at the first handler, $8369."
+    },
+    {
+      "id": "command-865a",
+      "start": "0x865A",
+      "entry_count": 41,
+      "dispatch_site": "0x86B8",
+      "dispatch_hex": "6E95",
+      "base_loader": "0x86B0",
+      "base_loader_hex": "8E865A",
+      "bound_evidence": "$86AC CMPA #$D6 / BCS then SUBA #$D6 bounds the low index. 41 entries cover $D6-$FE and end at the dispatcher itself, $86AC."
+    },
+    {
+      "id": "maze-draw-9554",
+      "start": "0x9554",
+      "entry_count": 4,
+      "dispatch_site": "0x9550",
+      "dispatch_hex": "AD94",
+      "base_loader": "0x9545",
+      "base_loader_hex": "8E9554",
+      "bound_evidence": "The index is the $9505 loop counter at $02,S, initialized to 4 and decremented while nonzero, minus one. The table ends at its first handler, $955C. Ghidra left this dispatch unresolved."
+    }
+  ],
+  "reviewed_non_references": [
+    {
+      "address": "0x85EA",
+      "kind": "word16",
+      "apparent_target": "0x8402",
+      "evidence": "Third byte pair of the 4-byte score records at $85D6-$85F5, indexed by $81DD LDX #$85D2 / LEAX A,X: pattern $84, colour $02, then a 16-bit score increment."
+    },
+    {
+      "address": "0x98FA",
+      "kind": "word16",
+      "apparent_target": "0x840C",
+      "evidence": "The four bytes 64 84 0C 0A at $98F9 are copied byte by byte to VRAM by $9819 LDX #$98F9 / $9827 LDA ,X+ / STA <$00."
+    },
+    {
+      "address": "0x9C22",
+      "kind": "word16",
+      "apparent_target": "0x83BF",
+      "evidence": "Raw bitmap bytes: the 12x9-cell stream at $9B19 (loaded at $848B for JSR $E010) has size header 0C 09 and occupies $9B19-$9E7A exactly."
+    },
+    {
+      "address": "0xEC4F",
+      "kind": "word16",
+      "apparent_target": "0x840E",
+      "evidence": "Bytes 1-2 of the 10-byte maze record at $EC4E (6F 84 0E 0F 37 00 0F 00 00 3D), record 15 of the $EBB8 table selected through $8028; its fields are read as bytes."
+    },
+    {
+      "address": "0xECC7",
+      "kind": "word16",
+      "apparent_target": "0x841A",
+      "evidence": "Bytes 1-2 of the 10-byte maze record at $ECC6 (6F 84 1A 1B 00 4D 1B 00 48 00), record 27 of the $EBB8 table selected through $8028; its fields are read as bytes."
+    },
+    {
+      "address": "0xFDD2",
+      "kind": "word16",
+      "apparent_target": "0x83C7",
+      "evidence": "Raw bitmap bytes: the 3x15-cell stream at $FD34 (loaded at $838F for JSR $E010) has size header 03 0F and occupies $FD34-$FE9D exactly."
+    },
+    {
+      "address": "0xFF55",
+      "kind": "word16",
+      "apparent_target": "0x8408",
+      "evidence": "Raw bitmap bytes: the 3x14-cell stream at $FE9E (loaded at $8442 for JMP $E010) has size header 03 0E and occupies $FE9E-$FFEF exactly, ending at the vectors."
+    },
+    {
+      "address": "0xBF1A",
+      "kind": "branch16",
+      "apparent_target": "0x831D",
+      "evidence": "VRAM-address table bytes 16 54 / 16 C4 / 00 C4 / 00 54 at $BF18, read through $BEEC LDX #$BF16 / LEAX $02,X / LDX ,X."
+    }
+  ],
+  "expected_inventory": {
+    "absolute16_references": 1,
+    "branch8_references": 13,
+    "dispatch_table_entries": 5,
+    "dispatch_tables": 1,
+    "other_instruction_references": 0,
+    "raw_code_bytes_not_operands": 65,
+    "raw_dispatch_entries": 2,
+    "raw_instruction_operands": 1,
+    "raw_reviewed_non_references": 7,
+    "raw_word_candidates": 75,
+    "relative_candidates_in_non_code": 1,
+    "unaffected_external_operands_in_window": 37,
+    "unexplained_candidates": 0,
+    "verified_instruction_bytes": 14067,
+    "verified_instructions": 6173,
+    "window": {
+      "end_exclusive": "0x8426",
+      "start": "0x8300"
+    }
+  },
+  "integrity_repair": {
+    "algorithm": "per_member_additive_8bit",
+    "expected_sum": "0xFF",
+    "correction_offset": "0x0000",
+    "evidence": "The reset self-test at 0xE032-0xE06D sums each linked 0x2000-byte ROM member and enters the 0xE04D failure loop unless INCA produces zero. Each original member sums to 0xFF; its first header byte is the checksum compensation byte."
+  },
+  "ghidra_xrefs": "artifacts/ghidra/vidiot-set1/xrefs.tsv"
+}

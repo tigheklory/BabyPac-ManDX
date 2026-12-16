@@ -16,6 +16,12 @@ Append-only. IDs are allocated by Tighe, never by an agent.
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0015` | 2026-12-14 | Establish the permanent semantic ROM remapper foundation and three byte-identical profiles | Completed with deterministic builds, complete provenance/maps, fixed-size replacement checks and isolated fixtures |
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0017` | 2026-12-14 | Port Rastan's semantic remapping infrastructure to native MC6809 relocation | Completed with fixture-validated expansion/contraction and an evidence gate on original-ROM relocation |
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0019` | 2026-12-15 | Perform the first bounded real original-ROM relocation by swapping the SAT accessors | Completed with 197 automatic reference repairs, checksum re-encoding, complete audit and identical scripted MAME gameplay traces |
+| `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0020` | 2026-12-15 | Cody audio regression investigation | Interrupted by usage limit; partial artifacts preserved |
+| `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0021` | 2026-12-15 | Antigravity read-only audio regression investigation | Completed; no ROM defect found |
+| `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0022` | 2026-12-15 | Antigravity documentation of the 0021 investigation | Completed |
+| `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0023` | not recorded | Superseded assignment | Superseded; not executed |
+| `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0024` | 2026-12-16 | Andy onboarding and variable-length relocation | Incomplete prompt, superseded by 0025; only read-only onboarding was done under it |
+| `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0025` | 2026-12-16 | Andy onboarding and variable-length original-ROM relocation | Completed in MAME with 5 reference repairs and one checksum repair; manual gameplay and cabinet tests pending |
 
 The next prompt ID identified by Tighe's assignment is `0001`. This statement does
 not allocate or consume that ID.
@@ -41,3 +47,6 @@ assignment or partial work was present, so ID `0016` was not inferred or allocat
 Prompt `0019` was subsequently supplied by Tighe and recorded above. No Prompt `0018`
 assignment, ledger entry, commit or partial work was present, so ID `0018` was not
 inferred or allocated.
+
+Prompts `0020` through `0025` are recorded from the status list Tighe supplied in
+Prompt `0025`. Reported status is Tighe's; none of these IDs may be reused.

@@ -36,7 +36,20 @@
           "replacement_hex": {"$ref": "#/$defs/hexBytes"},
           "semantic_symbol": {"type": "string"},
           "feature_id": {"type": "string"},
-          "rationale": {"type": "string"}
+          "rationale": {"type": "string"},
+          "relocations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["type", "operand_offset", "target"],
+              "properties": {
+                "type": {"enum": ["branch8", "branch16", "absolute16"]},
+                "operand_offset": {"type": "integer", "minimum": 1},
+                "target": {"$ref": "#/$defs/hexAddress"}
+              },
+              "additionalProperties": false
+            }
+          }
         },
         "additionalProperties": false
       }

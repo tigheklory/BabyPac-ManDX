@@ -177,6 +177,18 @@ This does not enable general production reflow. It proves only the evidence-comp
 `$BC5B-$BC6E` permutation described in
 `docs/design/0019_SAT_ACCESSOR_RELOCATION.md`.
 
+Prompt 0025 adds a variable-length relocation of original code. Build and validate it with:
+
+```sh
+make semantic-relocation-0025
+make mame-validate-0025
+```
+
+The builder refuses to replace an existing output that differs; pass `--output` to
+`tools/semantic/build_variable_relocation.py` for a changed experiment. Both need
+the Ghidra export from `make decompile-vidiot`. See
+`docs/design/0025_VARIABLE_LENGTH_ORIGINAL_ROM_RELOCATION.md`.
+
 ## Git while `.git` is managed read-only
 
 Use `./tools/git-local.sh status` and other normal subcommands. When the empty mounted

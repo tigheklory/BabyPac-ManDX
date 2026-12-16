@@ -369,3 +369,33 @@ Append-only. Dates use America/New_York.
 - No Prompt 0018 work existed. No command was executed in or against Rastan and no
   Rastan file was modified. No gameplay feature was implemented and no emulator result
   was presented as physical-cabinet proof.
+
+## 2026-12-16 — Prompt 0025 variable-length original-ROM relocation
+
+- Andy joined the project. Read-only onboarding began under the incomplete Prompt 0024,
+  which 0025 superseded before any file was changed.
+- Selected the attract-mode setup dispatch window `$8300-$8425`. Expanded `LDA $02,U` at
+  `$8300` by one byte and contracted the duplicate `LDA #$4B`/`RTS` tail at `$8423` to
+  `BRA $8477`, moving original `$8302-$8422` up by one address.
+- Added a strict MC6809 decoder and automatic discovery that must explain every word and
+  relative candidate reaching the window. It explained all 76 candidates and repaired one
+  immediate pointer, two dispatch entries and two branches. Three entries and 11 branches
+  were verified unchanged.
+- Extended the relocation engine with references inside replacements and rejection of
+  references into replaced instructions. It still reproduces the 0019 artifacts exactly.
+- Found that `$9550` dispatches through an unresolved table at `$9554`, so `$955C-$95C0`
+  is code. The Ghidra project was not changed.
+- Re-encoded the U9 checksum byte `$8000` from `$EE` to `$FC`. Produced combined SHA-256
+  `da385ba11c6a085311de3b7d0ec6fa0f0a31e87d90831fad01fb5716b9aa0b7e`; only U9 differs.
+- Whole-program comparison, LWASM reassembly and F9DASM agreed. All 24 unit tests passed,
+  production profiles still match the original, and repeated builds were identical.
+- The first MAME attempt failed for stock and relocated runs alike when the WSLg X server
+  connection dropped. The harness now runs offscreen. An early strict RAM check also failed;
+  inspection showed frame-end samples inside interrupt handlers, so the check was changed to
+  require re-convergence and identical actor records.
+- MAME ran 12,600 frames per ROM set. The relocated ROM matched a timing-only control exactly,
+  including WAV. Its WAV does not match stock, because the contraction adds 3 cycles per
+  state 0 call. Ordered PIA write values, actor records, VRAM samples and NVRAM match stock.
+- Verified 235 existing ROM and artifact hashes unchanged. Cody's 0020 artifacts and
+  Antigravity's 0021 report were left untouched; the latter is still uncommitted.
+- Rastan was not accessed. Manual gameplay and cabinet testing were not performed.
