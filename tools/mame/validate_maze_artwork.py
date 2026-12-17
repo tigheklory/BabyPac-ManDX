@@ -54,18 +54,36 @@ def portrait(stem: Path) -> Image.Image:
 
 def expected_screen(spec: dict, rom: bytes, art: export.BabyArt, level: int, state: str) -> dict:
     """Portrait pixel -> color index, straight from the artwork. Closed and earned parts included."""
-    item = spec["mazes"][str((level - 1) % 3 + 1)]
+    key = str((level - 1) % 3 + 1)
+    item = spec["mazes"][key]
     raw = (ROOT / item["artwork"]).read_bytes()
-    walls, bars = builder.read_layers(raw, (spec["wall_layer"], builder.bar_layer(raw, spec)))
-    door = {p for p, rgb in walls.items() if rgb[0] > 200}
-    wall, dots = builder.number(spec["wall_color"]), builder.number(spec["door_color"])
-    pixels = {}
-    inner = set(walls) - builder.outer_walls(set(walls), door)
+    walls, bars = builder.maze_inputs(spec, rom, key, raw)
     original = baby_maze.palette(rom, level)
-    for point in walls:
-        pixels[point] = dots if point in door else wall
+    pixels = {}
+    scheme = item.get("colors")
+    if scheme:
+        # Art color says outer (slot 1) or inner (original slot 2 or 3); no painted doors.
+        rgb = {code: art.rgb[code][:3] for code in range(2, 16)}
+        nearest = {c: min(rgb, key=lambda k: sum((a - b) ** 2 for a, b in zip(rgb[k], c))) for c in set(walls.values())}
+        outer_art = builder.number(scheme["outer_art"])
+        wall = builder.number(scheme["outer"])
+        door, inner, outer_points = set(), set(), set()
+        for point, color in walls.items():
+            if nearest[color] == outer_art:
+                outer_points.add(point)
+                pixels[point] = wall
+            else:
+                inner.add(point)
+                pixels[point] = builder.number(scheme["inner"])
+    else:
+        door = {p for p, rgb in walls.items() if rgb[0] > 200}
+        wall, dots = builder.number(spec["wall_color"]), builder.number(spec["door_color"])
+        inner = set(walls) - builder.outer_walls(set(walls), door)
+        for point in walls:
+            pixels[point] = dots if point in door else wall
+    for point in inner:
         slot = art.maze.codes[47 - point[0] // 4, point[1] // 8 + baby_maze.FIRST_COLUMN]
-        if point in inner and original[slot] == 0x11:
+        if original[slot] == 0x11:
             pixels[point] = 1  # The original hides this area on this level.
     if state == "closed":
         pixels.update({point: wall for point in bars})
@@ -76,6 +94,25 @@ def expected_screen(spec: dict, rom: bytes, art: export.BabyArt, level: int, sta
                 for bit in range(8):
                     pixels.pop(export.portrait_point(column + bit, y), None)
     return pixels
+
+
+def dot_color(spec: dict, level: int) -> int:
+    item = spec["mazes"][str((level - 1) % 3 + 1)]
+    return builder.number(item["colors"]["dots"] if "colors" in item else spec["door_color"])
+
+
+def pellet_color(spec: dict, art: export.BabyArt, level: int, px: int, py: int, original_rgb) -> int:
+    """A pellet pixel's color. One original maze 2 pellet has two pixels in its area's wall slot
+    (0031); with a color scheme they take that slot's new color, as the hardware draws them."""
+    item = spec["mazes"][str((level - 1) % 3 + 1)]
+    if "colors" not in item or original_rgb == art.rgb[art.slots[0] >> 4][:3]:
+        return dot_color(spec, level)
+    slot = art.maze.codes[47 - px // 4, py // 8 + baby_maze.FIRST_COLUMN]
+    if slot == 0:
+        return dot_color(spec, level)
+    if slot == 1:
+        return builder.number(item["colors"]["outer"])
+    return 1 if baby_maze.palette(art.rom, level)[slot] == 0x11 else builder.number(item["colors"]["inner"])
 
 
 def check_art(spec: dict, rom: bytes, level: int, state: str, stem: Path) -> dict:
@@ -96,7 +133,7 @@ def check_art(spec: dict, rom: bytes, level: int, state: str, stem: Path) -> dic
                 if layers[name].getpixel((px, py))[3]:
                     color = layers[name].getpixel((px, py))[:3]
                     if name == "pellets":  # Dots share slot 0 with the doors.
-                        color = art.rgb[builder.number(spec["door_color"])][:3]
+                        color = art.rgb[pellet_color(spec, art, level, px, py, color)][:3]
             # Video memory, including pixels under sprites.
             offset = baby_maze.pattern_offset(x, y)
             pair = vram[offset]
@@ -132,8 +169,9 @@ def check_replay(base: Path, roms: Path, work: Path) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("build", nargs="?", type=Path, help="build directory; the newest one by default")
+    parser.add_argument("--spec", type=Path, default=builder.SPEC, help="maze spec the build was made from")
     args = parser.parse_args()
-    spec = json.loads(builder.SPEC.read_text())
+    spec = json.loads(args.spec.read_text())
     folder = (args.build or builder.artwork.numbered_builds(BUILDS, spec["build_prefix"])[-1][1]).resolve()
     roms, base = folder / "mame-roms", ROOT / spec["base_build"] / "mame-roms"
     report_dir = ROOT / "artifacts/analysis" / folder.name

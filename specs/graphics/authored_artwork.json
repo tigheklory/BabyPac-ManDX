@@ -11,7 +11,10 @@
     {"from": "artifacts/graphics/frightened-ghost-artwork/frightened_frame-2.png", "to": "artwork/ghosts/frightened/corrected/frightened_frame-2.png", "note": "Approved corrected copy used by frightened-ghosts-build-02"}
   ],
   "mazes": [
-    {"from": "artifacts/graphics/0031-maze-artwork/working-artwork/maze-1_EDIT_layers_tighe.ora", "to": "artwork/mazes/maze-1/maze-1_tighe.ora", "walls_png": "artwork/mazes/maze-1/maze-1_walls.png"}
+    {"from": "artifacts/graphics/0031-maze-artwork/working-artwork/maze-1_EDIT_layers_tighe.ora", "to": "artwork/mazes/maze-1/maze-1_tighe.ora", "walls_png": "artwork/mazes/maze-1/maze-1_walls.png"},
+    {"from": "artifacts/graphics/0031-maze-artwork/working-artwork/maze-2_EDIT_layers.ora", "to": "artwork/mazes/maze-2/maze-2_tighe.ora", "walls_png": "artwork/mazes/maze-2/maze-2_added-walls.png",
+     "diff": {"edited": "EDIT walls Tighe", "original": "EDIT walls"},
+     "reason": "Tighe edited the original maze 2 rather than redrawing it (81% of his wall pixels are the original's), so only his changes are tracked: added pixels and removed-pixel mask. The builder takes the original walls and the unchanged side tunnel bars from the ROM. The complete working file stays in local artifacts."}
   ],
   "maze_layers": {
     "kept": {"Tighe's Walls": "Tighe's Walls", "guide side-tunnel bars": "Tighe's side-tunnel bars", "black background": "black background"},

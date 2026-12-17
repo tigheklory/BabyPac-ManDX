@@ -87,6 +87,16 @@
       "id": "namco-ai-build-02_2026-12-17_1401",
       "built": "2026-12-17 14:01",
       "description": "Namco ghost AI, Pac-Man house order (Binky, Pippy, Dinky, Sly), on maze-artwork-build-02"
+    },
+    {
+      "id": "maze-artwork-build-03_2026-12-17_1437",
+      "built": "2026-12-17 14:37",
+      "description": "Maze artwork: maze 1, and maze 2 in Ms. Pac-Man-like colors (medium red outer walls, dark yellow inner, white dots)"
+    },
+    {
+      "id": "namco-ai-build-03_2026-12-17_1438",
+      "built": "2026-12-17 14:38",
+      "description": "Namco ghost AI, Pac-Man house order, on maze-artwork-build-03 (maze 2 Ms. Pac-Man-like colors)"
     }
   ]
 }

@@ -64,6 +64,44 @@ def bar_layer(data: bytes, spec: dict[str, Any]) -> str:
     return found[0]
 
 
+def wall_layer(data: bytes, spec: dict[str, Any]) -> str:
+    """Tracked documents call it "Tighe's Walls"; a working file may use another listed name."""
+    with zipfile.ZipFile(io.BytesIO(data)) as package:
+        names = {item.get("name") for item in ElementTree.fromstring(package.read("stack.xml")).iter("layer")}
+    found = [name for name in spec.get("wall_layers", [spec["wall_layer"]]) if name in names]
+    if len(found) != 1:
+        raise ArtworkError(f"expected one wall layer named one of {spec.get('wall_layers', [spec['wall_layer']])}")
+    return found[0]
+
+
+ADDED, REMOVED = "Tighe's added walls", "Tighe's removed walls"
+
+
+def opaque(image: Image.Image) -> dict[Point, tuple[int, int, int]]:
+    rgba = image.convert("RGBA")
+    return {(x, y): rgba.getpixel((x, y))[:3] for y in range(rgba.height) for x in range(rgba.width)
+            if rgba.getpixel((x, y))[3] >= 128}
+
+
+def edited_walls(raw: bytes, spec: dict[str, Any], rom: bytes, maze_number: int) -> dict[Point, tuple[int, int, int]]:
+    """A maze Tighe edited rather than redrew. The tracked document holds only his changes, so the
+    original walls are drawn from the ROM, then his removals and additions applied. A full working
+    document (one wall layer) is read as it is."""
+    with zipfile.ZipFile(io.BytesIO(raw)) as package:
+        names = {item.get("name") for item in ElementTree.fromstring(package.read("stack.xml")).iter("layer")}
+    if ADDED not in names:
+        return read_layers(raw, (wall_layer(raw, spec),))[0]
+    added, removed = read_layers(raw, (ADDED, REMOVED))
+    layers = export.BabyArt(rom, json.loads(export.SPEC.read_text()), maze_number, maze_number).layers()
+    walls: dict[Point, tuple[int, int, int]] = {}
+    for key in ("walls", "ghost-house", "escape-routes", "escape-doors"):
+        walls.update(opaque(layers[key]))
+    for point in removed:
+        walls.pop(point, None)
+    walls.update(added)
+    return walls
+
+
 def refuse(points, reason: str) -> None:
     if points:
         raise ArtworkError(f"{reason}: {sorted(points)[:12]}")
@@ -95,10 +133,24 @@ def maze_data(rom: bytes, settings: dict[str, Any], maze_number: int, walls: dic
     maze, palette = art.maze, {key: value[:3] for key, value in art.rgb.items() if key > 1}
     nearest = {rgb: min(palette, key=lambda key: sum((a - b) ** 2 for a, b in zip(palette[key], rgb)))
                for rgb in set(walls.values())}
-    wall, painted, door = (number(settings[key]) for key in ("wall_color", "art_door_color", "door_color"))
-    refuse([point for point, rgb in walls.items() if nearest[rgb] not in (wall, painted)], "unexpected wall color")
+    scheme = settings["mazes"][str(maze_number)].get("colors")
+    if scheme:
+        # Two art colors: one marks outer walls (slot 1), the other inner walls (original slot 2
+        # or 3). The level table gets the scheme's colors; there are no painted doors.
+        outer_art, inner_art = number(scheme["outer_art"]), number(scheme["inner_art"])
+        refuse([p for p, rgb in walls.items() if nearest[rgb] not in (outer_art, inner_art)], "unexpected wall color")
+        doors: set[Point] = set()
+        marked_outer = {p for p, rgb in walls.items() if nearest[rgb] == outer_art}
+        refuse([(x, y) for x, y in marked_outer if (WIDTH - 1 - x, y) not in marked_outer],
+               "the left and right halves differ in wall color")
+        door, outer_color, inner_color = (number(scheme[key]) for key in ("dots", "outer", "inner"))
+    else:
+        wall, painted, door = (number(settings[key]) for key in ("wall_color", "art_door_color", "door_color"))
+        refuse([point for point, rgb in walls.items() if nearest[rgb] not in (wall, painted)], "unexpected wall color")
+        doors = {point for point, rgb in walls.items() if nearest[rgb] == painted}
+        marked_outer = None
+        outer_color = inner_color = wall
     refuse([p for p in walls if not (0 <= p[0] < WIDTH and 0 <= p[1] < HEIGHT)], "ink outside the canvas")
-    doors = {point for point, rgb in walls.items() if nearest[rgb] == painted}
     refuse([(x, y) for x, y in walls if (WIDTH - 1 - x, y) not in walls
             or ((x, y) in doors) != ((WIDTH - 1 - x, y) in doors)], "the left and right halves differ")
     refuse(set(walls) & {export.portrait_point(*point) for point in art.corridor()}, "ink in a corridor center")
@@ -109,7 +161,7 @@ def maze_data(rom: bytes, settings: dict[str, Any], maze_number: int, walls: dic
     pellets = {((191 - y - dy) // 4, (x + dx - export.TOP) // 8) for x, y in maze.pellets for dx in (0, 1) for dy in (0, 1)}
 
     # Inner walls keep the original slot of their area, so later levels hide the same walls.
-    outer = outer_walls(set(walls), doors)
+    outer = marked_outer if marked_outer is not None else outer_walls(set(walls), doors)
     original = {point: maze.codes[47 - point[0] // 4, point[1] // 8 + baby_maze.FIRST_COLUMN] for point in walls}
     refuse([p for p in walls if p not in outer and p not in doors and original[p] not in (2, 3)],
            "inner wall outside the original inner wall areas")
@@ -165,8 +217,8 @@ def maze_data(rom: bytes, settings: dict[str, Any], maze_number: int, walls: dic
     # Table order is slot 2, slot 3, slot 0, slot 1. A black inner slot stays black.
     for level in range(maze_number, 17, 3):
         _, _, two, three = baby_maze.palette(rom, level)
-        inner = [0x11 if old == 0x11 else wall << 4 | 1 for old in (two, three)]
-        result[baby_maze.PALETTES + (level - 1) * 4] = bytes((*inner, door << 4 | 1, wall << 4 | 1))
+        inner = [0x11 if old == 0x11 else inner_color << 4 | 1 for old in (two, three)]
+        result[baby_maze.PALETTES + (level - 1) * 4] = bytes((*inner, door << 4 | 1, outer_color << 4 | 1))
     return result
 
 
@@ -197,20 +249,39 @@ def rom_changes(spec: dict[str, Any], original: bytes, data: dict[int, bytes]) -
     return changes
 
 
+def maze_inputs(spec: dict[str, Any], original: bytes, key: str, raw: bytes):
+    """One maze's wall pixels (with art colors) and side tunnel bar pixels."""
+    if spec["mazes"][key].get("bars") == "original":
+        # Bars left as the original: read them from the ROM, so the document need not hold them.
+        walls = edited_walls(raw, spec, original, int(key))
+        layers = export.BabyArt(original, json.loads(export.SPEC.read_text()), int(key), int(key)).layers()
+        return walls, opaque(layers["side-tunnel-bars"])
+    return read_layers(raw, (wall_layer(raw, spec), bar_layer(raw, spec)))
+
+
+def art_data(spec: dict[str, Any], original: bytes, artwork_files: dict[str, Path] | None = None):
+    """Every maze's new ROM bytes, its wall pixels and its artwork file hash."""
+    data, walls_by_maze, sources = {}, {}, {}
+    for key, item in spec["mazes"].items():
+        path = (artwork_files or {}).get(key) or ROOT / item["artwork"]
+        raw = path.read_bytes()
+        walls, bars = maze_inputs(spec, original, key, raw)
+        data.update(maze_data(original, spec, int(key), walls, set(bars)))
+        walls_by_maze[key] = walls
+        sources[f"maze-{key}"] = graphics.sha256(raw)
+    return data, walls_by_maze, sources
+
+
 def build(spec: dict[str, Any], parent: Path, artwork_files: dict[str, Path] | None = None) -> dict[str, Any]:
     """artwork_files replaces a maze's tracked artwork, for example {"1": working .ora}."""
     semantic = rom_remapper.read_json(colors.SEMANTIC_SPEC)
     original, _, _ = rom_remapper.load_archive(semantic, colors.ARCHIVE)
-    data, masks, sources = {}, {}, {}
-    for key, item in spec["mazes"].items():
-        path = (artwork_files or {}).get(key) or ROOT / item["artwork"]
-        raw = path.read_bytes()
-        walls, bars = read_layers(raw, (spec["wall_layer"], bar_layer(raw, spec)))
-        data.update(maze_data(original, spec, int(key), walls, set(bars)))
+    data, walls_by_maze, sources = art_data(spec, original, artwork_files)
+    masks = {}
+    for key, walls in walls_by_maze.items():
         mask = masks[f"maze-{key}_walls.png"] = Image.new("L", (WIDTH, HEIGHT))
         for point in walls:
             mask.putpixel(point, 1)
-        sources[f"maze-{key}"] = graphics.sha256(raw)
     changes = rom_changes(spec, original, data)
     identity = rom_remapper.sha256_bytes(artwork.declared_image(spec, original, changes))
 
@@ -224,19 +295,20 @@ def build(spec: dict[str, Any], parent: Path, artwork_files: dict[str, Path] | N
              "artwork_file_sha256": sources,
              "maze_data": {f"0x{start:04X}": len(value) for start, value in sorted(data.items())}}
     result = artwork.assemble({**spec, "spec_id": output.name}, changes, masks, extra, output, colors.ARCHIVE)
-    artwork.record_history(result, extra["built_at"], "Maze artwork: " + ", ".join(f"maze {key}" for key in spec["mazes"]))
+    artwork.record_history(result, extra["built_at"], spec.get("history_note", "Maze artwork: " + ", ".join(f"maze {key}" for key in spec["mazes"])))
     return result
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--output-parent", type=Path, default=artwork.EXPERIMENTS)
+    parser.add_argument("--spec", type=Path, default=SPEC, help="maze spec (default: maze-artwork builds 01 and 02)")
     parser.add_argument("--artwork", action="append", default=[], metavar="MAZE=FILE",
                         help="use this .ora for a maze instead of the tracked one, e.g. 1=working.ora")
     args = parser.parse_args()
     try:
         files = {key: Path(value).resolve() for key, value in (item.split("=", 1) for item in args.artwork)}
-        result = build(json.loads(SPEC.read_text()), args.output_parent.resolve(), files)
+        result = build(json.loads(args.spec.read_text()), args.output_parent.resolve(), files)
     except (ArtworkError, colors.VariableRelocationError, artwork.shared.ExperimentError,
             rom_remapper.SemanticBuildError, OSError) as error:
         parser.exit(2, f"maze artwork error: {error}\n")

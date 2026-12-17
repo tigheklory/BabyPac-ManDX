@@ -1,0 +1,97 @@
+{
+  "build": "maze-artwork-build-03_2026-12-17_1437",
+  "built": "2026-12-17 14:37",
+  "description": "Maze artwork: maze 1, and maze 2 in Ms. Pac-Man-like colors (medium red outer walls, dark yellow inner, white dots)",
+  "format": "BPS (byuu). Every input and result is also checked by SHA-256.",
+  "original_set": [
+    {
+      "socket": "MPU U2",
+      "filename": "891-u2.732",
+      "size": 4096,
+      "sha256": "18208e4c9a72bd24d5922bb3f7cf1d7330eadb76da9d05b48b66423e1ecae954"
+    },
+    {
+      "socket": "MPU U6",
+      "filename": "891-u6.732",
+      "size": 4096,
+      "sha256": "878a53d418a33d998c75d921c2ca8ab938bd0bb1715743838de0890854df7ac2"
+    },
+    {
+      "socket": "Vidiot U9",
+      "filename": "891-16-u09.764",
+      "size": 8192,
+      "sha256": "b80e79a5661d4cef39d6956d216b47646814a79d0e1aff111033681b91cc9810"
+    },
+    {
+      "socket": "Vidiot U10",
+      "filename": "891-11-u10.764",
+      "size": 8192,
+      "sha256": "ec0986073df17adcb9a38a77a9d5e7a8294def9b0144adaa14942335a145e379"
+    },
+    {
+      "socket": "Vidiot U11",
+      "filename": "891-05-u11.764",
+      "size": 8192,
+      "sha256": "dbf6327e882b3c764225c09fa4ab1f5a783ab7cda87da0eba0f2be8e3d0a9852"
+    },
+    {
+      "socket": "Vidiot U12",
+      "filename": "891-06-u12.764",
+      "size": 8192,
+      "sha256": "3addad9cbcdc90534633bb4c18bd84795d370b4b5451166d448037f0663e04dc"
+    },
+    {
+      "socket": "Vidiot U29",
+      "filename": "891-12-u29.764",
+      "size": 8192,
+      "sha256": "8cc9631dfd97bae0f83dedc64a2b9d68cbc81e121b97ef1ae42de27545602f2d"
+    }
+  ],
+  "patched": [
+    {
+      "socket": "Vidiot U9",
+      "filename": "891-16-u09.764",
+      "patch": "891-16-u09.764.bps",
+      "eprom": "8 KiB (2764 type, as the original)",
+      "original_sha256": "b80e79a5661d4cef39d6956d216b47646814a79d0e1aff111033681b91cc9810",
+      "patched_sha256": "be1ce69f23025df73894d422b42fb8615cdd0743d39db6a7e2ee4e3e098c9aae",
+      "patch_sha256": "d9abda2f684b1180a0fb28909ef047df77c95e9279940dfdc3964c2b5088b75c",
+      "bytes_changed": 35
+    },
+    {
+      "socket": "Vidiot U10",
+      "filename": "891-11-u10.764",
+      "patch": "891-11-u10.764.bps",
+      "eprom": "8 KiB (2764 type, as the original)",
+      "original_sha256": "ec0986073df17adcb9a38a77a9d5e7a8294def9b0144adaa14942335a145e379",
+      "patched_sha256": "a098b8e0f8d2c0fb867dc4b6fc850a0ff05418d88425ea3e3e0c217a02605430",
+      "patch_sha256": "44c0855f4223be10fb3acbe1c049eca1b50375c01073d06cc4f996b23399523c",
+      "bytes_changed": 77
+    },
+    {
+      "socket": "Vidiot U11",
+      "filename": "891-05-u11.764",
+      "patch": "891-05-u11.764.bps",
+      "eprom": "8 KiB (2764 type, as the original)",
+      "original_sha256": "dbf6327e882b3c764225c09fa4ab1f5a783ab7cda87da0eba0f2be8e3d0a9852",
+      "patched_sha256": "8bfb3601b5ec57fd60c85c772c10eef7f1460f92bf421ffaa4f28c51036f6297",
+      "patch_sha256": "1da5f2a5d30b466908fa64e16c7860859424b88c54094026977fc00b2815c5bb",
+      "bytes_changed": 1792
+    },
+    {
+      "socket": "Vidiot U12",
+      "filename": "891-06-u12.764",
+      "patch": "891-06-u12.764.bps",
+      "eprom": "8 KiB (2764 type, as the original)",
+      "original_sha256": "3addad9cbcdc90534633bb4c18bd84795d370b4b5451166d448037f0663e04dc",
+      "patched_sha256": "4ed0ae5709ef4dd39ea8e1054e8c70d64dee5614e0261d635c2347440ba5467b",
+      "patch_sha256": "ca9a5073f7369eded6a39b3e19a31d14f1580d30eeb7b11b887878258a8d136f",
+      "bytes_changed": 138
+    }
+  ],
+  "unchanged": [
+    "891-u2.732",
+    "891-u6.732",
+    "891-12-u29.764"
+  ]
+}

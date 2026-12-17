@@ -101,5 +101,38 @@ class RomTests(unittest.TestCase):
         self.assertEqual(path.read_bytes(), before)
 
 
+SPEC_03 = json.loads((ROOT / "specs/graphics/maze_artwork_03.json").read_text())
+
+
+class MazeTwoTests(unittest.TestCase):
+    """Tighe's maze 2: edited, not redrawn, so only his changes are tracked; Ms. Pac-Man-like colors."""
+
+    def test_tracked_document_holds_only_his_changes(self):
+        import xml.etree.ElementTree as ElementTree
+        import zipfile
+        with zipfile.ZipFile(ROOT / SPEC_03["mazes"]["2"]["artwork"]) as package:
+            names = [item.get("name") for item in ElementTree.fromstring(package.read("stack.xml")).iter("layer")]
+        self.assertEqual(sorted(names), sorted([builder.ADDED, builder.REMOVED, "black background"]))
+
+    def test_colors_are_the_ones_asked_for(self):
+        scheme = SPEC_03["mazes"]["2"]["colors"]
+        self.assertEqual((scheme["outer_art"], scheme["inner_art"]), ("0x3", "0x7"))   # his green and cyan
+        self.assertEqual((scheme["outer"], scheme["inner"], scheme["dots"]), ("0x8", "0xA", "0xF"))
+        self.assertEqual(SPEC_03["mazes"]["1"], SPEC["mazes"]["1"])
+        self.assertEqual(SPEC_03["door_color"], "0xB")  # maze 1 dots stay light yellow
+
+    @unittest.skipUnless(ARCHIVE.exists(), "owner-supplied ROMs are absent")
+    def test_level_colors_keep_hidden_walls(self):
+        from build_ghost_artwork import colors, rom_remapper
+        original, _, _ = rom_remapper.load_archive(rom_remapper.read_json(colors.SEMANTIC_SPEC), colors.ARCHIVE)
+        data, walls, _ = builder.art_data(SPEC_03, original)
+        self.assertEqual(len(walls["2"]), 14004)
+        for level in (2, 5, 8, 11, 14):
+            _, _, two, three = baby_maze.palette(original, level)
+            row = data[baby_maze.PALETTES + (level - 1) * 4]
+            self.assertEqual(row[2:], bytes((0xF1, 0x81)), level)
+            self.assertEqual(row[:2], bytes(0x11 if old == 0x11 else 0xA1 for old in (two, three)), level)
+
+
 if __name__ == "__main__":
     unittest.main()

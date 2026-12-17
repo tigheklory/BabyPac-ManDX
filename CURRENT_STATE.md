@@ -83,3 +83,7 @@ Smoke tests only; Tighe's traced session and its analysis are pending, and the A
 Appended 2026-12-17: `namco-ai-build-02_2026-12-17_1401` is build 01's AI with the ghosts
 assigned to Bally's release slots in Pac-Man's order (Binky, Pippy, Dinky, Sly). It was
 validated in MAME and awaits Tighe's manual test.
+
+Appended 2026-12-17: `maze-artwork-build-03_2026-12-17_1437` adds Tighe's maze 2 in Ms. Pac-Man-like
+colors (medium red outer, dark yellow inner, white dots). `namco-ai-build-03_2026-12-17_1438` puts
+the Pac-Man house-order AI on it. MAME-validated; awaiting Tighe's manual test.

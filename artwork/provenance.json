@@ -74,6 +74,25 @@
     "artwork/mazes/maze-1/maze-1_walls.png": {
       "from": "artifacts/graphics/0031-maze-artwork/working-artwork/maze-1_EDIT_layers_tighe.ora, layer Tighe's Walls",
       "sha256": "885097d6413dba906a21cad3a1b13c2a08dfc9d989c538ee7ea48600a868ef5e"
+    },
+    "artwork/mazes/maze-2/maze-2_tighe.ora": {
+      "from": "artifacts/graphics/0031-maze-artwork/working-artwork/maze-2_EDIT_layers.ora",
+      "source_sha256": "3e9cdc992a79972ba33331edb0fbb186d2629930e4346e1ab3b43af52f23233b",
+      "layers_kept": [
+        "Tighe's added walls",
+        "Tighe's removed walls",
+        "black background"
+      ],
+      "layers_dropped": [
+        "EDIT walls Tighe",
+        "EDIT walls",
+        "(and every guide layer)"
+      ],
+      "reason": "Tighe edited the original maze 2 rather than redrawing it (81% of his wall pixels are the original's), so only his changes are tracked: added pixels and removed-pixel mask. The builder takes the original walls and the unchanged side tunnel bars from the ROM. The complete working file stays in local artifacts."
+    },
+    "artwork/mazes/maze-2/maze-2_added-walls.png": {
+      "from": "artifacts/graphics/0031-maze-artwork/working-artwork/maze-2_EDIT_layers.ora, pixels Tighe added",
+      "sha256": "5edd789a30b5f3a3e1b2dc9c48a4cc03911ea72382242ec20dd43f4e9d7adea0"
     }
   }
 }

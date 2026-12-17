@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Build the Prompt 0032 Namco ghost AI into a numbered, date-stamped ROM set.
 
-The base is maze-artwork-build-02, recomputed from tracked sources. The assembly source's
+The base (maze-artwork-build-02 unless the spec names another maze spec and base) is
+recomputed from tracked sources. The assembly source's
 blocks are packed into reclaimed areas listed in specs/ai/0032_namco_ai.json; each area's
 unused remainder becomes $FF. Nothing outside those areas, the hook and the checksum bytes
 changes, and the build checks that.
@@ -157,13 +158,14 @@ def build(parent: Path, eyes_only: bool = False, spec_path: Path = SPEC) -> dict
     spec = json.loads(spec_path.read_text())
     if eyes_only:
         spec = {**spec, "build_prefix": "eyes-dedup-check-", "profile": "eyes_dedup_check"}
-    mazes = json.loads(maze.SPEC.read_text())
+    mazes = json.loads((ROOT / spec.get("maze_spec", "specs/graphics/maze_artwork.json")).read_text())
+    base_name = spec.get("base_build", "maze-artwork-build-02")
     semantic = rom_remapper.read_json(colors.SEMANTIC_SPEC)
     original, _, _ = rom_remapper.load_archive(semantic, colors.ARCHIVE)
     base_changes = maze.rom_changes(mazes, original, maze_data(mazes, original))
     base = artwork.declared_image(spec, original, base_changes)
     if rom_remapper.sha256_bytes(base) != spec["base_output_sha256"]:
-        raise ArtworkError("the recomputed base is not maze-artwork-build-02")
+        raise ArtworkError(f"the recomputed base is not {base_name}")
     if not eyes_only:
         base_changes = recolor(spec, original, base_changes)
         base = artwork.declared_image(spec, original, base_changes)
@@ -180,7 +182,7 @@ def build(parent: Path, eyes_only: bool = False, spec_path: Path = SPEC) -> dict
             return {"output_directory": str(path), "status": "unchanged", **json.loads(audit.read_text())}
     now = datetime.now().astimezone()
     output = artwork.next_build(parent, spec["build_prefix"], now)
-    extra = {"built_at": now.isoformat(timespec="seconds"), "base_build": "maze-artwork-build-02", "placement": placed}
+    extra = {"built_at": now.isoformat(timespec="seconds"), "base_build": base_name, "placement": placed}
     result = artwork.assemble({**spec, "spec_id": output.name}, changes, {}, extra, output, colors.ARCHIVE)
     (output / "namco_ai.lst").write_text(listing)
     if not eyes_only:
@@ -189,12 +191,7 @@ def build(parent: Path, eyes_only: bool = False, spec_path: Path = SPEC) -> dict
 
 
 def maze_data(spec: dict, original: bytes) -> dict[int, bytes]:
-    data = {}
-    for key, item in spec["mazes"].items():
-        raw = (ROOT / item["artwork"]).read_bytes()
-        walls, bars = maze.read_layers(raw, (spec["wall_layer"], maze.bar_layer(raw, spec)))
-        data.update(maze.maze_data(original, spec, int(key), walls, set(bars)))
-    return data
+    return maze.art_data(spec, original)[0]
 
 
 def main() -> int:

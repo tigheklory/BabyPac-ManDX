@@ -48,6 +48,37 @@ def strip_layers(data: bytes, kept: dict[str, str], forbidden: list[str]) -> tup
     return export.open_raster(layers[::-1]), walls, dropped  # The writer takes bottom first.
 
 
+ADDED, REMOVED = "Tighe's added walls", "Tighe's removed walls"
+
+
+def diff_layers(data: bytes, edited: str, original: str) -> tuple[bytes, Image.Image]:
+    """A document holding only Tighe's changes to a maze he edited rather than redrew: the
+    pixels he added (in his colors) and a mask of the original pixels he removed. The original
+    walls come back from the ROM at build time, so they never enter Git."""
+    with zipfile.ZipFile(io.BytesIO(data)) as package:
+        root = ElementTree.fromstring(package.read("stack.xml"))
+        size = (int(root.get("w")), int(root.get("h")))
+        images = {}
+        for item in root.iter("layer"):
+            if item.get("name") in (edited, original):
+                with Image.open(io.BytesIO(package.read(item.get("src")))) as source:
+                    image = Image.new("RGBA", size)
+                    image.alpha_composite(source.convert("RGBA"), (int(item.get("x", 0)), int(item.get("y", 0))))
+                images[item.get("name")] = image
+    if set(images) != {edited, original}:
+        raise ValueError(f"expected layers {edited!r} and {original!r}")
+    added, removed = Image.new("RGBA", size), Image.new("RGBA", size)
+    for y in range(size[1]):
+        for x in range(size[0]):
+            new, old = images[edited].getpixel((x, y)), images[original].getpixel((x, y))
+            if new[3] >= 128 and (old[3] < 128 or old[:3] != new[:3]):
+                added.putpixel((x, y), new[:3] + (255,))
+            elif old[3] >= 128 and new[3] < 128:
+                removed.putpixel((x, y), (255, 0, 255, 255))
+    black = Image.new("RGBA", size, (0, 0, 0, 255))
+    return export.open_raster([("black background", black, True), (REMOVED, removed, False), (ADDED, added, True)]), added
+
+
 def copy(source: Path, target: Path) -> str:
     target.parent.mkdir(parents=True, exist_ok=True)
     if not target.exists() or target.read_bytes() != source.read_bytes():
@@ -71,7 +102,14 @@ def main() -> int:
     layers = spec["maze_layers"]
     for item in spec["mazes"]:
         source = ROOT / item["from"]
-        document, walls, dropped = strip_layers(source.read_bytes(), layers["kept"], layers["never_tracked"])
+        kept = item.get("kept", layers["kept"])  # a maze may rename or drop layers differently
+        forbidden = layers["never_tracked"] + item.get("never_tracked", [])
+        if "diff" in item:
+            document, walls = diff_layers(source.read_bytes(), item["diff"]["edited"], item["diff"]["original"])
+            dropped = [item["diff"]["edited"], item["diff"]["original"], "(and every guide layer)"]
+            kept = {ADDED: ADDED, REMOVED: REMOVED, "black background": "black background"}
+        else:
+            document, walls, dropped = strip_layers(source.read_bytes(), kept, forbidden)
         for path, data in ((ROOT / item["to"], document), (ROOT / item["walls_png"], export.png_bytes(walls))):
             path.parent.mkdir(parents=True, exist_ok=True)
             # Rebuilt archives differ in timestamps only, so compare the layers before rewriting.
@@ -84,9 +122,9 @@ def main() -> int:
             else:
                 print("unchanged", path.relative_to(ROOT))
         record["files"][item["to"]] = {"from": item["from"], "source_sha256": sha256(source.read_bytes()),
-                                       "layers_kept": list(layers["kept"].values()), "layers_dropped": dropped,
-                                       "reason": layers["reason"]}
-        record["files"][item["walls_png"]] = {"from": f"{item['from']}, layer Tighe's Walls",
+                                       "layers_kept": list(kept.values()), "layers_dropped": dropped,
+                                       "reason": item.get("reason", layers["reason"])}
+        record["files"][item["walls_png"]] = {"from": f"{item['from']}, " + ("pixels Tighe added" if "diff" in item else "layer Tighe's Walls"),
                                               "sha256": sha256((ROOT / item["walls_png"]).read_bytes())}
     PROVENANCE.write_text(json.dumps(record, indent=2) + "\n")
     return 0

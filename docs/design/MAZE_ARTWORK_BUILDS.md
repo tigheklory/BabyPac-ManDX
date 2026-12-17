@@ -73,3 +73,59 @@ MAME archive SHA-256 `14f949b364b1c161c89b1d337e5e323d78b721e17dad1c1c3bcead2e79
 make maze-artwork-rom            # unchanged art reuses its build; changed art gets a new number
 make mame-validate-maze-artwork
 ```
+
+## Build 03: Tighe's maze 2 in Ms. Pac-Man-like colors (2026-12-17)
+
+`maze-artwork-build-03_2026-12-17_1437`, from `specs/graphics/maze_artwork_03.json`
+(`make maze-2-rom`). Maze 1 is the same as build 02. The ghost AI on top of it is
+`namco-ai-build-03_2026-12-17_1438` (`make namco-maze-2-rom`).
+
+**What Tighe asked for:**
+- Maze 2 should look like Ms. Pac-Man's first maze: a peach maze with white dots.
+- Cyan becomes peach (dark yellow), and green becomes a red, choosing the red closest to
+  Ms. Pac-Man.
+- Maze 1 dots stay light yellow, as in build 02.
+
+**Ms. Pac-Man's maze 1** (verified ROM data: `mspacman.zip` color PROM `82s123.7f`, 0031 export):
+
+| Part | Ms. Pac-Man RGB | Used here |
+|---|---|---|
+| Wall fill | (255, 184, 174) | dark yellow `$A`, Tighe's choice (light yellow `$B` is nearer) |
+| Wall outline | (255, 0, 0) | medium red `$8`, the nearest (dark red `$6` is a close second) |
+| Dots | (222, 222, 255) | white `$F`, the nearest |
+
+**The colors:**
+- Tighe's light green (outer walls, slot 1) becomes medium red, and his cyan (inner walls,
+  original slots 2 and 3) becomes dark yellow.
+- Every maze 2 level (2, 5, 8, 11, 14) uses these colors.
+- Inner slots that the original leaves black (levels 8 and 11) stay black, so the same walls
+  hide.
+- Energizers stay white (`$BEE5` is shared).
+
+**Only Tighe's changes are tracked.** He edited the original maze rather than redrawing it:
+- 11,374 of his 14,004 wall pixels are the original Bally walls. He added 2,630 and removed 144.
+- `artwork/mazes/maze-2/maze-2_tighe.ora` therefore holds only "Tighe's added walls" and
+  "Tighe's removed walls".
+- The builder draws the original walls and the side tunnel bars, which he left unchanged,
+  from the ROM, then applies his changes.
+- The result equals his working layer for all 14,004 pixels, colors included.
+
+**Bytes changed from build 02:** the maze 2 wall bitmap and color slots, one side-tunnel-bar
+byte that now carries his wall, the five maze 2 level color rows, and the checksum bytes.
+
+**Validation in MAME:**
+- **Every level** matched its expected screen: levels 1, 2, 4, 5, 7, 8, 10, 11, 13, 14 and 16
+  against the artwork (plus closed and earned states of levels 1 and 2), and maze 3 against the
+  base build.
+- **Replayed 17,000-frame game:** identical to the base build, apart from the usual stack bytes.
+- **The first run reported 4 pixels on each maze 2 level.** They are the original maze 2 dot
+  with two pixels in an inner wall slot (0031). They are now dark yellow, as the hardware draws
+  them, so the validator now expects their area's color.
+
+`namco-ai-build-03` nine-game MAME validation: 1,167 decisions match the reference, no mismatches, no
+missed interrupts, longest interrupt 9,205 of 14,915 cycles.
+
+**Known visual issue:** Baby Pac-Man and Sly are dark yellow `$A`, the same as the new inner
+walls.
+
+Tighe's manual test and a cabinet test are still to do.

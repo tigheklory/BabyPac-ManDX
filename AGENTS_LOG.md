@@ -645,3 +645,25 @@ Append-only. Dates use America/New_York.
   colors correct, 0 implementation differences.
 - Still Bally's: release timing (no dot counters) and the starting sides (Dinky right, Sly
   left, the mirror of Pac-Man). Not played by Tighe; no cabinet test. Nothing pushed.
+
+## 2026-12-17 — Maze 2 in Ms. Pac-Man-like colors (`maze-artwork-build-03_2026-12-17_1437`, `namco-ai-build-03_2026-12-17_1438`)
+
+- Tighe edited maze 2 and asked for Ms. Pac-Man's first maze look: his cyan (inner) to dark yellow,
+  his light green (outer) to the red nearest Ms. Pac-Man, white dots; maze 1 dots light yellow
+  (already so since maze build 02). Ms. Pac-Man maze 1 from its color PROM: fill (255,184,174),
+  outline (255,0,0), dots (222,222,255). Chosen: medium red `$8`, dark yellow `$A` (Tighe's choice;
+  light yellow is nearer to peach), white `$F`.
+- 11,374 of Tighe's 14,004 maze 2 wall pixels are the original Bally walls, so the full layer was
+  not tracked. The importer now writes only his added pixels and a removed-pixel mask. The builder
+  takes the original walls and the unchanged side tunnel bars from the ROM; the rebuilt layer
+  equals his working layer pixel for pixel. An earlier import of the full layer was deleted
+  before any commit.
+- The maze builder has per-maze color schemes and a `--spec` option. The AI builder takes its
+  maze spec and base from the AI spec. Maze build 02 and AI builds 01 and 02 rebuild unchanged.
+- A trial build of the working file in the scratch folder passed every hardware rule and changed
+  nothing in the repository.
+- MAME maze validation: all 16 levels and the closed and earned states match; the replay is
+  identical. The first run flagged the original maze 2 dot with two wall-slot pixels; the
+  validator now gives those pixels their area's new color.
+- `namco-ai-build-03`: 1,167 MAME decisions match, 0 mismatches, 0 missed interrupts.
+- Not played by Tighe; no cabinet test. Nothing pushed.
