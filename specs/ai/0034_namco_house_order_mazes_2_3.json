@@ -1,0 +1,202 @@
+{
+  "spec_id": "0034-namco-house-order-mazes-2-3",
+  "profile": "namco_ai_house_order_0034",
+  "feature_id": "pacman_house_order_0034",
+  "description": "Prompt 0032 Namco ghost AI with the ghosts reassigned to Bally's release slots so they leave the house in Pac-Man's order: Binky (Blinky), Pippy (Pinky), Dinky (Inky), Sly (Clyde). Bally's release chain is unchanged; only which personality and color each slot carries changes. Base: maze-artwork-build-04 (Tighe's mazes 1, 2 and 3).",
+  "source": "specs/ai/0032_namco_ai.asm",
+  "build_prefix": "namco-ai-build-",
+  "base_output_sha256": "0a912ce400a043196731324e55efa38a06f8107b65cbe49cd563f7196fc44c59",
+  "ram": {
+    "0x600D": "CNT high",
+    "0x600E": "CNT low",
+    "0x6027": "PHASE",
+    "0x6028": "REV",
+    "0x6029": "LASTF",
+    "evidence": "No instruction references these bytes (the only hits are pellet tables misread as code), and six MAME runs covering attract, one and two players and levels 2, 3 and 10 never wrote them after the power-on RAM test."
+  },
+  "hook": {
+    "address": "0xAA81",
+    "original_hex": "8601bdbc5b",
+    "note": "LDA #$01 / JSR $BC5B becomes JSR FRAME / NOP / NOP; FRAME ends with LDA #$01 / JMP $BC5B."
+  },
+  "stubs": [
+    {
+      "name": "G0R4",
+      "ghost": 0,
+      "start": "0xAC33",
+      "end": "0xAC5D",
+      "commit": "0xABD8"
+    },
+    {
+      "name": "G0R0",
+      "ghost": 0,
+      "start": "0xAD85",
+      "end": "0xADB2",
+      "commit": "0xABD8"
+    },
+    {
+      "name": "G1R0",
+      "ghost": 1,
+      "start": "0xB0FF",
+      "end": "0xB126",
+      "commit": "0xAFCE"
+    },
+    {
+      "name": "G1R4",
+      "ghost": 1,
+      "start": "0xB169",
+      "end": "0xB190",
+      "commit": "0xAFCE"
+    },
+    {
+      "name": "G2R0",
+      "ghost": 2,
+      "start": "0xB507",
+      "end": "0xB51E",
+      "commit": "0xB3D6"
+    },
+    {
+      "name": "G2R4",
+      "ghost": 2,
+      "start": "0xB561",
+      "end": "0xB578",
+      "commit": "0xB3D6"
+    },
+    {
+      "name": "G3R0",
+      "ghost": 3,
+      "start": "0xB8E5",
+      "end": "0xB947",
+      "commit": "0xB7B6"
+    },
+    {
+      "name": "G3R4",
+      "ghost": 3,
+      "start": "0xB990",
+      "end": "0xB9FB",
+      "commit": "0xB7B6"
+    }
+  ],
+  "stub_note": "Each region is the original normal (non-frightened, non-eyes) decision code from the frightened test to the commit jump. No other code jumps into any of them. Each becomes LDB #ghost / JMP NAMCO; NAMCO jumps on to the ghost's commit code.",
+  "fill": "0xFF",
+  "checksum_bytes": {
+    "0x8000": "U9",
+    "0xA000": "U10",
+    "0xC000": "U11",
+    "0xE000": "U12"
+  },
+  "stub_size": 5,
+  "eyes_stubs": [
+    {
+      "name": "E0",
+      "start": "0xACDC",
+      "end": "0xAD38",
+      "direction": "$15",
+      "commit": "0xABDD"
+    },
+    {
+      "name": "E1",
+      "start": "0xB056",
+      "end": "0xB0B2",
+      "direction": "$19",
+      "commit": "0xAFD3"
+    },
+    {
+      "name": "E2",
+      "start": "0xB45E",
+      "end": "0xB4BA",
+      "direction": "$1D",
+      "commit": "0xB3DB"
+    },
+    {
+      "name": "E3",
+      "start": "0xB83E",
+      "end": "0xB89A",
+      "direction": "$21",
+      "commit": "0xB7BB"
+    }
+  ],
+  "eyes_note": "The four 93-byte eyes-return middles are byte-identical except for the direction operand (3 places) and the final jump; each becomes LDA dir,U / JSR SYNTH / JMP commit (9 bytes).",
+  "eyes_stub_size": 9,
+  "reserve": {
+    "note": "Checked as reclaimable but not used by this build, so left untouched.",
+    "areas": [
+      {
+        "name": "F9FEA",
+        "start": "0x9FEA",
+        "end": "0x9FFF",
+        "note": "$FF fill at the end of U9"
+      },
+      {
+        "name": "FBFED",
+        "start": "0xBFED",
+        "end": "0xBFFF",
+        "note": "$FF fill at the end of U10"
+      },
+      {
+        "name": "FE346",
+        "start": "0xE346",
+        "end": "0xE372",
+        "note": "$FF fill before maze 3's color slots; $E373-$E377 left alone"
+      },
+      {
+        "name": "FFC3F",
+        "start": "0xFC3F",
+        "end": "0xFC61",
+        "note": "Rest of sprite pattern slots $EC/$F0, never displayed (Prompt 0030); $FC22-$FC3E holds 0030's code"
+      },
+      {
+        "name": "FA1B1",
+        "start": "0xA1B1",
+        "end": "0xA1C9",
+        "note": "Bally's $6011 priority-pattern update; only the replaced normal paths read $6011"
+      }
+    ],
+    "patches": [
+      {
+        "address": "0xA1AF",
+        "original_hex": "a6c8",
+        "hex": "2019",
+        "note": "BRA $A1CA over the $6011 update, which nothing reads any more"
+      }
+    ]
+  },
+  "defines": {
+    "G_SLY": 3,
+    "G_PIP": 1,
+    "G_DIN": 2,
+    "SC0C": 21,
+    "SC0R": -3,
+    "SC1C": 2,
+    "SC1R": -3,
+    "SC2C": 23,
+    "SC2R": 28,
+    "SC3C": 0,
+    "SC3R": 28
+  },
+  "defines_note": "Slot 0 Binky, 1 Pippy, 2 Dinky, 3 Sly. Bally releases slot 0 at the start, slot 1 within 64 frames, then slots 2 and 3 in turn ($AE65, $B243, $B62B), so this is Pac-Man's order. Tighe asked for it on 2026-12-17 after the 0034 trace showed the order Binky, Sly, Pippy, Dinky.",
+  "free": [],
+  "patches": [],
+  "prompt": "Prompt 0034 follow-up",
+  "slot_colors": {
+    "0": {
+      "name": "Binky",
+      "color": "0x08"
+    },
+    "1": {
+      "name": "Pippy",
+      "color": "0x0D"
+    },
+    "2": {
+      "name": "Dinky",
+      "color": "0x07"
+    },
+    "3": {
+      "name": "Sly",
+      "color": "0x0A"
+    }
+  },
+  "history_note": "Namco ghost AI, Pac-Man house order, on maze-artwork-build-04 (Tighe's mazes 1, 2 and 3)",
+  "maze_spec": "specs/graphics/maze_artwork_04.json",
+  "base_build": "maze-artwork-build-04_2026-12-17_1525"
+}

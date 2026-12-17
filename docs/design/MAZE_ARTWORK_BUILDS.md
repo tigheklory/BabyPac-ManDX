@@ -129,3 +129,42 @@ missed interrupts, longest interrupt 9,205 of 14,915 cycles.
 walls.
 
 Tighe's manual test and a cabinet test are still to do.
+
+## Build 04: Tighe's maze 3 in the original colors (2026-12-17)
+
+`maze-artwork-build-04_2026-12-17_1525`, from `specs/graphics/maze_artwork_04.json`
+(`make maze-3-rom`). Mazes 1 and 2 are the same as build 03. The ghost AI on top of it is
+`namco-ai-build-04_2026-12-17_1525` (`make namco-maze-3-rom`).
+
+**Colors:** Tighe liked the current colors, so every maze 3 level (3, 6, 9, 12, 15) keeps its
+original level color table, including black inner slots. His cyan marks outer walls and his
+light red inner walls, as on level 3.
+
+**Only his changes are tracked.**
+- 8,541 of his 10,916 wall-layer pixels are the original walls, so as with maze 2 only his
+  added pixels and a removed-pixel mask are tracked.
+- His wall layer also held the dots and energizers in white. They matched the ROM's 1,128 dot and
+  energizer pixels exactly, so the importer dropped them; the game draws its own.
+- The side tunnel bars are unchanged and come from the ROM.
+
+**Two things the hardware cannot draw as drawn.** Tighe chose a fix for each on 2026-12-17:
+
+| Problem | Fix |
+|---|---|
+| The diagonal hatching leans the same way on both sides. The hardware stores the right half and mirrors it. | The right half is used. The left side shows the stripes mirrored, and walls that cross the center show a chevron. |
+| A closed side tunnel bar writes one byte to both rows of its column. Art pixel (170, 92) was wall and (169, 92) was not. | (170, 92) is removed, and the mirror removes (21, 92). |
+
+Both fixes are recorded in the spec (`mirror_right_half`, `approved_removals`). The tracked
+artwork is exactly as he drew it.
+
+**Bytes changed from build 03:** the maze 3 wall bitmap and color slots, one side-tunnel-bar
+byte, and the checksum bytes. No level colors changed.
+
+**Validation in MAME:**
+- **Every level:** all 16 levels, plus the closed and earned states of levels 1-3, match the
+  artwork with no differences.
+- **Replayed game:** identical to the base build.
+- **`namco-ai-build-04`:** 1,167 decisions match the reference, with no mismatches and no missed
+  interrupts.
+
+Tighe's manual test and a cabinet test are still to do.

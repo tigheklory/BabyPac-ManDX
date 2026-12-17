@@ -10,7 +10,7 @@
 	maze-artwork-rom mame-validate-maze-artwork import-artwork patches \
 	namco-ai-rom mame-validate-namco-ai namco-eyes-check namco-reference \
 	play-namco-diagnostic analyze-namco-trace namco-house-order-rom \
-	maze-2-rom mame-validate-maze-2 namco-maze-2-rom
+	maze-2-rom mame-validate-maze-2 namco-maze-2-rom maze-3-rom mame-validate-maze-3 namco-maze-3-rom
 
 env:
 	./tools/verify-env.sh
@@ -140,3 +140,12 @@ mame-validate-maze-2:
 
 namco-maze-2-rom:
 	python3 tools/ai/build_namco_ai.py --spec specs/ai/0034_namco_house_order_maze_2.json
+
+maze-3-rom:
+	python3 tools/graphics/build_maze_artwork.py --spec specs/graphics/maze_artwork_04.json
+
+mame-validate-maze-3:
+	python3 tools/mame/validate_maze_artwork.py "$$(ls -d artifacts/semantic/experiments/maze-artwork-build-* | sort | tail -1)" --spec specs/graphics/maze_artwork_04.json
+
+namco-maze-3-rom:
+	python3 tools/ai/build_namco_ai.py --spec specs/ai/0034_namco_house_order_mazes_2_3.json

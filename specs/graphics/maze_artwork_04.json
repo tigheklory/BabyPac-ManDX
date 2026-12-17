@@ -1,0 +1,71 @@
+{
+  "profile": "maze_artwork",
+  "feature_id": "authored_maze_artwork",
+  "description": "Tighe's maze 1, his maze 2 in Ms. Pac-Man-like colors and his maze 3 in the original colors, on top of frightened-ghosts-build-02.",
+  "base_build": "artifacts/semantic/experiments/frightened-ghosts-build-02",
+  "base_profile": "frightened_ghosts_0030",
+  "base_output_sha256": "80f66a9c84f277e3063087403e85ee002af3808b5881373bdb61bd9f5ed91331",
+  "build_prefix": "maze-artwork-build-",
+  "wall_layer": "Tighe's Walls",
+  "bar_layers": [
+    "Tighe's side-tunnel bars",
+    "guide side-tunnel bars"
+  ],
+  "wall_color": "0x4",
+  "art_door_color": "0x9",
+  "door_color": "0xB",
+  "dot_and_door_note": "Doors use slot 0, the dot color, so slots 2 and 3 keep the original inner wall areas. Maze 1 dots and doors are light yellow; energizers stay white ($BEE5 is shared by all mazes).",
+  "mazes": {
+    "1": {
+      "artwork": "artwork/mazes/maze-1/maze-1_tighe.ora",
+      "hidden_note": "Inner walls take the original color slot of their area, so each level hides exactly the walls the original hides: some on level 7, all on 10 and 16.",
+      "working_artwork": "artifacts/graphics/0031-maze-artwork/working-artwork/maze-1_EDIT_layers_tighe.ora"
+    },
+    "2": {
+      "artwork": "artwork/mazes/maze-2/maze-2_tighe.ora",
+      "working_artwork": "artifacts/graphics/0031-maze-artwork/working-artwork/maze-2_EDIT_layers.ora",
+      "bars": "original",
+      "colors": {
+        "outer_art": "0x3",
+        "inner_art": "0x7",
+        "outer": "0x8",
+        "inner": "0xA",
+        "dots": "0xF"
+      },
+      "colors_note": "Tighe asked for Ms. Pac-Man's first maze: peach walls with white dots, his light green (outer) to red and cyan (inner) to dark yellow. Ms. Pac-Man maze 1 (mspacman.zip 82s123.7f colors): fill (255,184,174), outline (255,0,0), dots (222,222,255). Nearest TMS9928A: outline medium red $8 (dark red $6 is a close second), dots white $F. Peach is nearest light yellow $B; Tighe chose dark yellow $A. Every maze 2 level (2, 5, 8, 11, 14) uses these colors; inner slots that are black in the original stay black.",
+      "hidden_note": "Inner walls keep the original color slot of their area, so later levels hide the same walls."
+    },
+    "3": {
+      "artwork": "artwork/mazes/maze-3/maze-3_tighe.ora",
+      "working_artwork": "artifacts/graphics/0031-maze-artwork/working-artwork/maze-3_EDIT_layers.ora",
+      "bars": "original",
+      "colors": {
+        "outer_art": "0x7",
+        "inner_art": "0x9",
+        "keep_original_level_colors": true
+      },
+      "colors_note": "Tighe likes the current colors: every maze 3 level (3, 6, 9, 12, 15) keeps its original level color table, including black inner slots. His cyan marks outer walls (slot 1) and light red inner walls (their original slot 2 or 3), as on level 3.",
+      "hidden_note": "Inner walls keep the original color slot of their area, so later levels hide the same walls.",
+      "mirror_right_half": true,
+      "mirror_note": "Tighe's hatching runs the same way on both sides, which the hardware cannot show: it stores the right half and mirrors it. Tighe chose (2026-12-17) to use the right half, so the left side shows the hatching mirrored and walls crossing the center show a chevron.",
+      "approved_removals": [
+        [
+          170,
+          92
+        ]
+      ],
+      "approved_removals_note": "The closed side-tunnel bar writes one byte to both rows of its column, so (170, 92) had to match (169, 92). Tighe chose (2026-12-17) to remove it; mirroring removes (21, 92) too."
+    }
+  },
+  "checksum_bytes": {
+    "0x8000": "U9",
+    "0xA000": "U10",
+    "0xC000": "U11",
+    "0xE000": "U12"
+  },
+  "wall_layers": [
+    "Tighe's Walls",
+    "EDIT walls Tighe"
+  ],
+  "history_note": "Maze artwork: maze 1, maze 2 (Ms. Pac-Man-like colors) and maze 3 (original colors)"
+}

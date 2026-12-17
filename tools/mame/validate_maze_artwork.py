@@ -66,7 +66,8 @@ def expected_screen(spec: dict, rom: bytes, art: export.BabyArt, level: int, sta
         rgb = {code: art.rgb[code][:3] for code in range(2, 16)}
         nearest = {c: min(rgb, key=lambda k: sum((a - b) ** 2 for a, b in zip(rgb[k], c))) for c in set(walls.values())}
         outer_art = builder.number(scheme["outer_art"])
-        wall = builder.number(scheme["outer"])
+        keep = scheme.get("keep_original_level_colors")
+        wall = original[1] >> 4 if keep else builder.number(scheme["outer"])
         door, inner, outer_points = set(), set(), set()
         for point, color in walls.items():
             if nearest[color] == outer_art:
@@ -74,7 +75,8 @@ def expected_screen(spec: dict, rom: bytes, art: export.BabyArt, level: int, sta
                 pixels[point] = wall
             else:
                 inner.add(point)
-                pixels[point] = builder.number(scheme["inner"])
+                slot = art.maze.codes[47 - point[0] // 4, point[1] // 8 + baby_maze.FIRST_COLUMN]
+                pixels[point] = original[slot] >> 4 if keep else builder.number(scheme["inner"])
     else:
         door = {p for p, rgb in walls.items() if rgb[0] > 200}
         wall, dots = builder.number(spec["wall_color"]), builder.number(spec["door_color"])
@@ -96,8 +98,10 @@ def expected_screen(spec: dict, rom: bytes, art: export.BabyArt, level: int, sta
     return pixels
 
 
-def dot_color(spec: dict, level: int) -> int:
+def dot_color(spec: dict, level: int, rom: bytes) -> int:
     item = spec["mazes"][str((level - 1) % 3 + 1)]
+    if item.get("colors", {}).get("keep_original_level_colors"):
+        return baby_maze.palette(rom, level)[0] >> 4
     return builder.number(item["colors"]["dots"] if "colors" in item else spec["door_color"])
 
 
@@ -106,10 +110,12 @@ def pellet_color(spec: dict, art: export.BabyArt, level: int, px: int, py: int, 
     (0031); with a color scheme they take that slot's new color, as the hardware draws them."""
     item = spec["mazes"][str((level - 1) % 3 + 1)]
     if "colors" not in item or original_rgb == art.rgb[art.slots[0] >> 4][:3]:
-        return dot_color(spec, level)
+        return dot_color(spec, level, art.rom)
     slot = art.maze.codes[47 - px // 4, py // 8 + baby_maze.FIRST_COLUMN]
     if slot == 0:
-        return dot_color(spec, level)
+        return dot_color(spec, level, art.rom)
+    if item["colors"].get("keep_original_level_colors"):
+        return (baby_maze.palette(art.rom, level)[slot] >> 4) or 1
     if slot == 1:
         return builder.number(item["colors"]["outer"])
     return 1 if baby_maze.palette(art.rom, level)[slot] == 0x11 else builder.number(item["colors"]["inner"])

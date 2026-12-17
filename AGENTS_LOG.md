@@ -667,3 +667,19 @@ Append-only. Dates use America/New_York.
   validator now gives those pixels their area's new color.
 - `namco-ai-build-03`: 1,167 MAME decisions match, 0 mismatches, 0 missed interrupts.
 - Not played by Tighe; no cabinet test. Nothing pushed.
+
+## 2026-12-17 — Maze 3 in the original colors (`maze-artwork-build-04_2026-12-17_1525`, `namco-ai-build-04_2026-12-17_1525`)
+
+- Tighe edited maze 3 and asked to keep the current colors. Every maze 3 level keeps its original
+  color table; his cyan is outer (slot 1) and his light red inner (original slot 2 or 3).
+- 8,541 of his 10,916 wall-layer pixels are the original's, so only his changes are tracked. His
+  wall layer also held 1,128 white pixels, exactly the ROM's dots and energizers. The importer
+  checks this against the ROM and drops them.
+- The first build was refused because the halves differ: his diagonal hatching leans the same way
+  on both sides, and the hardware mirrors the right half. After that, one pixel next to each side
+  tunnel bar, (170, 92), broke the bar routine's one-byte-per-column rule. Tighe was shown a
+  preview and chose to mirror the right half (chevrons) and to remove that pixel. Both are recorded
+  in `specs/graphics/maze_artwork_04.json`; his tracked artwork is unchanged.
+- MAME: all 16 levels match the artwork (closed and earned states on levels 1-3), and the replay is
+  identical to the base. `namco-ai-build-04`: 1,167 decisions match, 0 mismatches, 0 missed
+  interrupts. Not played by Tighe; no cabinet test. Nothing pushed.

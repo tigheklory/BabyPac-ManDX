@@ -1,3 +1,4 @@
+import io
 import json
 from pathlib import Path
 import sys
@@ -132,6 +133,39 @@ class MazeTwoTests(unittest.TestCase):
             row = data[baby_maze.PALETTES + (level - 1) * 4]
             self.assertEqual(row[2:], bytes((0xF1, 0x81)), level)
             self.assertEqual(row[:2], bytes(0x11 if old == 0x11 else 0xA1 for old in (two, three)), level)
+
+
+SPEC_04 = json.loads((ROOT / "specs/graphics/maze_artwork_04.json").read_text())
+
+
+class MazeThreeTests(unittest.TestCase):
+    """Tighe's maze 3: edited, original level colors, mirrored from the right half."""
+
+    def test_tracked_document_holds_only_his_changes(self):
+        import xml.etree.ElementTree as ElementTree
+        import zipfile
+        with zipfile.ZipFile(ROOT / SPEC_04["mazes"]["3"]["artwork"]) as package:
+            names = [item.get("name") for item in ElementTree.fromstring(package.read("stack.xml")).iter("layer")]
+            added = Image.open(io.BytesIO(package.read("mergedimage.png"))).convert("RGBA")
+        self.assertEqual(sorted(names), sorted([builder.ADDED, builder.REMOVED, "black background"]))
+        self.assertNotIn((255, 255, 255, 255), set(added.getdata()))  # the dots were dropped
+
+    def test_earlier_mazes_and_colors_are_unchanged(self):
+        self.assertEqual({k: SPEC_04["mazes"][k] for k in ("1", "2")}, SPEC_03["mazes"])
+        self.assertTrue(SPEC_04["mazes"]["3"]["colors"]["keep_original_level_colors"])
+        self.assertTrue(SPEC_04["mazes"]["3"]["mirror_right_half"])
+        self.assertEqual(SPEC_04["mazes"]["3"]["approved_removals"], [[170, 92]])
+
+    @unittest.skipUnless(ARCHIVE.exists(), "owner-supplied ROMs are absent")
+    def test_mirrored_and_keeps_level_colors(self):
+        from build_ghost_artwork import colors, rom_remapper
+        original, _, _ = rom_remapper.load_archive(rom_remapper.read_json(colors.SEMANTIC_SPEC), colors.ARCHIVE)
+        data, walls, _ = builder.art_data(SPEC_04, original)
+        three = walls["3"]
+        self.assertTrue(all((191 - x, y) in three for x, y in three))
+        self.assertNotIn((170, 92), three)
+        for level in (3, 6, 9, 12, 15):
+            self.assertNotIn(baby_maze.PALETTES + (level - 1) * 4, data, level)
 
 
 if __name__ == "__main__":

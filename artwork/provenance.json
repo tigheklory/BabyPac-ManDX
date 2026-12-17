@@ -93,6 +93,25 @@
     "artwork/mazes/maze-2/maze-2_added-walls.png": {
       "from": "artifacts/graphics/0031-maze-artwork/working-artwork/maze-2_EDIT_layers.ora, pixels Tighe added",
       "sha256": "5edd789a30b5f3a3e1b2dc9c48a4cc03911ea72382242ec20dd43f4e9d7adea0"
+    },
+    "artwork/mazes/maze-3/maze-3_tighe.ora": {
+      "from": "artifacts/graphics/0031-maze-artwork/working-artwork/maze-3_EDIT_layers.ora",
+      "source_sha256": "09d2012c9194016d399af132c0c5616178fca8084adf62d5ef6cc1497dcca377",
+      "layers_kept": [
+        "Tighe's added walls",
+        "Tighe's removed walls",
+        "black background"
+      ],
+      "layers_dropped": [
+        "EDIT walls Tighe",
+        "EDIT walls",
+        "(and every guide layer)"
+      ],
+      "reason": "Tighe edited the original maze 3 (78% of his wall pixels are the original's), so only his changes are tracked. His wall layer also held the maze's dots and energizers in white; they are exactly the ROM's and are dropped, since the game draws them. The builder takes the original walls and the unchanged side tunnel bars from the ROM."
+    },
+    "artwork/mazes/maze-3/maze-3_added-walls.png": {
+      "from": "artifacts/graphics/0031-maze-artwork/working-artwork/maze-3_EDIT_layers.ora, pixels Tighe added",
+      "sha256": "4277e5a2f156fdbbf7e97925e66ffc283dfbe67cd4a9228a6f04e673a5b9c130"
     }
   }
 }

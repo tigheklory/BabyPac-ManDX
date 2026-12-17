@@ -87,3 +87,7 @@ validated in MAME and awaits Tighe's manual test.
 Appended 2026-12-17: `maze-artwork-build-03_2026-12-17_1437` adds Tighe's maze 2 in Ms. Pac-Man-like
 colors (medium red outer, dark yellow inner, white dots). `namco-ai-build-03_2026-12-17_1438` puts
 the Pac-Man house-order AI on it. MAME-validated; awaiting Tighe's manual test.
+
+Appended 2026-12-17: `maze-artwork-build-04_2026-12-17_1525` adds Tighe's maze 3 in its original
+colors (mirrored from his right half). `namco-ai-build-04_2026-12-17_1525`, the house-order AI on
+it, is the current build with all three of Tighe's mazes. Awaiting Tighe's manual test.

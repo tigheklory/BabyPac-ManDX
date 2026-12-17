@@ -97,6 +97,16 @@
       "id": "namco-ai-build-03_2026-12-17_1438",
       "built": "2026-12-17 14:38",
       "description": "Namco ghost AI, Pac-Man house order, on maze-artwork-build-03 (maze 2 Ms. Pac-Man-like colors)"
+    },
+    {
+      "id": "maze-artwork-build-04_2026-12-17_1525",
+      "built": "2026-12-17 15:25",
+      "description": "Maze artwork: maze 1, maze 2 (Ms. Pac-Man-like colors) and maze 3 (original colors)"
+    },
+    {
+      "id": "namco-ai-build-04_2026-12-17_1525",
+      "built": "2026-12-17 15:25",
+      "description": "Namco ghost AI, Pac-Man house order, on maze-artwork-build-04 (Tighe's mazes 1, 2 and 3)"
     }
   ]
 }

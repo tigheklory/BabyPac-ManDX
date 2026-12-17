@@ -14,7 +14,10 @@
     {"from": "artifacts/graphics/0031-maze-artwork/working-artwork/maze-1_EDIT_layers_tighe.ora", "to": "artwork/mazes/maze-1/maze-1_tighe.ora", "walls_png": "artwork/mazes/maze-1/maze-1_walls.png"},
     {"from": "artifacts/graphics/0031-maze-artwork/working-artwork/maze-2_EDIT_layers.ora", "to": "artwork/mazes/maze-2/maze-2_tighe.ora", "walls_png": "artwork/mazes/maze-2/maze-2_added-walls.png",
      "diff": {"edited": "EDIT walls Tighe", "original": "EDIT walls"},
-     "reason": "Tighe edited the original maze 2 rather than redrawing it (81% of his wall pixels are the original's), so only his changes are tracked: added pixels and removed-pixel mask. The builder takes the original walls and the unchanged side tunnel bars from the ROM. The complete working file stays in local artifacts."}
+     "reason": "Tighe edited the original maze 2 rather than redrawing it (81% of his wall pixels are the original's), so only his changes are tracked: added pixels and removed-pixel mask. The builder takes the original walls and the unchanged side tunnel bars from the ROM. The complete working file stays in local artifacts."},
+    {"from": "artifacts/graphics/0031-maze-artwork/working-artwork/maze-3_EDIT_layers.ora", "to": "artwork/mazes/maze-3/maze-3_tighe.ora", "walls_png": "artwork/mazes/maze-3/maze-3_added-walls.png",
+     "diff": {"edited": "EDIT walls Tighe", "original": "EDIT walls", "drop_rom_dots_of_maze": 3},
+     "reason": "Tighe edited the original maze 3 (78% of his wall pixels are the original's), so only his changes are tracked. His wall layer also held the maze's dots and energizers in white; they are exactly the ROM's and are dropped, since the game draws them. The builder takes the original walls and the unchanged side tunnel bars from the ROM."}
   ],
   "maze_layers": {
     "kept": {"Tighe's Walls": "Tighe's Walls", "guide side-tunnel bars": "Tighe's side-tunnel bars", "black background": "black background"},

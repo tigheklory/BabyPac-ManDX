@@ -143,13 +143,16 @@ def maze_data(rom: bytes, settings: dict[str, Any], maze_number: int, walls: dic
         marked_outer = {p for p, rgb in walls.items() if nearest[rgb] == outer_art}
         refuse([(x, y) for x, y in marked_outer if (WIDTH - 1 - x, y) not in marked_outer],
                "the left and right halves differ in wall color")
-        door, outer_color, inner_color = (number(scheme[key]) for key in ("dots", "outer", "inner"))
+        keep_palette = bool(scheme.get("keep_original_level_colors"))
+        if not keep_palette:
+            door, outer_color, inner_color = (number(scheme[key]) for key in ("dots", "outer", "inner"))
     else:
         wall, painted, door = (number(settings[key]) for key in ("wall_color", "art_door_color", "door_color"))
         refuse([point for point, rgb in walls.items() if nearest[rgb] not in (wall, painted)], "unexpected wall color")
         doors = {point for point, rgb in walls.items() if nearest[rgb] == painted}
         marked_outer = None
         outer_color = inner_color = wall
+        keep_palette = False
     refuse([p for p in walls if not (0 <= p[0] < WIDTH and 0 <= p[1] < HEIGHT)], "ink outside the canvas")
     refuse([(x, y) for x, y in walls if (WIDTH - 1 - x, y) not in walls
             or ((x, y) in doors) != ((WIDTH - 1 - x, y) in doors)], "the left and right halves differ")
@@ -215,7 +218,8 @@ def maze_data(rom: bytes, settings: dict[str, Any], maze_number: int, walls: dic
     result[start + 2] = bytes(filled)
 
     # Table order is slot 2, slot 3, slot 0, slot 1. A black inner slot stays black.
-    for level in range(maze_number, 17, 3):
+    # keep_original_level_colors leaves every level's table as the original has it.
+    for level in ([] if keep_palette else range(maze_number, 17, 3)):
         _, _, two, three = baby_maze.palette(rom, level)
         inner = [0x11 if old == 0x11 else inner_color << 4 | 1 for old in (two, three)]
         result[baby_maze.PALETTES + (level - 1) * 4] = bytes((*inner, door << 4 | 1, outer_color << 4 | 1))
@@ -255,8 +259,17 @@ def maze_inputs(spec: dict[str, Any], original: bytes, key: str, raw: bytes):
         # Bars left as the original: read them from the ROM, so the document need not hold them.
         walls = edited_walls(raw, spec, original, int(key))
         layers = export.BabyArt(original, json.loads(export.SPEC.read_text()), int(key), int(key)).layers()
-        return walls, opaque(layers["side-tunnel-bars"])
-    return read_layers(raw, (wall_layer(raw, spec), bar_layer(raw, spec)))
+        bars = opaque(layers["side-tunnel-bars"])
+    else:
+        walls, bars = read_layers(raw, (wall_layer(raw, spec), bar_layer(raw, spec)))
+    for x, y in spec["mazes"][key].get("approved_removals", []):
+        walls.pop((x, y), None)  # single pixels Tighe approved removing; listed in the spec
+    if spec["mazes"][key].get("mirror_right_half"):
+        # The hardware stores the right half and mirrors it. Art whose halves differ (for example
+        # diagonal hatching in one direction on both sides) is shown as the hardware will draw it.
+        right = {(x, y): rgb for (x, y), rgb in walls.items() if x >= WIDTH // 2}
+        walls = right | {(WIDTH - 1 - x, y): rgb for (x, y), rgb in right.items()}
+    return walls, bars
 
 
 def art_data(spec: dict[str, Any], original: bytes, artwork_files: dict[str, Path] | None = None):
