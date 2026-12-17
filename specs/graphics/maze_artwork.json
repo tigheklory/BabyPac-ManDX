@@ -1,0 +1,27 @@
+{
+  "profile": "maze_artwork",
+  "feature_id": "authored_maze_artwork",
+  "description": "Tighe's authored maze walls on top of frightened-ghosts-build-02.",
+  "base_build": "artifacts/semantic/experiments/frightened-ghosts-build-02",
+  "base_profile": "frightened_ghosts_0030",
+  "base_output_sha256": "80f66a9c84f277e3063087403e85ee002af3808b5881373bdb61bd9f5ed91331",
+  "build_prefix": "maze-artwork-build-",
+  "wall_layer": "Tighe's Walls",
+  "bar_layer": "guide side-tunnel bars",
+  "wall_color": "0x4",
+  "art_door_color": "0x9",
+  "door_color": "0xB",
+  "dot_and_door_note": "Doors use slot 0, the dot color, so slots 2 and 3 keep the original inner wall areas. Maze 1 dots and doors are light yellow; energizers stay white ($BEE5 is shared by all mazes).",
+  "mazes": {
+    "1": {
+      "artwork": "artifacts/graphics/0031-maze-artwork/working-artwork/maze-1_EDIT_layers_tighe.ora",
+      "hidden_note": "Inner walls take the original color slot of their area, so each level hides exactly the walls the original hides: some on level 7, all on 10 and 16."
+    }
+  },
+  "checksum_bytes": {
+    "0x8000": "U9",
+    "0xA000": "U10",
+    "0xC000": "U11",
+    "0xE000": "U12"
+  }
+}

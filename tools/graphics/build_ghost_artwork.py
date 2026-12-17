@@ -8,9 +8,11 @@ is read, never written: corrected copies go into the output directory.
 from __future__ import annotations
 
 import argparse
+from datetime import datetime
 import io
 import json
 from pathlib import Path
+import re
 import shutil
 import sys
 import tempfile
@@ -27,6 +29,8 @@ from build_variable_relocation import publish  # noqa: E402
 
 SPEC = ROOT / "specs/graphics/ghost_artwork_build_01.json"
 EXPERIMENTS = ROOT / "artifacts/semantic/experiments"
+HISTORY = ROOT / "BUILD_HISTORY.md"
+STAMP = "%Y-%m-%d_%H%M"
 TABLE = 0xF4C2
 
 
@@ -81,6 +85,31 @@ def pattern_change(spec: dict[str, Any], original: bytes, pattern: int, mask: Im
             "original": place, "destination": place,
             "expected_hex": original[start - BASE:start - BASE + 32].hex(),
             "source": {"kind": "inline_hex", "hex": graphics.tms_bytes(graphics.landscape(mask)).hex()}}
+
+
+def numbered_builds(parent: Path, prefix: str) -> list[tuple[int, Path]]:
+    """Existing numbered builds, named prefix + number, with or without a date and time."""
+    found = []
+    for path in parent.glob(prefix + "*"):
+        if match := re.fullmatch(re.escape(prefix) + r"(\d+)(_\d{4}-\d{2}-\d{2}_\d{4})?", path.name):
+            found.append((int(match[1]), path))
+    return sorted(found)
+
+
+def next_build(parent: Path, prefix: str, now: datetime) -> Path:
+    """The next unused number, stamped with the local date and time it was built."""
+    number_ = max([0] + [value for value, _ in numbered_builds(parent, prefix)]) + 1
+    return parent / f"{prefix}{number_:02d}_{now.strftime(STAMP)}"
+
+
+def record_history(result: dict[str, Any], built_at: str, note: str) -> None:
+    """Append a new build to the committed history. Builds elsewhere, such as tests, are not listed."""
+    output = Path(result["output_directory"])
+    if result["status"] != "created" or output.parent != EXPERIMENTS:
+        return
+    with HISTORY.open("a") as stream:
+        stream.write(f"| {built_at} | `{output.name}` | {note} | `{result['output_sha256']}` | "
+                     f"`{result['mame_archive_sha256']}` |\n")
 
 
 def assemble(spec: dict[str, Any], changes: list[dict[str, Any]], masks: dict[str, Image.Image],

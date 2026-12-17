@@ -53,12 +53,15 @@ class BuildTests(unittest.TestCase):
     def test_numbering_reuses_same_art_and_never_overwrites(self):
         first = builder.build(SPEC, self.art, self.root / "roms")
         again = builder.build(SPEC, self.art, self.root / "roms")
-        self.assertEqual((first["spec_id"], again["spec_id"], again["status"]),
-                         ("frightened-ghosts-build-01", "frightened-ghosts-build-01", "reproduced_identically"))
-        before = (self.root / "roms/frightened-ghosts-build-01/video_8000.bin").read_bytes()
+        stamp = r"_\d{4}-\d{2}-\d{2}_\d{4}$"
+        self.assertRegex(first["spec_id"], "^frightened-ghosts-build-01" + stamp)
+        self.assertEqual((again["spec_id"], again["status"]), (first["spec_id"], "unchanged"))
+        self.assertIn("built_at", first)
+        folder = Path(first["output_directory"])
+        before = (folder / "video_8000.bin").read_bytes()
         draw(self.art, "frightened_frame-2.png", (3, 7, 14, 14))
-        self.assertEqual(builder.build(SPEC, self.art, self.root / "roms")["spec_id"], "frightened-ghosts-build-02")
-        self.assertEqual((self.root / "roms/frightened-ghosts-build-01/video_8000.bin").read_bytes(), before)
+        self.assertRegex(builder.build(SPEC, self.art, self.root / "roms")["spec_id"], "^frightened-ghosts-build-02" + stamp)
+        self.assertEqual((folder / "video_8000.bin").read_bytes(), before)
 
     def test_only_declared_bytes_and_instructions_change(self):
         result = builder.build(SPEC, self.art, self.root / "roms")

@@ -1,0 +1,21 @@
+# Build history
+
+Every test ROM set built for Tighe, oldest first. Builds live in the ignored folder
+`artifacts/semantic/experiments/` and are never overwritten or deleted. New numbered builds are
+named with the local date and time they were made, for example
+`maze-artwork-build-03_2026-12-17_0930`, and the builders add a row here.
+
+Rows before 2026-12-17 were added afterwards. Their times are the file times of each build's
+`mame-roms/babypac.zip` (America/New_York); those folder names have no stamp and were not renamed.
+Hashes are SHA-256 of the combined video image (`video_8000.bin`) and the MAME archive.
+
+| Built (local time) | Build | What it is | Video image SHA-256 | MAME archive SHA-256 |
+|---|---|---|---|---|
+| 2026-12-15 11:11 | `0019-sat-accessor-swap` | Prompt 0019 relocation experiment | `9a107ec0f255196cc488474ab1b9c6dec551da576fecf4d538539fdf60b4ad6a` | `513a2632694e1a04ad9eba0ea4e926246d7fdc6e2b66fa1fddacd5471455ddfb` |
+| 2026-12-16 11:57 | `0025-variable-setup-dispatch` | Prompt 0025 relocation experiment | `da385ba11c6a085311de3b7d0ec6fa0f0a31e87d90831fad01fb5716b9aa0b7e` | `f1268fa139592689ad0e7b7cf1261a9c93b59b28b821549d6e2a4c266340e867` |
+| 2026-12-16 13:31 | `0026-individual-ghost-colors` | Prompt 0026 individual ghost colors | `9b83ed49ee06799101c4464f220ed670a9319562e51fb70864eb67846fbc31d5` | `651d0ca7f5ae6287b4af1dc364cf846f0708cd97d4197bef4f806236939dc242` |
+| 2026-12-16 16:17 | `ghost-artwork-build-01` | Tighe's normal ghost art | `7bcdfdf1d44aac378bdd856c02012bbe76e20f2f9875150b60b263e137e864d9` | `cd2411e4fe24b17fcfc097a5ee6829f5c57cc8d9de33e5c702156a6718f6e517` |
+| 2026-12-16 17:02 | `frightened-ghosts-build-01` | Prompt 0030, copies of the normal art | `c84b67f29d11bd56f71ca1de1fea86ef7cae7200d05eacf299d627ffeb5013ff` | `adbc75614b63dee84ee6759074341f51252a5e7ffdba2bf877be467d003ac1f4` |
+| 2026-12-16 17:11 | `frightened-ghosts-build-02` | Tighe's frightened art; tested by Tighe; current visual baseline | `80f66a9c84f277e3063087403e85ee002af3808b5881373bdb61bd9f5ed91331` | `3b88d4a52f4aebcb21510b11e1306aecb5d8f6c7b51f8aa259cc7ea46634c11d` |
+| 2026-12-16 21:12 | `maze-artwork-build-01` | Tighe's maze 1, pink doors | `14bb591cfd995149617143f0cabe43924626beafa59bb742f3bc28d160a22d59` | `14f949b364b1c161c89b1d337e5e323d78b721e17dad1c1c3bcead2e79aa9a6c` |
+| 2026-12-17 08:45 | `maze-artwork-build-02` | Tighe's maze 1, original hidden walls, light yellow dots and doors | `978c3096ce572fd9b99f6eb2b43b4a4b4862363d16406973fc7314c37cbf9497` | `4fd219f2e45308c20e47d76e0636c2f02c2eacb9134c88dfa5bb5ce63c8a3cf5` |

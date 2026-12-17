@@ -10,9 +10,9 @@ build    makes a ROM set from the current PNGs. Unchanged art reuses its existin
 from __future__ import annotations
 
 import argparse
+from datetime import datetime
 import json
 from pathlib import Path
-import re
 import shutil
 import sys
 from typing import Any
@@ -130,26 +130,26 @@ def rom_changes(spec: dict[str, Any], art: dict[str, tuple[bytes, Image.Image]])
 def choose_output(spec: dict[str, Any], art: dict[str, tuple[bytes, Image.Image]], parent: Path) -> Path:
     """The existing build with identical pixels, or the next unused number."""
     wanted = {name: graphics.sha256(mask.tobytes()) for name, (_, mask) in art.items()}
-    numbers = [0]
-    for path in sorted(parent.glob(spec["build_prefix"] + "*")):
-        match = re.fullmatch(re.escape(spec["build_prefix"]) + r"(\d+)", path.name)
-        if not match:
-            continue
-        numbers.append(int(match[1]))
+    for _, path in artwork.numbered_builds(parent, spec["build_prefix"]):
         audit = path / "build_audit.json"
         if audit.exists() and json.loads(audit.read_text()).get("frightened_pixels_sha256") == wanted:
             return path
-    return parent / f"{spec['build_prefix']}{max(numbers) + 1:02d}"
+    return artwork.next_build(parent, spec["build_prefix"], datetime.now().astimezone())
 
 
 def build(spec: dict[str, Any], folder: Path, parent: Path) -> dict[str, Any]:
     art = read_art(folder, spec)
     output = choose_output(spec, art, parent)
-    extra = {"base_build": spec["base_build"],
+    if output.exists():  # Identical art: the existing build is reused, not rebuilt.
+        return {"output_directory": str(output), "status": "unchanged",
+                **json.loads((output / "build_audit.json").read_text())}
+    built_at = datetime.now().astimezone().isoformat(timespec="seconds")
+    extra = {"built_at": built_at, "base_build": spec["base_build"],
              "frightened_pixels_sha256": {name: graphics.sha256(mask.tobytes()) for name, (_, mask) in art.items()}}
     result = artwork.assemble({**spec, "spec_id": output.name}, rom_changes(spec, art),
                               {name: mask for name, (_, mask) in art.items()}, extra, output, colors.ARCHIVE)
     result["pixels"] = {name: {"opaque": sum(mask.tobytes()), "box": mask.getbbox()} for name, (_, mask) in art.items()}
+    artwork.record_history(result, built_at, "Frightened ghost artwork")
     return result
 
 

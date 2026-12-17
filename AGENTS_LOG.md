@@ -503,3 +503,38 @@ Append-only. Dates use America/New_York.
 - The shared sheet function in the 0028 tool gained a folder setting; 0028 output is unchanged.
 - No ROM was changed. The 0030 MPU message-order question was left as an open cabinet check.
 - Nothing was installed or downloaded. Rastan was not accessed.
+
+## 2026-12-16 — Maze artwork build 01 (follow-up to Prompt 0031, no new prompt ID)
+
+- Tighe drew maze 1 in GIMP and asked for it in the game. Several read-only checks of the
+  exports came first; Tighe made every artwork change.
+- Added a builder that replaces maze 1's bitmap, color slots, bar bytes and level colors in
+  place, on top of `frightened-ghosts-build-02`. Combined SHA-256
+  `14bb591cfd995149617143f0cabe43924626beafa59bb742f3bc28d160a22d59`.
+- A scratch trial showed that energizer shapes live inside the wall bitmap; they are now kept.
+- MAME matched the drawing on all maze 1 levels. Mazes 2 and 3 are unchanged. The replayed
+  game matched the base build. The first comparison failed on stack bytes that hold the new
+  colors while drawing; the check now lists them and still requires all game RAM to match.
+- Side tunnel bars are blue and level 7 shows all inner walls; see the design note.
+- Earlier builds and Tighe's files are unchanged. Nothing was installed. Rastan was not accessed.
+- Manual gameplay and cabinet tests were not performed.
+
+## 2026-12-17 — Maze artwork build 02 (follow-up to Prompt 0031, no new prompt ID)
+
+- Tighe asked to preserve the original hidden walls on levels 7, 10 and 16, and for light yellow doors.
+- Each inner wall in Tighe's drawing lies inside one original inner color area, so it keeps that
+  slot. Doors moved to slot 0, the dot color; maze 1 dots and doors are light yellow.
+- Energizers stay white, because their color is shared by all mazes. Build 01 is kept.
+- MAME matched the drawing on all maze 1 levels, including the hidden walls. Mazes 2 and 3 and
+  the replayed game matched the base build, apart from the stack bytes listed for build 01.
+- One new unit test was wrong at first; the test was fixed, not the build.
+- Manual gameplay and cabinet tests were not performed.
+
+## 2026-12-17 — Build history and date-stamped builds
+
+- Tighe asked to keep every build with a date and time stamp.
+- New numbered maze and frightened-ghost builds are named `<prefix>NN_YYYY-MM-DD_HHMM` in local
+  time, record `built_at`, and add a row to the committed `BUILD_HISTORY.md`. Test builds are not listed.
+- Existing builds were not renamed. `BUILD_HISTORY.md` lists them with their archive file times and hashes.
+- Repeating a build with identical art now reports the existing build as unchanged. The
+  frightened-ghost numbering test was updated to the new names.

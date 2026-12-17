@@ -243,6 +243,19 @@ make mame-validate-0031
 Edit only `artifacts/graphics/0031-maze-artwork/working-artwork/`. See
 `docs/design/0031_MAZE_GRAPHICS_EXTRACTION.md`.
 
+Tighe's maze walls are built into a test ROM set and checked in MAME with:
+
+```sh
+make maze-artwork-rom
+make mame-validate-maze-artwork
+```
+
+See `docs/design/MAZE_ARTWORK_BUILDS.md`.
+
+New numbered builds are named with the local date and time, such as
+`maze-artwork-build-03_2026-12-17_0930`, and are listed in `BUILD_HISTORY.md`. No build is
+ever overwritten. Identical art reuses its existing build.
+
 ## Git while `.git` is managed read-only
 
 Use `./tools/git-local.sh status` and other normal subcommands. When the empty mounted
