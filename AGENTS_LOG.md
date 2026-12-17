@@ -582,3 +582,34 @@ Append-only. Dates use America/New_York.
   with the CPU's local time were used instead.
 - Earlier builds and Tighe's files are unchanged. Nothing was installed. Rastan was not accessed.
 - Manual gameplay and cabinet tests were not performed.
+
+## 2026-12-17 — Prompt 0034: live ghost-AI trace for manual play
+
+- `tools/mame/play_namco_diagnostic.sh` checks MAME 0.276 and the build's archive hash
+  (`abf024c8…b937e27`), makes a new date-stamped folder under the ignored
+  `artifacts/diagnostics/namco-live/`, prints it before and after, and starts MAME normally
+  with only `-autoboot_script` and `-snapshot_directory` added.
+- `tools/mame/namco_live_trace.lua` taps 27 single opcode addresses of the 0032 AI and the
+  ghost-record writes. Each opcode callback requires `CURPC` = the address, so dummy reads
+  are ignored (1,621 reads, 1,206 executions in one run). It records targets, branches,
+  distances, candidates, choices, commits, reversals, schedule restarts and phase changes,
+  plus per-frame RAM, sprite colors and joystick. It never writes emulated memory.
+- Keys `U` (marker with screenshot) and `\` (overlay, off at start): no MAME 0.276 UI or
+  Baby Pac-Man default uses them; the script repeats the check against live bindings.
+- Current player is bit 0 of `$602B` (disassembly conclusion from `$94DA`).
+- Commit writes often come a frame or more after the AI runs, because Bally's commit code
+  refuses the turn and the AI runs again; the first version flushed decisions too early and
+  missed 120 commits. Decisions are now written once the node is stored.
+- The first coordinate check counted the player's direction byte against sprite motion and
+  reported 705 contradictions; tabulating them showed `$6004` changes before the sprite
+  turns. The check now reports per-actor agreement (ghosts 98-99.5%, player 88%, no
+  inversion).
+- The first windowed smoke run logged four markers that the test did not send; a probe showed
+  MAME reporting a held Left Shift from the host keyboard while its window had focus, and
+  headless runs had none. One probe run then stalled and was stopped by its task id.
+- Smoke tests: two windowed runs at 100% speed with sound, and one headless 16,000-frame run.
+  The headless run had 625 decisions, 6 restarts (all game start or player put back) and 3
+  phase changes at their limits, and the analyzer found 0 implementation differences. This is
+  not a claim that the AI behaves correctly, and the overlay has not been seen on screen.
+- `tools/ai/analyze_namco_trace.py` and `tests/test_namco_trace.py` (6 tests); whole suite OK.
+- No AI or ROM change. Rastan was not accessed. Nothing was installed or pushed.

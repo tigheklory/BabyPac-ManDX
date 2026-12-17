@@ -74,3 +74,8 @@ isolated visual experiment that still requires Tighe's manual test. None of thes
 cabinet-compatibility claim.
 
 Prompt `0032` was subsequently supplied by Tighe and recorded above.
+
+Prompt `0034`, appended 2026-12-17: `tools/mame/play_namco_diagnostic.sh` plays
+`namco-ai-build-01_2026-12-17_1008` normally in MAME while `tools/mame/namco_live_trace.lua`
+records the AI's actual MC6809 results; `tools/ai/analyze_namco_trace.py` checks a session.
+Smoke tests only; Tighe's traced session and its analysis are pending, and the AI is unchanged.

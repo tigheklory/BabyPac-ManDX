@@ -29,6 +29,7 @@ Append-only. IDs are allocated by Tighe, never by an agent.
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0029` | not recorded | Maze graphics extraction (earlier version) | Superseded by 0031; not executed |
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0031` | 2026-12-16 | Maze graphics extraction and GIMP artwork preparation | Completed; editable mazes delivered, Tighe's artwork pending |
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0032` | 2026-12-17 | Reproducible patch distribution and native Namco ghost AI | In progress: distribution committed first, AI next |
+| `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0034` | 2026-12-17 | Interactive ghost AI diagnostic trace | Launcher, live trace and analyzer delivered; awaiting Tighe's traced gameplay session |
 
 The next prompt ID identified by Tighe's assignment is `0001`. This statement does
 not allocate or consume that ID.
@@ -75,3 +76,7 @@ and 02 were follow-ups to `0031` requested by Tighe without new prompt IDs.
 
 Prompt `0032` status, appended: both parts completed and committed separately; the AI build
 `namco-ai-build-01_2026-12-17_1008` awaits Tighe's manual test.
+
+Prompt `0034` was supplied by Tighe and recorded above. It states that it supersedes the
+diagnostic approach of Prompt `0033`. The text of `0033` was not received in this session, so
+no `0033` row is written here; ID `0033` is Tighe's and must not be reused.

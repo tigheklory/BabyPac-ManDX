@@ -8,7 +8,8 @@
 	frightened-ghost-artwork frightened-ghosts-rom mame-validate-0030 \
 	maze-graphics-0031 mame-validate-0031 \
 	maze-artwork-rom mame-validate-maze-artwork import-artwork patches \
-	namco-ai-rom mame-validate-namco-ai namco-eyes-check namco-reference
+	namco-ai-rom mame-validate-namco-ai namco-eyes-check namco-reference \
+	play-namco-diagnostic analyze-namco-trace
 
 env:
 	./tools/verify-env.sh
@@ -120,3 +121,9 @@ mame-validate-maze-artwork:
 
 semantic-validate: semantic-test semantic-relocation-validate semantic-relocation-readiness
 	python3 tools/semantic/rom_remapper.py validate
+
+play-namco-diagnostic:
+	./tools/mame/play_namco_diagnostic.sh
+
+analyze-namco-trace:
+	python3 tools/ai/analyze_namco_trace.py "$${TRACE:-$$(ls -d artifacts/diagnostics/namco-live/*/ | sort | tail -1)}"
