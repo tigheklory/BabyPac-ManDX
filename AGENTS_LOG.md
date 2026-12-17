@@ -557,3 +557,28 @@ Append-only. Dates use America/New_York.
   caught it before any patch was written.
 - New numbered builds also write and verify their patches. Earlier builds were not renamed.
 - Rastan was not accessed. Nothing was installed. No original ROM was changed.
+
+## 2026-12-17 — Prompt 0032 part 2: native Namco ghost AI
+
+- Read the original Pac-Man program from `puckman` in MAME with `unidasm`: direction choice
+  `$2966`, distance `$29EA`, targets `$2730-$283A`, look-ahead step `$1BD8`, reversal `$1EFE`,
+  schedule `$0E36` and level tables. `tools/ai/namco_reference.py` follows them and matches
+  1,433 of 1,433 recorded decisions. The first comparisons failed on an attract-mode screen,
+  the no-turn tiles, the tunnel test and a reversal-argument mix-up; each was a model or
+  capture error and was fixed against the program.
+- Baby Pac-Man corridors are not on an 8-pixel grid, so tiles are portrait sprite centers >> 3.
+- New MC6809 code (694 bytes) replaces the eight normal decision regions and the duplicated
+  eyes-path middles, which are byte-identical apart from the direction operand and final jump.
+  An eyes-only build kept movement, sprites, video memory, sound output and NVRAM identical
+  over 16,500 replayed frames; two neighboring MPU messages swapped, as in Prompt 0030.
+- RAM `$600D-$600E` and `$6027-$6029`: unreferenced in code and never written after the
+  power-on test in six MAME runs.
+- The first scheduler restarted only after a break with ghosts not frightened; a trace showed
+  pinball returns kept the schedule. It now restarts when Binky is put back at the start.
+- `namco-ai-build-01_2026-12-17_1008`: 1,081 MAME decisions in nine games match the reference;
+  every phase change at its limit; no missed interrupts; longest interrupt 8,084 of 14,915
+  cycles. Patches were written and verified against the original archive.
+- An attempt to time with the MAME debugger headless produced nothing; read-only memory taps
+  with the CPU's local time were used instead.
+- Earlier builds and Tighe's files are unchanged. Nothing was installed. Rastan was not accessed.
+- Manual gameplay and cabinet tests were not performed.

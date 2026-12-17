@@ -37,12 +37,13 @@ Updated 2026-12-16 (America/New_York).
 | Maze graphics | Prompt 0031 decodes all three mazes exactly from ROM. Editable mazes are in ignored artifacts. Graphics II bitmap with no shared tiles; pellet detection reads the picture |
 | Maze artwork builds | Experimental `maze-artwork-build-02` has Tighe's maze 1 walls on top of `frightened-ghosts-build-02`, with the original hidden inner walls and light yellow dots and doors. Matches the drawing in MAME on all maze 1 levels; the replayed game is otherwise identical. Mazes 2 and 3 are original. Tighe's manual test is pending |
 | Distribution | Tighe's artwork is tracked in `artwork/`. Builders rebuild from tracked sources plus the original archive. BPS patches for all eight builds are in `patches/`, verified against the original archive; `patches/apply_patch.py` needs only Python |
+| Namco ghost AI | Experimental `namco-ai-build-01_2026-12-17_1008`: Pac-Man's four targets, direction choice and scatter/chase schedule in native MC6809 on `maze-artwork-build-02`. 1,081 MAME decisions match a reference that reproduces 1,433 original Pac-Man decisions; no missed interrupts. Frightened, eyes, house, tunnels and speeds stay Bally. Tighe's manual test and cabinet test are pending |
 | Original relocation gate | Broad production reflow remains disabled. Evidence is complete only for `$BC5B-$BC6E` (0019) and `$8300-$8425` (0025) |
 | Unresolved code found | `$9550` dispatches through a four-entry table at `$9554`; `$955C-$95C0` is code that the current Ghidra export lists as unclassified |
 | Automated code/data discovery | Heuristic Code Finder compiled but was rejected after an isolated run selected the wrong platform, added verified data false positives and failed on 16-bit address overflow; persistent project unchanged |
 | Hardware/One ROM | Initial evidence documents created; physical communication polarity/timing still needs cabinet measurement |
 | Gameplay specification | Preserved in `GAME_DESIGN.md`; no gameplay implementation started |
-| Prompt ledger | Tighe-supplied assignments 0000, 0001, 0007 through 0010, 0012 through 0015, 0017, 0019 through 0031 recorded, including superseded 0023, 0024, 0027 and 0029; other intervening IDs were not inferred |
+| Prompt ledger | Tighe-supplied assignments 0000, 0001, 0007 through 0010, 0012 through 0015, 0017, 0019 through 0032 recorded, including superseded 0023, 0024, 0027 and 0029; other intervening IDs were not inferred |
 
 ## Material blockers
 
@@ -71,3 +72,5 @@ Tighe has since verified its gameplay and audio in MAME. Prompt 0025 adds a seco
 isolated experiment, which Tighe has also tested and confirmed. Prompt 0026 adds an
 isolated visual experiment that still requires Tighe's manual test. None of these is a
 cabinet-compatibility claim.
+
+Prompt `0032` was subsequently supplied by Tighe and recorded above.

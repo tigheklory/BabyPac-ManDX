@@ -1,0 +1,166 @@
+{
+  "spec_id": "0032-namco-ai",
+  "profile": "namco_ai_0032",
+  "feature_id": "native_namco_ghost_ai_0032",
+  "description": "Namco Pac-Man chase targets, direction choice and scatter/chase schedule for Baby Pac-Man, on top of maze-artwork-build-02.",
+  "source": "specs/ai/0032_namco_ai.asm",
+  "build_prefix": "namco-ai-build-",
+  "base_output_sha256": "978c3096ce572fd9b99f6eb2b43b4a4b4862363d16406973fc7314c37cbf9497",
+  "ram": {
+    "0x600D": "CNT high",
+    "0x600E": "CNT low",
+    "0x6027": "PHASE",
+    "0x6028": "REV",
+    "0x6029": "LASTF",
+    "evidence": "No instruction references these bytes (the only hits are pellet tables misread as code), and six MAME runs covering attract, one and two players and levels 2, 3 and 10 never wrote them after the power-on RAM test."
+  },
+  "hook": {
+    "address": "0xAA81",
+    "original_hex": "8601bdbc5b",
+    "note": "LDA #$01 / JSR $BC5B becomes JSR FRAME / NOP / NOP; FRAME ends with LDA #$01 / JMP $BC5B."
+  },
+  "stubs": [
+    {
+      "name": "G0R4",
+      "ghost": 0,
+      "start": "0xAC33",
+      "end": "0xAC5D",
+      "commit": "0xABD8"
+    },
+    {
+      "name": "G0R0",
+      "ghost": 0,
+      "start": "0xAD85",
+      "end": "0xADB2",
+      "commit": "0xABD8"
+    },
+    {
+      "name": "G1R0",
+      "ghost": 1,
+      "start": "0xB0FF",
+      "end": "0xB126",
+      "commit": "0xAFCE"
+    },
+    {
+      "name": "G1R4",
+      "ghost": 1,
+      "start": "0xB169",
+      "end": "0xB190",
+      "commit": "0xAFCE"
+    },
+    {
+      "name": "G2R0",
+      "ghost": 2,
+      "start": "0xB507",
+      "end": "0xB51E",
+      "commit": "0xB3D6"
+    },
+    {
+      "name": "G2R4",
+      "ghost": 2,
+      "start": "0xB561",
+      "end": "0xB578",
+      "commit": "0xB3D6"
+    },
+    {
+      "name": "G3R0",
+      "ghost": 3,
+      "start": "0xB8E5",
+      "end": "0xB947",
+      "commit": "0xB7B6"
+    },
+    {
+      "name": "G3R4",
+      "ghost": 3,
+      "start": "0xB990",
+      "end": "0xB9FB",
+      "commit": "0xB7B6"
+    }
+  ],
+  "stub_note": "Each region is the original normal (non-frightened, non-eyes) decision code from the frightened test to the commit jump. No other code jumps into any of them. Each becomes LDB #ghost / JMP NAMCO; NAMCO jumps on to the ghost's commit code.",
+  "fill": "0xFF",
+  "checksum_bytes": {
+    "0x8000": "U9",
+    "0xA000": "U10",
+    "0xC000": "U11",
+    "0xE000": "U12"
+  },
+  "stub_size": 5,
+  "eyes_stubs": [
+    {
+      "name": "E0",
+      "start": "0xACDC",
+      "end": "0xAD38",
+      "direction": "$15",
+      "commit": "0xABDD"
+    },
+    {
+      "name": "E1",
+      "start": "0xB056",
+      "end": "0xB0B2",
+      "direction": "$19",
+      "commit": "0xAFD3"
+    },
+    {
+      "name": "E2",
+      "start": "0xB45E",
+      "end": "0xB4BA",
+      "direction": "$1D",
+      "commit": "0xB3DB"
+    },
+    {
+      "name": "E3",
+      "start": "0xB83E",
+      "end": "0xB89A",
+      "direction": "$21",
+      "commit": "0xB7BB"
+    }
+  ],
+  "eyes_note": "The four 93-byte eyes-return middles are byte-identical except for the direction operand (3 places) and the final jump; each becomes LDA dir,U / JSR SYNTH / JMP commit (9 bytes).",
+  "eyes_stub_size": 9,
+  "reserve": {
+    "note": "Checked as reclaimable but not used by this build, so left untouched.",
+    "areas": [
+      {
+        "name": "F9FEA",
+        "start": "0x9FEA",
+        "end": "0x9FFF",
+        "note": "$FF fill at the end of U9"
+      },
+      {
+        "name": "FBFED",
+        "start": "0xBFED",
+        "end": "0xBFFF",
+        "note": "$FF fill at the end of U10"
+      },
+      {
+        "name": "FE346",
+        "start": "0xE346",
+        "end": "0xE372",
+        "note": "$FF fill before maze 3's color slots; $E373-$E377 left alone"
+      },
+      {
+        "name": "FFC3F",
+        "start": "0xFC3F",
+        "end": "0xFC61",
+        "note": "Rest of sprite pattern slots $EC/$F0, never displayed (Prompt 0030); $FC22-$FC3E holds 0030's code"
+      },
+      {
+        "name": "FA1B1",
+        "start": "0xA1B1",
+        "end": "0xA1C9",
+        "note": "Bally's $6011 priority-pattern update; only the replaced normal paths read $6011"
+      }
+    ],
+    "patches": [
+      {
+        "address": "0xA1AF",
+        "original_hex": "a6c8",
+        "hex": "2019",
+        "note": "BRA $A1CA over the $6011 update, which nothing reads any more"
+      }
+    ]
+  },
+  "free": [],
+  "patches": []
+}

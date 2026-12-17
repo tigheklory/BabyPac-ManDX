@@ -290,3 +290,17 @@ that it does not already exist:
 
 Add the verified URL as `origin` and push `main`. Never infer the owner name or report
 a URL/push until the CLI confirms it.
+
+## Namco ghost AI (Prompt 0032)
+
+Needs LWASM in `.tools/lwtools-4.25`, MAME and the original `babypac` set; the reference check
+also needs `puckman`. The build starts from tracked sources, not from earlier build folders.
+
+```sh
+make namco-ai-rom              # numbered, date-stamped build, its patches and a history row
+make mame-validate-namco-ai    # nine MAME games against the reference, schedule and timing
+make namco-eyes-check          # the shared eyes routine alone against maze-artwork-build-02
+make namco-reference           # the reference against the original Pac-Man program
+```
+
+See `docs/design/0032_NATIVE_NAMCO_GHOST_AI.md`.

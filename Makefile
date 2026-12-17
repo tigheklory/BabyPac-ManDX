@@ -7,7 +7,8 @@
 	ghost-artwork mame-validate-ghost-artwork \
 	frightened-ghost-artwork frightened-ghosts-rom mame-validate-0030 \
 	maze-graphics-0031 mame-validate-0031 \
-	maze-artwork-rom mame-validate-maze-artwork import-artwork patches
+	maze-artwork-rom mame-validate-maze-artwork import-artwork patches \
+	namco-ai-rom mame-validate-namco-ai namco-eyes-check namco-reference
 
 env:
 	./tools/verify-env.sh
@@ -101,6 +102,18 @@ import-artwork:
 
 patches:
 	python3 tools/patches/make_patches.py
+
+namco-ai-rom:
+	python3 tools/ai/build_namco_ai.py
+
+mame-validate-namco-ai:
+	python3 tools/ai/validate_namco_build.py "$$(ls -d artifacts/semantic/experiments/namco-ai-build-* | sort | tail -1)"
+
+namco-eyes-check:
+	python3 tools/ai/validate_namco_ai.py eyes
+
+namco-reference:
+	python3 tools/ai/validate_namco_reference.py
 
 mame-validate-maze-artwork:
 	python3 tools/mame/validate_maze_artwork.py
