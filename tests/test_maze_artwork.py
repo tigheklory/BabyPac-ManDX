@@ -87,8 +87,7 @@ class RomTests(unittest.TestCase):
         for level in (2, 3, 5, 6):
             self.assertEqual(baby_maze.palette(bytes(rom), level), baby_maze.palette(self.rom, level))
 
-    @unittest.skipUnless((ROOT / SPEC["mazes"]["1"]["artwork"]).exists()
-                         and (ROOT / SPEC["base_build"]).exists(), "local artwork is absent")
+    @unittest.skipUnless((ROOT / SPEC["mazes"]["1"]["artwork"]).exists(), "tracked artwork is absent")
     def test_build_is_repeatable_and_leaves_the_art_alone(self):
         path = ROOT / SPEC["mazes"]["1"]["artwork"]
         before = path.read_bytes()

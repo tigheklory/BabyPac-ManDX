@@ -1,0 +1,88 @@
+{
+  "build": "frightened-ghosts-build-01",
+  "built": "2026-12-16 17:02",
+  "description": "Dedicated frightened frames, copies of the normal art",
+  "format": "BPS (byuu). Every input and result is also checked by SHA-256.",
+  "original_set": [
+    {
+      "socket": "MPU U2",
+      "filename": "891-u2.732",
+      "size": 4096,
+      "sha256": "18208e4c9a72bd24d5922bb3f7cf1d7330eadb76da9d05b48b66423e1ecae954"
+    },
+    {
+      "socket": "MPU U6",
+      "filename": "891-u6.732",
+      "size": 4096,
+      "sha256": "878a53d418a33d998c75d921c2ca8ab938bd0bb1715743838de0890854df7ac2"
+    },
+    {
+      "socket": "Vidiot U9",
+      "filename": "891-16-u09.764",
+      "size": 8192,
+      "sha256": "b80e79a5661d4cef39d6956d216b47646814a79d0e1aff111033681b91cc9810"
+    },
+    {
+      "socket": "Vidiot U10",
+      "filename": "891-11-u10.764",
+      "size": 8192,
+      "sha256": "ec0986073df17adcb9a38a77a9d5e7a8294def9b0144adaa14942335a145e379"
+    },
+    {
+      "socket": "Vidiot U11",
+      "filename": "891-05-u11.764",
+      "size": 8192,
+      "sha256": "dbf6327e882b3c764225c09fa4ab1f5a783ab7cda87da0eba0f2be8e3d0a9852"
+    },
+    {
+      "socket": "Vidiot U12",
+      "filename": "891-06-u12.764",
+      "size": 8192,
+      "sha256": "3addad9cbcdc90534633bb4c18bd84795d370b4b5451166d448037f0663e04dc"
+    },
+    {
+      "socket": "Vidiot U29",
+      "filename": "891-12-u29.764",
+      "size": 8192,
+      "sha256": "8cc9631dfd97bae0f83dedc64a2b9d68cbc81e121b97ef1ae42de27545602f2d"
+    }
+  ],
+  "patched": [
+    {
+      "socket": "Vidiot U9",
+      "filename": "891-16-u09.764",
+      "patch": "891-16-u09.764.bps",
+      "eprom": "8 KiB (2764 type, as the original)",
+      "original_sha256": "b80e79a5661d4cef39d6956d216b47646814a79d0e1aff111033681b91cc9810",
+      "patched_sha256": "46d2bf3d5a774a380d6d6a29dc702a6480faa17b1e4f7f8ed178077fba4a3a8b",
+      "patch_sha256": "7b06a6c1615274f2f874cccdf885faa8eacccb63431dbb889f6a438c21a12478",
+      "bytes_changed": 2
+    },
+    {
+      "socket": "Vidiot U10",
+      "filename": "891-11-u10.764",
+      "patch": "891-11-u10.764.bps",
+      "eprom": "8 KiB (2764 type, as the original)",
+      "original_sha256": "ec0986073df17adcb9a38a77a9d5e7a8294def9b0144adaa14942335a145e379",
+      "patched_sha256": "a098b8e0f8d2c0fb867dc4b6fc850a0ff05418d88425ea3e3e0c217a02605430",
+      "patch_sha256": "e02ebb0afc26e475dffef0f369d724255259141143d83d792f7c23fffca9e4c3",
+      "bytes_changed": 77
+    },
+    {
+      "socket": "Vidiot U12",
+      "filename": "891-06-u12.764",
+      "patch": "891-06-u12.764.bps",
+      "eprom": "8 KiB (2764 type, as the original)",
+      "original_sha256": "3addad9cbcdc90534633bb4c18bd84795d370b4b5451166d448037f0663e04dc",
+      "patched_sha256": "f3df3ef6b4de9d0c006507c163c9f5af3b40c4bf9e7ac88bf7eb862cde67a188",
+      "patch_sha256": "c33ced9b65353c520771d878d89b441eab430082b4d8e988244a5f5a2c785dac",
+      "bytes_changed": 130
+    }
+  ],
+  "unchanged": [
+    "891-u2.732",
+    "891-u6.732",
+    "891-05-u11.764",
+    "891-12-u29.764"
+  ]
+}

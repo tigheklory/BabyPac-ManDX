@@ -252,6 +252,15 @@ make mame-validate-maze-artwork
 
 See `docs/design/MAZE_ARTWORK_BUILDS.md`.
 
+Tighe's artwork is tracked in `artwork/`, and builders use it by default. After editing in the
+working folders, copy the edits in with `make import-artwork`, or build straight from working
+files with `make frightened-ghosts-rom ARTWORK=artifacts/graphics/frightened-ghost-artwork` or
+`make maze-artwork-rom MAZE1=artifacts/graphics/0031-maze-artwork/working-artwork/maze-1_EDIT_layers_tighe.ora`.
+Only the original `roms/babypac.zip` is needed; earlier builds are not.
+
+Users without the toolchain apply the patches in `patches/`; see `patches/README.md`.
+`make patches` regenerates them from local builds and checks each one.
+
 New numbered builds are named with the local date and time, such as
 `maze-artwork-build-03_2026-12-17_0930`, and are listed in `BUILD_HISTORY.md`. No build is
 ever overwritten. Identical art reuses its existing build.

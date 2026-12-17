@@ -77,7 +77,7 @@ def prepare(spec: dict[str, Any], folder: Path) -> dict[str, Any]:
     for frame in spec["frames"]:
         target = folder / frame["file"]
         if not target.exists():
-            shutil.copyfile(ROOT / spec["base_build"] / "corrected-artwork" / frame["copied_from"], target)
+            shutil.copyfile(ROOT / spec["normal_artwork_directory"] / frame["copied_from"], target)
             created.append(frame["file"])
     reference = folder / "reference-pac-man"
     reference.mkdir(exist_ok=True)
@@ -94,11 +94,10 @@ def rom_changes(spec: dict[str, Any], art: dict[str, tuple[bytes, Image.Image]])
     """Build 01's declared changes plus the selector, the color-and-art routine and the two new patterns."""
     semantic = rom_remapper.read_json(colors.SEMANTIC_SPEC)
     original, _, _ = rom_remapper.load_archive(semantic, colors.ARCHIVE)
-    base = ROOT / spec["base_build"]
-    if rom_remapper.sha256_bytes((base / "video_8000.bin").read_bytes()) != spec["base_output_sha256"]:
-        raise ArtworkError("the base build is not the recorded one")
-    inherited = json.loads((base / "derived_spec.json").read_text())["profiles"]["ghost_artwork_build_01"]
-    changes = [item for item in inherited["replacements"] if item["classification"] != "re-encoded"]
+    # The base build's changes are recomputed from tracked sources, never read from its folder.
+    changes, _ = artwork.build_changes(original)
+    if rom_remapper.sha256_bytes(artwork.declared_image(spec, original, changes)) != spec["base_output_sha256"]:
+        raise ArtworkError("the recomputed base is not the recorded ghost-artwork-build-01")
     def code(name: str, start: int, value: bytes, rationale: str) -> None:
         place = {"cpu": "vidiot_mc6809", "address_space": "program",
                  "start": f"0x{start:04X}", "end_exclusive": f"0x{start + len(value):04X}"}
@@ -161,7 +160,8 @@ def main() -> int:
     args = parser.parse_args()
     try:
         spec = load_spec()
-        folder = args.artwork or ROOT / spec["artwork_directory"]
+        # prepare fills the local working folder; build uses tracked art unless --artwork is given.
+        folder = args.artwork or ROOT / spec["working_artwork_directory" if args.action == "prepare" else "artwork_directory"]
         result = prepare(spec, folder) if args.action == "prepare" else build(spec, folder, args.output_parent.resolve())
     except (ArtworkError, colors.VariableRelocationError, artwork.shared.ExperimentError,
             rom_remapper.SemanticBuildError, OSError) as error:

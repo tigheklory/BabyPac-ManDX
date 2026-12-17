@@ -1,0 +1,19 @@
+GIMP Palette
+Name: TMS9928A (Baby Pac-Man)
+Columns: 5
+#
+  0   0   0	$1 black
+ 33 200  66	$2 medium green
+ 94 220 120	$3 light green
+ 84  85 237	$4 dark blue
+125 118 252	$5 light blue
+212  82  77	$6 dark red
+ 66 235 245	$7 cyan
+252  85  84	$8 medium red
+255 121 120	$9 light red
+212 193  84	$A dark yellow
+230 206 128	$B light yellow
+ 33 176  59	$C dark green
+201  91 186	$D magenta
+204 204 204	$E gray
+255 255 255	$F white

@@ -5,7 +5,9 @@
   "description": "Tighe's normal ghost art and the 0026 colors from ghost-artwork-build-01, plus two dedicated frightened body frames. Built from the canonical set-1 image; 0019 and 0025 are not included.",
   "base_build": "artifacts/semantic/experiments/ghost-artwork-build-01",
   "base_output_sha256": "7bcdfdf1d44aac378bdd856c02012bbe76e20f2f9875150b60b263e137e864d9",
-  "artwork_directory": "artifacts/graphics/frightened-ghost-artwork",
+  "artwork_directory": "artwork/ghosts/frightened/corrected",
+  "working_artwork_directory": "artifacts/graphics/frightened-ghost-artwork",
+  "normal_artwork_directory": "artwork/ghosts/normal/corrected",
   "build_prefix": "frightened-ghosts-build-",
   "frames": [
     {

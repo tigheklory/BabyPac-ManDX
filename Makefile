@@ -7,7 +7,7 @@
 	ghost-artwork mame-validate-ghost-artwork \
 	frightened-ghost-artwork frightened-ghosts-rom mame-validate-0030 \
 	maze-graphics-0031 mame-validate-0031 \
-	maze-artwork-rom mame-validate-maze-artwork
+	maze-artwork-rom mame-validate-maze-artwork import-artwork patches
 
 env:
 	./tools/verify-env.sh
@@ -82,7 +82,7 @@ frightened-ghost-artwork:
 	python3 tools/graphics/build_frightened_ghosts.py prepare
 
 frightened-ghosts-rom:
-	python3 tools/graphics/build_frightened_ghosts.py build
+	python3 tools/graphics/build_frightened_ghosts.py build $(if $(ARTWORK),--artwork $(ARTWORK))
 
 mame-validate-0030:
 	python3 tools/mame/validate_0030.py
@@ -94,7 +94,13 @@ mame-validate-0031:
 	python3 tools/mame/validate_0031.py
 
 maze-artwork-rom:
-	python3 tools/graphics/build_maze_artwork.py
+	python3 tools/graphics/build_maze_artwork.py $(if $(MAZE1),--artwork 1=$(MAZE1))
+
+import-artwork:
+	python3 tools/graphics/import_artwork.py
+
+patches:
+	python3 tools/patches/make_patches.py
 
 mame-validate-maze-artwork:
 	python3 tools/mame/validate_maze_artwork.py

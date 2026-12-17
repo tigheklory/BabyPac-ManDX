@@ -1,0 +1,22 @@
+{
+  "description": "Builds that get distributable patches. Times are local (America/New_York); before 2026-12-17 they are the file times recorded in BUILD_HISTORY.md.",
+  "original_set": [
+    {"socket": "MPU U2", "filename": "891-u2.732", "size": 4096},
+    {"socket": "MPU U6", "filename": "891-u6.732", "size": 4096},
+    {"socket": "Vidiot U9", "filename": "891-16-u09.764", "size": 8192},
+    {"socket": "Vidiot U10", "filename": "891-11-u10.764", "size": 8192},
+    {"socket": "Vidiot U11", "filename": "891-05-u11.764", "size": 8192},
+    {"socket": "Vidiot U12", "filename": "891-06-u12.764", "size": 8192},
+    {"socket": "Vidiot U29", "filename": "891-12-u29.764", "size": 8192}
+  ],
+  "builds": [
+    {"id": "0019-sat-accessor-swap", "built": "2026-12-15 11:11", "description": "Prompt 0019 relocation experiment, no visible change"},
+    {"id": "0025-variable-setup-dispatch", "built": "2026-12-16 11:57", "description": "Prompt 0025 relocation experiment, no visible change"},
+    {"id": "0026-individual-ghost-colors", "built": "2026-12-16 13:31", "description": "Individual ghost colors"},
+    {"id": "ghost-artwork-build-01", "built": "2026-12-16 16:17", "description": "Ghost colors and Tighe's normal ghost art"},
+    {"id": "frightened-ghosts-build-01", "built": "2026-12-16 17:02", "description": "Dedicated frightened frames, copies of the normal art"},
+    {"id": "frightened-ghosts-build-02", "built": "2026-12-16 17:11", "description": "Tighe's frightened ghost art; tested by Tighe"},
+    {"id": "maze-artwork-build-01", "built": "2026-12-16 21:12", "description": "Tighe's maze 1, pink doors"},
+    {"id": "maze-artwork-build-02", "built": "2026-12-17 08:45", "description": "Tighe's maze 1, original hidden walls; current visual baseline"}
+  ]
+}

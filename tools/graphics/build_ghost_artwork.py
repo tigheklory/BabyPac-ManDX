@@ -56,11 +56,9 @@ def corrected(data: bytes, shift: int) -> Image.Image:
     return result
 
 
-def build(output: Path, archive: Path = colors.ARCHIVE) -> dict[str, Any]:
+def build_changes(original: bytes) -> tuple[list[dict[str, Any]], dict[str, Image.Image]]:
+    """The 0026 colors plus Tighe's two body frames, read from tracked artwork."""
     spec = json.loads(SPEC.read_text())
-    semantic = rom_remapper.read_json(colors.SEMANTIC_SPEC)
-    rom_remapper.validate_spec(semantic)
-    original, _, _ = rom_remapper.load_archive(semantic, archive)
     changes = colors.replacements(rom_remapper.read_json(colors.SPEC), original)
     masks = {}
     for frame in spec["frames"]:
@@ -70,6 +68,29 @@ def build(output: Path, archive: Path = colors.ARCHIVE) -> dict[str, Any]:
         mask = masks[frame["file"]] = corrected(data, frame["shift_right"])
         changes.append(pattern_change(spec, original, number(frame["pattern"]), mask, "ghost_body",
                                       "Tighe's authored ghost body frame in the original sprite pattern slot."))
+    return changes, masks
+
+
+def declared_image(spec: dict[str, Any], original: bytes, changes: list[dict[str, Any]]) -> bytes:
+    """The image the changes produce, with checksum bytes, without building."""
+    semantic = rom_remapper.read_json(colors.SEMANTIC_SPEC)
+    image = bytearray(original)
+    for item in changes:
+        at = number(item["original"]["start"]) - BASE
+        value = bytes.fromhex(item["source"]["hex"])
+        image[at:at + len(value)] = value
+    for member in semantic["members"]:
+        at, size = number(member["image_offset"]), member["size"]
+        image[at] = (image[at] + (0xFF - sum(image[at:at + size]))) & 0xFF
+    return bytes(image)
+
+
+def build(output: Path, archive: Path = colors.ARCHIVE) -> dict[str, Any]:
+    spec = json.loads(SPEC.read_text())
+    semantic = rom_remapper.read_json(colors.SEMANTIC_SPEC)
+    rom_remapper.validate_spec(semantic)
+    original, _, _ = rom_remapper.load_archive(semantic, archive)
+    changes, masks = build_changes(original)
     extra = {"artwork_sha256": {item["file"]: item["sha256"] for item in spec["frames"]}}
     return assemble(spec, changes, masks, extra, output, archive)
 
@@ -107,9 +128,14 @@ def record_history(result: dict[str, Any], built_at: str, note: str) -> None:
     output = Path(result["output_directory"])
     if result["status"] != "created" or output.parent != EXPERIMENTS:
         return
+    stamp = datetime.fromisoformat(built_at).strftime("%Y-%m-%d %H:%M")
     with HISTORY.open("a") as stream:
-        stream.write(f"| {built_at} | `{output.name}` | {note} | `{result['output_sha256']}` | "
-                     f"`{result['mame_archive_sha256']}` |\n")
+        stream.write(f"| {stamp} | `{output.name}` | {note} | `{result['output_sha256']}` | "
+                     f"`{result['mame_archive_sha256']}` | `patches/{output.name}/` |\n")
+    # Distributable patches, checked against the original archive.
+    sys.path.insert(0, str(ROOT / "tools/patches"))
+    import make_patches
+    make_patches.add_build({"id": output.name, "built": stamp, "description": note})
 
 
 def assemble(spec: dict[str, Any], changes: list[dict[str, Any]], masks: dict[str, Image.Image],

@@ -28,6 +28,7 @@ Append-only. IDs are allocated by Tighe, never by an agent.
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0030` | 2026-12-16 | Dedicated frightened ghost animation frames | Completed in MAME, with build 02 using Tighe's art; Tighe's manual test pending |
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0029` | not recorded | Maze graphics extraction (earlier version) | Superseded by 0031; not executed |
 | `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0031` | 2026-12-16 | Maze graphics extraction and GIMP artwork preparation | Completed; editable mazes delivered, Tighe's artwork pending |
+| `BABY-PAC-MAN-DX-TIGHE-USE-ONLY-INCREMENTAL-NO-REUSED-UNIQUE-PROMT-ID-0032` | 2026-12-17 | Reproducible patch distribution and native Namco ghost AI | In progress: distribution committed first, AI next |
 
 The next prompt ID identified by Tighe's assignment is `0001`. This statement does
 not allocate or consume that ID.
@@ -68,3 +69,6 @@ Prompt `0030` was subsequently supplied by Tighe and recorded above. It mentions
 Prompt `0031` was subsequently supplied by Tighe and recorded above. It supersedes the
 unexecuted Prompt `0029`, whose ID must never be reused. Prompt `0031` also reports that Tighe
 successfully tested the Prompt `0030` ROM, `frightened-ghosts-build-02`.
+
+Prompt `0032` was subsequently supplied by Tighe and recorded above. Maze artwork builds 01
+and 02 were follow-ups to `0031` requested by Tighe without new prompt IDs.

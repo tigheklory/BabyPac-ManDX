@@ -1,0 +1,79 @@
+{
+  "note": "Source hashes are of the local working files these were copied from.",
+  "files": {
+    "artwork/ghosts/normal/original/body_frame-1_pattern-54.png": {
+      "from": "artifacts/graphics/0028-ghost-artwork/baby-pac-man/working-artwork/body_frame-1_pattern-54.png",
+      "source_sha256": "9d271b8568f322251a9aed9de83222ef1bdc01af62c2597e050ec692a14fc869",
+      "sha256": "9d271b8568f322251a9aed9de83222ef1bdc01af62c2597e050ec692a14fc869",
+      "note": "Tighe's original normal body frame 1"
+    },
+    "artwork/ghosts/normal/original/body_frame-2_pattern-58.png": {
+      "from": "artifacts/graphics/0028-ghost-artwork/baby-pac-man/working-artwork/body_frame-2_pattern-58.png",
+      "source_sha256": "958a5d45b594848cd8d473bc9dac1bb85073ed94c41bd7ef81442d538523b0c8",
+      "sha256": "958a5d45b594848cd8d473bc9dac1bb85073ed94c41bd7ef81442d538523b0c8",
+      "note": "Tighe's original normal body frame 2"
+    },
+    "artwork/ghosts/normal/corrected/body_frame-1_pattern-54.png": {
+      "from": "artifacts/semantic/experiments/ghost-artwork-build-01/corrected-artwork/body_frame-1_pattern-54.png",
+      "source_sha256": "f2f34310ced7fd282d2326675f148fbc273fbd56928edef1338404ac06169a05",
+      "sha256": "f2f34310ced7fd282d2326675f148fbc273fbd56928edef1338404ac06169a05",
+      "note": "Approved correction: faint pixels cleared"
+    },
+    "artwork/ghosts/normal/corrected/body_frame-2_pattern-58.png": {
+      "from": "artifacts/semantic/experiments/ghost-artwork-build-01/corrected-artwork/body_frame-2_pattern-58.png",
+      "source_sha256": "b1741f92b6a0bf468f282eb1a702a442e39bff6d7db35c3fa71e5c262750f088",
+      "sha256": "b1741f92b6a0bf468f282eb1a702a442e39bff6d7db35c3fa71e5c262750f088",
+      "note": "Approved correction: moved right one pixel"
+    },
+    "artwork/ghosts/frightened/original/body_frame-1_pattern-54-frightened.png": {
+      "from": "artifacts/graphics/0028-ghost-artwork/baby-pac-man/working-artwork/body_frame-1_pattern-54-frightened.png",
+      "source_sha256": "e6825a9d7cb3343faa4556edb231e8f02c279f9c2b1745ac06df211ae7386cfd",
+      "sha256": "e6825a9d7cb3343faa4556edb231e8f02c279f9c2b1745ac06df211ae7386cfd",
+      "note": "Tighe's original frightened frame 1, saved in the 0028 folder"
+    },
+    "artwork/ghosts/frightened/original/body_frame-2_pattern-58-frightened.png": {
+      "from": "artifacts/graphics/0028-ghost-artwork/baby-pac-man/working-artwork/body_frame-2_pattern-58-frightened.png",
+      "source_sha256": "90c701191025ef1e856ba90d9e0ca1b5c8ca9dadfaa91097a0e563d960857576",
+      "sha256": "90c701191025ef1e856ba90d9e0ca1b5c8ca9dadfaa91097a0e563d960857576",
+      "note": "Tighe's original frightened frame 2, saved in the 0028 folder"
+    },
+    "artwork/ghosts/frightened/corrected/frightened_frame-1.png": {
+      "from": "artifacts/graphics/frightened-ghost-artwork/frightened_frame-1.png",
+      "source_sha256": "89d1633c5d28a5c5268cc65e9c0179ce1cc6b25a7161401b220f0fc8e4585867",
+      "sha256": "89d1633c5d28a5c5268cc65e9c0179ce1cc6b25a7161401b220f0fc8e4585867",
+      "note": "Approved corrected copy used by frightened-ghosts-build-02"
+    },
+    "artwork/ghosts/frightened/corrected/frightened_frame-2.png": {
+      "from": "artifacts/graphics/frightened-ghost-artwork/frightened_frame-2.png",
+      "source_sha256": "6df045da3c9ea031db6a900a894619c4105eb2f8609b0c1be2f1b0f3bf1ae26e",
+      "sha256": "6df045da3c9ea031db6a900a894619c4105eb2f8609b0c1be2f1b0f3bf1ae26e",
+      "note": "Approved corrected copy used by frightened-ghosts-build-02"
+    },
+    "artwork/palette/tms9928a_palette.gpl": {
+      "from": "artifacts/graphics/0031-maze-artwork/tile-sheets/tms9928a_palette.gpl",
+      "source_sha256": "d4f1385135e6d9548c173959e125b64432da22765e3a6e8ed40bcbbe9bf2f89e",
+      "sha256": "d4f1385135e6d9548c173959e125b64432da22765e3a6e8ed40bcbbe9bf2f89e"
+    },
+    "artwork/mazes/maze-1/maze-1_tighe.ora": {
+      "from": "artifacts/graphics/0031-maze-artwork/working-artwork/maze-1_EDIT_layers_tighe.ora",
+      "source_sha256": "f9e3e876bf94e506e66a3b331d0e8c17e391e5c6862fe40a75cd5b43dbbe9f65",
+      "layers_kept": [
+        "Tighe's Walls",
+        "Tighe's side-tunnel bars",
+        "black background"
+      ],
+      "layers_dropped": [
+        "guide navigation",
+        "guide KEEP CLEAR (hide before export)",
+        "guide energizers",
+        "guide pellets",
+        "EDIT walls"
+      ],
+      "reason": "EDIT walls is the original Bally maze and the guides are drawn from ROM data. The complete working file stays in local artifacts."
+    },
+    "artwork/mazes/maze-1/maze-1_walls.png": {
+      "from": "artifacts/graphics/0031-maze-artwork/working-artwork/maze-1_EDIT_layers_tighe.ora, layer Tighe's Walls",
+      "sha256": "885097d6413dba906a21cad3a1b13c2a08dfc9d989c538ee7ea48600a868ef5e"
+    }
+  }
+}

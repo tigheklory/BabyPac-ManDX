@@ -54,6 +54,16 @@ def read_layers(data: bytes, names: tuple[str, ...]) -> list[dict[Point, tuple[i
     return result
 
 
+def bar_layer(data: bytes, spec: dict[str, Any]) -> str:
+    """Tracked documents call it "Tighe's side-tunnel bars"; working ones keep the guide name."""
+    with zipfile.ZipFile(io.BytesIO(data)) as package:
+        names = {item.get("name") for item in ElementTree.fromstring(package.read("stack.xml")).iter("layer")}
+    found = [name for name in spec["bar_layers"] if name in names]
+    if len(found) != 1:
+        raise ArtworkError(f"expected one side tunnel bar layer named one of {spec['bar_layers']}")
+    return found[0]
+
+
 def refuse(points, reason: str) -> None:
     if points:
         raise ArtworkError(f"{reason}: {sorted(points)[:12]}")
@@ -160,13 +170,19 @@ def maze_data(rom: bytes, settings: dict[str, Any], maze_number: int, walls: dic
     return result
 
 
+def base_changes(spec: dict[str, Any], original: bytes) -> list[dict[str, Any]]:
+    """frightened-ghosts-build-02's changes, recomputed from tracked art and checked by hash."""
+    import build_frightened_ghosts as frightened
+    ghosts = frightened.load_spec()
+    changes = frightened.rom_changes(ghosts, frightened.read_art(ROOT / ghosts["artwork_directory"], ghosts))
+    if rom_remapper.sha256_bytes(artwork.declared_image(spec, original, changes)) != spec["base_output_sha256"]:
+        raise ArtworkError("the recomputed base is not the recorded frightened-ghosts-build-02")
+    return changes
+
+
 def rom_changes(spec: dict[str, Any], original: bytes, data: dict[int, bytes]) -> list[dict[str, Any]]:
     """The base build's changes plus the maze data."""
-    base = ROOT / spec["base_build"]
-    if rom_remapper.sha256_bytes((base / "video_8000.bin").read_bytes()) != spec["base_output_sha256"]:
-        raise ArtworkError("the base build is not the recorded one")
-    inherited = json.loads((base / "derived_spec.json").read_text())["profiles"][spec["base_profile"]]
-    changes = [item for item in inherited["replacements"] if item["classification"] != "re-encoded"]
+    changes = base_changes(spec, original)
     for start, value in sorted(data.items()):
         old = original[start - BASE:start - BASE + len(value)]
         if old == value:
@@ -181,29 +197,31 @@ def rom_changes(spec: dict[str, Any], original: bytes, data: dict[int, bytes]) -
     return changes
 
 
-def build(spec: dict[str, Any], parent: Path) -> dict[str, Any]:
+def build(spec: dict[str, Any], parent: Path, artwork_files: dict[str, Path] | None = None) -> dict[str, Any]:
+    """artwork_files replaces a maze's tracked artwork, for example {"1": working .ora}."""
     semantic = rom_remapper.read_json(colors.SEMANTIC_SPEC)
     original, _, _ = rom_remapper.load_archive(semantic, colors.ARCHIVE)
     data, masks, sources = {}, {}, {}
     for key, item in spec["mazes"].items():
-        raw = (ROOT / item["artwork"]).read_bytes()
-        walls, bars = read_layers(raw, (spec["wall_layer"], spec["bar_layer"]))
+        path = (artwork_files or {}).get(key) or ROOT / item["artwork"]
+        raw = path.read_bytes()
+        walls, bars = read_layers(raw, (spec["wall_layer"], bar_layer(raw, spec)))
         data.update(maze_data(original, spec, int(key), walls, set(bars)))
         mask = masks[f"maze-{key}_walls.png"] = Image.new("L", (WIDTH, HEIGHT))
         for point in walls:
             mask.putpixel(point, 1)
         sources[f"maze-{key}"] = graphics.sha256(raw)
     changes = rom_changes(spec, original, data)
-    identity = graphics.sha256(json.dumps(changes, sort_keys=True).encode())
+    identity = rom_remapper.sha256_bytes(artwork.declared_image(spec, original, changes))
 
     for _, path in artwork.numbered_builds(parent, spec["build_prefix"]):
         audit = path / "build_audit.json"
-        if audit.exists() and json.loads(audit.read_text()).get("declared_changes_sha256") == identity:
+        if audit.exists() and json.loads(audit.read_text()).get("output_sha256") == identity:
             return {"output_directory": str(path), "status": "unchanged", **json.loads(audit.read_text())}
     now = datetime.now().astimezone()
     output = artwork.next_build(parent, spec["build_prefix"], now)
     extra = {"built_at": now.isoformat(timespec="seconds"), "base_build": spec["base_build"],
-             "declared_changes_sha256": identity, "artwork_file_sha256": sources,
+             "artwork_file_sha256": sources,
              "maze_data": {f"0x{start:04X}": len(value) for start, value in sorted(data.items())}}
     result = artwork.assemble({**spec, "spec_id": output.name}, changes, masks, extra, output, colors.ARCHIVE)
     artwork.record_history(result, extra["built_at"], "Maze artwork: " + ", ".join(f"maze {key}" for key in spec["mazes"]))
@@ -213,9 +231,12 @@ def build(spec: dict[str, Any], parent: Path) -> dict[str, Any]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--output-parent", type=Path, default=artwork.EXPERIMENTS)
+    parser.add_argument("--artwork", action="append", default=[], metavar="MAZE=FILE",
+                        help="use this .ora for a maze instead of the tracked one, e.g. 1=working.ora")
     args = parser.parse_args()
     try:
-        result = build(json.loads(SPEC.read_text()), args.output_parent.resolve())
+        files = {key: Path(value).resolve() for key, value in (item.split("=", 1) for item in args.artwork)}
+        result = build(json.loads(SPEC.read_text()), args.output_parent.resolve(), files)
     except (ArtworkError, colors.VariableRelocationError, artwork.shared.ExperimentError,
             rom_remapper.SemanticBuildError, OSError) as error:
         parser.exit(2, f"maze artwork error: {error}\n")

@@ -55,7 +55,8 @@ def portrait(stem: Path) -> Image.Image:
 def expected_screen(spec: dict, rom: bytes, art: export.BabyArt, level: int, state: str) -> dict:
     """Portrait pixel -> color index, straight from the artwork. Closed and earned parts included."""
     item = spec["mazes"][str((level - 1) % 3 + 1)]
-    walls, bars = builder.read_layers((ROOT / item["artwork"]).read_bytes(), (spec["wall_layer"], spec["bar_layer"]))
+    raw = (ROOT / item["artwork"]).read_bytes()
+    walls, bars = builder.read_layers(raw, (spec["wall_layer"], builder.bar_layer(raw, spec)))
     door = {p for p, rgb in walls.items() if rgb[0] > 200}
     wall, dots = builder.number(spec["wall_color"]), builder.number(spec["door_color"])
     pixels = {}

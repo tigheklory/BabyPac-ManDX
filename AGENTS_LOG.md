@@ -538,3 +538,22 @@ Append-only. Dates use America/New_York.
 - Existing builds were not renamed. `BUILD_HISTORY.md` lists them with their archive file times and hashes.
 - Repeating a build with identical art now reports the existing build as unchanged. The
   frightened-ghost numbering test was updated to the new names.
+
+## 2026-12-17 — Prompt 0032 part 1: reproducible distribution
+
+- Tighe's ghost and maze artwork is now tracked in `artwork/`: originals, approved corrections,
+  the palette and `provenance.json`. Working files were only read and are unchanged.
+- The maze document is rebuilt with only Tighe's walls, his trimmed bar layer and the black
+  background. The original-maze layer, ROM-derived guides, hidden color values under
+  transparent pixels and GIMP's embedded EXIF thumbnail are left out. The XCF stays local.
+- The ghost, frightened-ghost and maze builders now recompute their base changes from tracked
+  sources and check them by hash. Ignored builds are no longer needed. A simulated fresh
+  checkout with only the original archive reproduced `ghost-artwork-build-01`,
+  `frightened-ghosts-build-02` and `maze-artwork-build-02` byte for byte.
+- Added BPS patches and manifests for all eight builds, a stand-alone apply tool and user
+  instructions. Each patch was applied to the original archive and reproduced its build's ROM
+  files exactly. Patches carry only new bytes; moved bytes are copied from the user's ROM.
+- The first BPS decoder skipped metadata wrongly (`position += number()`); a round-trip check
+  caught it before any patch was written.
+- New numbered builds also write and verify their patches. Earlier builds were not renamed.
+- Rastan was not accessed. Nothing was installed. No original ROM was changed.

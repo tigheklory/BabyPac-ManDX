@@ -1,0 +1,22 @@
+{
+  "description": "Where Tighe's authored artwork is copied from, and what may be tracked. Paths are relative to the repository.",
+  "ghosts": [
+    {"from": "artifacts/graphics/0028-ghost-artwork/baby-pac-man/working-artwork/body_frame-1_pattern-54.png", "to": "artwork/ghosts/normal/original/body_frame-1_pattern-54.png", "note": "Tighe's original normal body frame 1"},
+    {"from": "artifacts/graphics/0028-ghost-artwork/baby-pac-man/working-artwork/body_frame-2_pattern-58.png", "to": "artwork/ghosts/normal/original/body_frame-2_pattern-58.png", "note": "Tighe's original normal body frame 2"},
+    {"from": "artifacts/semantic/experiments/ghost-artwork-build-01/corrected-artwork/body_frame-1_pattern-54.png", "to": "artwork/ghosts/normal/corrected/body_frame-1_pattern-54.png", "note": "Approved correction: faint pixels cleared"},
+    {"from": "artifacts/semantic/experiments/ghost-artwork-build-01/corrected-artwork/body_frame-2_pattern-58.png", "to": "artwork/ghosts/normal/corrected/body_frame-2_pattern-58.png", "note": "Approved correction: moved right one pixel"},
+    {"from": "artifacts/graphics/0028-ghost-artwork/baby-pac-man/working-artwork/body_frame-1_pattern-54-frightened.png", "to": "artwork/ghosts/frightened/original/body_frame-1_pattern-54-frightened.png", "note": "Tighe's original frightened frame 1, saved in the 0028 folder"},
+    {"from": "artifacts/graphics/0028-ghost-artwork/baby-pac-man/working-artwork/body_frame-2_pattern-58-frightened.png", "to": "artwork/ghosts/frightened/original/body_frame-2_pattern-58-frightened.png", "note": "Tighe's original frightened frame 2, saved in the 0028 folder"},
+    {"from": "artifacts/graphics/frightened-ghost-artwork/frightened_frame-1.png", "to": "artwork/ghosts/frightened/corrected/frightened_frame-1.png", "note": "Approved corrected copy used by frightened-ghosts-build-02"},
+    {"from": "artifacts/graphics/frightened-ghost-artwork/frightened_frame-2.png", "to": "artwork/ghosts/frightened/corrected/frightened_frame-2.png", "note": "Approved corrected copy used by frightened-ghosts-build-02"}
+  ],
+  "mazes": [
+    {"from": "artifacts/graphics/0031-maze-artwork/working-artwork/maze-1_EDIT_layers_tighe.ora", "to": "artwork/mazes/maze-1/maze-1_tighe.ora", "walls_png": "artwork/mazes/maze-1/maze-1_walls.png"}
+  ],
+  "maze_layers": {
+    "kept": {"Tighe's Walls": "Tighe's Walls", "guide side-tunnel bars": "Tighe's side-tunnel bars", "black background": "black background"},
+    "never_tracked": ["EDIT walls", "guide navigation", "guide KEEP CLEAR (hide before export)", "guide energizers", "guide pellets"],
+    "reason": "EDIT walls is the original Bally maze and the guides are drawn from ROM data. The complete working file stays in local artifacts."
+  },
+  "palette": {"from": "artifacts/graphics/0031-maze-artwork/tile-sheets/tms9928a_palette.gpl", "to": "artwork/palette/tms9928a_palette.gpl"}
+}
