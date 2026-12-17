@@ -613,3 +613,35 @@ Append-only. Dates use America/New_York.
   not a claim that the AI behaves correctly, and the overlay has not been seen on screen.
 - `tools/ai/analyze_namco_trace.py` and `tests/test_namco_trace.py` (6 tests); whole suite OK.
 - No AI or ROM change. Rastan was not accessed. Nothing was installed or pushed.
+
+## 2026-12-17 — Prompt 0034 follow-up: Tighe's first traced session and house-exit order
+
+- Tighe played `namco-ai-build-01` with the 0034 trace (session `…_2026-12-17_134911`, 62 s, 448
+  decisions, 3 markers). The analyzer found 0 implementation differences, 2 schedule restarts
+  (game start, player put back) and phase changes at their limits. Tighe judged Binky correct:
+  he goes to the upper-right corner in scatter, then targets Baby Pac-Man.
+- Tighe noted the house-exit order differs from Pac-Man. Trace (runtime observation): Binky,
+  Sly, Pippy, Dinky, about 1.4-1.6 s apart. The unmodified original ROM in MAME (automatic
+  player) also releases ghost 0, then 1 (Sly), then 2, then 3. The order is Bally's and was not
+  changed by 0032. Pac-Man's order is Blinky, Pinky, Inky, Clyde. No change made; awaiting
+  Tighe's decision.
+
+## 2026-12-17 — Prompt 0034 follow-up: Pac-Man house order (`namco-ai-build-02_2026-12-17_1401`)
+
+- Tighe asked for Pac-Man's exit order. Bally's release chain (`$BBFA`, `$AE65`, `$B243`, `$B62B`;
+  disassembly conclusion) releases slots 0-3 in turn by the video counter, so build 02 assigns
+  Binky, Pippy, Dinky, Sly to slots 0-3 instead of changing Bally's code.
+- The AI source takes its slot symbols from the spec. The 0032 spec rebuilds build 01 unchanged.
+  `specs/ai/0034_namco_house_order.json` adds slot colors, and the builder regenerates the 0026
+  color operands for them. Changes from build 01: 9 color operands, the scatter table, 5 AI
+  operands and 1 checksum byte.
+- `baby_namco.slots_for_build` reads a build's slots from its listing. The validator, trace,
+  launcher (`--build`, `tools/ai/namco_build_info.py`) and analyzer use it. The analyzer now
+  reports house-exit order.
+- The first launcher edit was refused by a safety check that could not parse its shell quoting.
+  It deleted nothing; the launcher was rewritten as a whole file with a Python helper instead.
+- MAME validation: 1,177 matches, 0 mismatches, 0 missed interrupts, longest interrupt 9,205
+  cycles. Headless 16,000-frame trace: every restart released Binky, Pippy, Dinky, Sly in order,
+  colors correct, 0 implementation differences.
+- Still Bally's: release timing (no dot counters) and the starting sides (Dinky right, Sly
+  left, the mirror of Pac-Man). Not played by Tighe; no cabinet test. Nothing pushed.

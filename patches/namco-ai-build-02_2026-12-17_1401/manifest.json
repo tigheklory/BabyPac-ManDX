@@ -1,0 +1,97 @@
+{
+  "build": "namco-ai-build-02_2026-12-17_1401",
+  "built": "2026-12-17 14:01",
+  "description": "Namco ghost AI, Pac-Man house order (Binky, Pippy, Dinky, Sly), on maze-artwork-build-02",
+  "format": "BPS (byuu). Every input and result is also checked by SHA-256.",
+  "original_set": [
+    {
+      "socket": "MPU U2",
+      "filename": "891-u2.732",
+      "size": 4096,
+      "sha256": "18208e4c9a72bd24d5922bb3f7cf1d7330eadb76da9d05b48b66423e1ecae954"
+    },
+    {
+      "socket": "MPU U6",
+      "filename": "891-u6.732",
+      "size": 4096,
+      "sha256": "878a53d418a33d998c75d921c2ca8ab938bd0bb1715743838de0890854df7ac2"
+    },
+    {
+      "socket": "Vidiot U9",
+      "filename": "891-16-u09.764",
+      "size": 8192,
+      "sha256": "b80e79a5661d4cef39d6956d216b47646814a79d0e1aff111033681b91cc9810"
+    },
+    {
+      "socket": "Vidiot U10",
+      "filename": "891-11-u10.764",
+      "size": 8192,
+      "sha256": "ec0986073df17adcb9a38a77a9d5e7a8294def9b0144adaa14942335a145e379"
+    },
+    {
+      "socket": "Vidiot U11",
+      "filename": "891-05-u11.764",
+      "size": 8192,
+      "sha256": "dbf6327e882b3c764225c09fa4ab1f5a783ab7cda87da0eba0f2be8e3d0a9852"
+    },
+    {
+      "socket": "Vidiot U12",
+      "filename": "891-06-u12.764",
+      "size": 8192,
+      "sha256": "3addad9cbcdc90534633bb4c18bd84795d370b4b5451166d448037f0663e04dc"
+    },
+    {
+      "socket": "Vidiot U29",
+      "filename": "891-12-u29.764",
+      "size": 8192,
+      "sha256": "8cc9631dfd97bae0f83dedc64a2b9d68cbc81e121b97ef1ae42de27545602f2d"
+    }
+  ],
+  "patched": [
+    {
+      "socket": "Vidiot U9",
+      "filename": "891-16-u09.764",
+      "patch": "891-16-u09.764.bps",
+      "eprom": "8 KiB (2764 type, as the original)",
+      "original_sha256": "b80e79a5661d4cef39d6956d216b47646814a79d0e1aff111033681b91cc9810",
+      "patched_sha256": "089f5f7d9da48bbd4317189dbf83a1cb4e62723d45a3b6518cd4c5246e2f0505",
+      "patch_sha256": "0c5386364833e24a2e006c325b5be23b60ac64630e113e333a6d360e07f3b73d",
+      "bytes_changed": 25
+    },
+    {
+      "socket": "Vidiot U10",
+      "filename": "891-11-u10.764",
+      "patch": "891-11-u10.764.bps",
+      "eprom": "8 KiB (2764 type, as the original)",
+      "original_sha256": "ec0986073df17adcb9a38a77a9d5e7a8294def9b0144adaa14942335a145e379",
+      "patched_sha256": "927e5686954f1221258c03a4d0f297abe487bebc9653fb250a024bd9b8da28a1",
+      "patch_sha256": "baaf7c77f0b95114a7bb5ae47e9ae3ebbb4e6f2ce77ce7573248f11448205519",
+      "bytes_changed": 873
+    },
+    {
+      "socket": "Vidiot U11",
+      "filename": "891-05-u11.764",
+      "patch": "891-05-u11.764.bps",
+      "eprom": "8 KiB (2764 type, as the original)",
+      "original_sha256": "dbf6327e882b3c764225c09fa4ab1f5a783ab7cda87da0eba0f2be8e3d0a9852",
+      "patched_sha256": "0ce4e5a2e0d3733e015713c35aff0d1c0acf3c63dc5884eb51d3c5b453f50bac",
+      "patch_sha256": "5247e4e8275c082c175b8c2c36eeca73f2e7a0c8bbf27929712765489e122dcc",
+      "bytes_changed": 1088
+    },
+    {
+      "socket": "Vidiot U12",
+      "filename": "891-06-u12.764",
+      "patch": "891-06-u12.764.bps",
+      "eprom": "8 KiB (2764 type, as the original)",
+      "original_sha256": "3addad9cbcdc90534633bb4c18bd84795d370b4b5451166d448037f0663e04dc",
+      "patched_sha256": "ce62956d8c8772ce8b661f32a4ded22845c24371e4466c1d71359e1406102625",
+      "patch_sha256": "5749bc3323451b535cabbca47c3e18df4e041f0c993e42098e71b11b8da5b951",
+      "bytes_changed": 136
+    }
+  ],
+  "unchanged": [
+    "891-u2.732",
+    "891-u6.732",
+    "891-12-u29.764"
+  ]
+}

@@ -79,3 +79,7 @@ Prompt `0034`, appended 2026-12-17: `tools/mame/play_namco_diagnostic.sh` plays
 `namco-ai-build-01_2026-12-17_1008` normally in MAME while `tools/mame/namco_live_trace.lua`
 records the AI's actual MC6809 results; `tools/ai/analyze_namco_trace.py` checks a session.
 Smoke tests only; Tighe's traced session and its analysis are pending, and the AI is unchanged.
+
+Appended 2026-12-17: `namco-ai-build-02_2026-12-17_1401` is build 01's AI with the ghosts
+assigned to Bally's release slots in Pac-Man's order (Binky, Pippy, Dinky, Sly). It was
+validated in MAME and awaits Tighe's manual test.

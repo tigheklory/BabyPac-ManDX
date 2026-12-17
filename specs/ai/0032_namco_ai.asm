@@ -15,6 +15,10 @@ PHASE    equ   $6027       ; 0..7: even scatter, odd chase, 7 chase for good
 REV      equ   $6028       ; pending reversals, bit g for ghost g
 LASTF    equ   $6029       ; video IRQ counter seen by the previous frame hook
 VDP_READ equ   $BC5B
+; Which actor slot plays which Namco personality comes from the build spec ("defines"):
+; G_SLY (Clyde), G_PIP (Pinky) and G_DIN (Inky); Binky (Blinky) is always slot 0. SC<n>C and
+; SC<n>R are slot n's scatter corner. Prompt 0032: Sly 1, Pippy 2, Dinky 3.
+SLYPOS   equ   $17+4*G_SLY ; Sly's native Y, X
 
 ;; block FRAME
 ; Replaces "LDA #$01 / JSR $BC5B" at $AA81, run once per frame while the maze is played.
@@ -242,11 +246,11 @@ NDONE   ldx   #COMMITS
 TARGET  lda   PHASE
         bita  #$01
         beq   TSCAT
-        cmpb  #1
+        cmpb  #G_SLY
         beq   TSLY
-        cmpb  #2
+        cmpb  #G_PIP
         beq   TPIP
-        cmpb  #3
+        cmpb  #G_DIN
         beq   TDIN
         clra               ; Binky: the player's tile
         jmp   AHEAD
@@ -266,7 +270,7 @@ TDIN    lda   #2           ; Dinky: two ahead, doubled, minus Binky
         subb  1,s
         leas  4,s
         rts
-TSLY    ldd   $1B,u        ; Sly: the player, unless nearer than 8 tiles
+TSLY    ldd   SLYPOS,u     ; Sly: the player, unless nearer than 8 tiles
         jsr   TILEOF
         pshs  d
         clra
@@ -278,7 +282,7 @@ TSLY    ldd   $1B,u        ; Sly: the player, unless nearer than 8 tiles
         puls  d
         leas  2,s
         bhs   TRET
-        ldb   #1
+        ldb   #G_SLY
 TSCAT   ldx   #SCATTER
         aslb
         ldd   b,x
@@ -380,8 +384,9 @@ DIRTAB  fcb   $10,4,1,0
 GTAB    fcb   $08,$10,$04,$20,$02,$40,$01,$80
 
 ;; block SCATTER
-; Scatter targets (col, row): Binky top right, Sly bottom left, Pippy top left, Dinky bottom right.
-SCATTER fcb   21,-3,0,28,2,-3,23,28
+; Scatter targets (col, row) by slot: Binky top right, Sly bottom left, Pippy top left,
+; Dinky bottom right.
+SCATTER fcb   SC0C,SC0R,SC1C,SC1R,SC2C,SC2R,SC3C,SC3R
 
 ;; block LIMITS
 ; Seconds at which each phase ends (x60 frames), from Pac-Man's level tables: level 1,

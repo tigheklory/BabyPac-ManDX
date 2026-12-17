@@ -21,7 +21,13 @@ local input = machine.input
 local st = cpu.state
 
 local CLOCK = 3579545 / 4
+-- Ghost name per actor slot. The launcher passes the build's own assignment; without it, the
+-- Prompt 0032 slots (namco-ai-build-01).
 local NAMES = {[0] = "Binky", "Sly", "Pippy", "Dinky"}
+if os.getenv("BPDX_GHOST_NAMES") then
+    local i = 0
+    for name in os.getenv("BPDX_GHOST_NAMES"):gmatch("[^,]+") do NAMES[i] = name i = i + 1 end
+end
 local DIRS = {[0x10] = "R", [0x40] = "D", [0x20] = "L", [0x80] = "U", [0] = "-"}
 local MAZES = {[0x8028] = 1, [0x802A] = 2, [0x802C] = 3}
 local COLORS = {[0] = "transparent", "black", "medium green", "light green", "dark blue",
@@ -337,7 +343,7 @@ local function draw_overlay(s)
         local r = s.ghosts[g + 1]
         local t = d and d.target and string.format("(%d,%d)", d.target[1], d.target[2]) or "-"
         local extra = ""
-        if g == 1 and d and d.sly_d2 then
+        if NAMES[g] == "Sly" and d and d.sly_d2 then
             extra = string.format(" d2=%d %s", d.sly_d2, d.sly_d2 < 64 and "RETREAT" or "chase")
         end
         lines[#lines + 1] = string.format("%-5s %s tgt %s at (%d,%d)%s", NAMES[g], DIRS[r.dir] or "?",
@@ -353,7 +359,7 @@ local function write_session(extra)
     local f = assert(io.open(dir .. "/session.json", "w"))
     local info = {prompt = "0034", build = os.getenv("BPDX_BUILD"), rom_sha256 = os.getenv("BPDX_ROM_SHA256"),
         mame = emu.app_version(), system = emu.romname(), started_utc = session_start,
-        mark_key = MARK, overlay_key = OVERLAY, key_check = key_check, taps = #keep.taps}
+        mark_key = MARK, overlay_key = OVERLAY, ghost_names = {NAMES[0], NAMES[1], NAMES[2], NAMES[3]}, key_check = key_check, taps = #keep.taps}
     for k, v in pairs(extra or {}) do info[k] = v end
     f:write(enc(info), "\n")
     f:close()

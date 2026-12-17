@@ -80,3 +80,6 @@ Prompt `0032` status, appended: both parts completed and committed separately; t
 Prompt `0034` was supplied by Tighe and recorded above. It states that it supersedes the
 diagnostic approach of Prompt `0033`. The text of `0033` was not received in this session, so
 no `0033` row is written here; ID `0033` is Tighe's and must not be reused.
+
+Prompt `0034` follow-up, appended: at Tighe's request, `namco-ai-build-02_2026-12-17_1401`
+releases the ghosts in Pac-Man's order. No new prompt ID was supplied or allocated.

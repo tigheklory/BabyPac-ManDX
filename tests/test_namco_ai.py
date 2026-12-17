@@ -132,7 +132,7 @@ class BuildLayout(unittest.TestCase):
     def test_blocks_fit_and_stay_inside_declared_areas(self):
         import build_namco_ai as builder
         spec = json.loads(builder.SPEC.read_text())
-        data, placed, _ = builder.layout(spec, (ROOT / spec["source"]).read_text())
+        data, placed, _ = builder.layout(spec, builder.source_text(spec))
         areas = [(int(s["start"], 16), int(s["end"], 16) + 1) for s in spec["stubs"] + spec["eyes_stubs"]]
         hook = int(spec["hook"]["address"], 16)
         for address in data:
@@ -141,9 +141,45 @@ class BuildLayout(unittest.TestCase):
 
     def test_assembly_constants_match_the_reference(self):
         source = (ROOT / "specs/ai/0032_namco_ai.asm").read_text()
-        self.assertIn("SCATTER fcb   21,-3,0,28,2,-3,23,28", source)
+        self.assertIn("SCATTER fcb   SC0C,SC0R,SC1C,SC1R,SC2C,SC2R,SC3C,SC3R", source)
+        for name, slots in (("0032_namco_ai.json", baby.PERSONALITY), ("0034_namco_house_order.json", baby.HOUSE_ORDER)):
+            d = json.loads((ROOT / "specs/ai" / name).read_text())["defines"]
+            symbol = {"clyde": "G_SLY", "pinky": "G_PIP", "inky": "G_DIN"}
+            for g, personality in slots.items():
+                if g:
+                    self.assertEqual(d[symbol[personality]], g, name)
+                self.assertEqual((d[f"SC{g}C"], d[f"SC{g}R"]), baby.CORNER[personality], name)
         self.assertIn("LIMITS  fcb   7,27,34,54,59,79,84,0", source)
         self.assertIn("fcb   5,25,30,50,55,0", source)
+
+
+class HouseOrder(unittest.TestCase):
+    """Follow-up to Prompt 0034: Bally releases slots 0, 1, 2, 3 in turn, so the slots carry
+    Pac-Man's order Blinky, Pinky, Inky, Clyde, each with its 0026 color."""
+
+    def test_slots_and_colors(self):
+        spec = json.loads((ROOT / "specs/ai/0034_namco_house_order.json").read_text())
+        colors = {"blinky": "0x08", "clyde": "0x0A", "pinky": "0x0D", "inky": "0x07"}
+        for g, personality in baby.HOUSE_ORDER.items():
+            slot = spec["slot_colors"][str(g)]
+            self.assertEqual(slot["name"], baby.NAME[personality])
+            self.assertEqual(slot["color"], colors[personality])
+
+    def test_sly_in_slot_three_retreats_from_his_own_position(self):
+        ram = bytearray(0x40)
+        ram[0x04], ram[0x06], ram[0x07] = 0x10, 100, 120
+        ram[0x23], ram[0x24] = 100, 176          # slot 3: 7 tiles away, retreats
+        ram[0x1B], ram[0x1C] = 100, 248          # slot 1 far away: must not matter
+        found = baby.targets(bytes(ram), True, baby.HOUSE_ORDER)
+        self.assertEqual(found[3], baby.CORNER["clyde"])
+        self.assertEqual(found[1], baby.targets(bytes(ram), True)[2])  # Pinky's target, now slot 1
+
+    def test_slots_are_read_from_the_build_listing(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(baby.slots_for_build(Path(folder)), baby.PERSONALITY)
+            (Path(folder) / "namco_ai.lst").write_text("  G_SLY    equ   3\n  G_PIP    equ   1\n  G_DIN    equ   2\n")
+            self.assertEqual(baby.slots_for_build(Path(folder)), baby.HOUSE_ORDER)
 
 
 if __name__ == "__main__":

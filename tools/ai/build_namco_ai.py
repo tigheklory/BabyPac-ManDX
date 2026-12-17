@@ -52,6 +52,12 @@ def assemble(text: str) -> tuple[dict[int, int], str]:
         return data, lst.read_text()
 
 
+def source_text(spec: dict) -> str:
+    """The assembly source with the spec's slot and corner symbols in front of its header."""
+    defines = "".join(f"{name:<8} equ   {value}\n" for name, value in spec.get("defines", {}).items())
+    return defines + (ROOT / spec["source"]).read_text()
+
+
 def layout(spec: dict, source: str, eyes_only: bool = False) -> tuple[dict[int, int], dict[str, str], str]:
     """Pack blocks into areas (largest first) and assemble everything at its final address.
 
@@ -97,7 +103,7 @@ def layout(spec: dict, source: str, eyes_only: bool = False) -> tuple[dict[int, 
 
 
 def ai_changes(spec: dict, original: bytes, base: bytes, eyes_only: bool = False) -> tuple[list[dict], dict, str]:
-    data, placed, listing = layout(spec, (ROOT / spec["source"]).read_text(), eyes_only)
+    data, placed, listing = layout(spec, source_text(spec), eyes_only)
     regions = [(number(s["start"]), number(s["end"]) + 1) for s in spec["eyes_stubs"]]
     if not eyes_only:
         regions += [(number(s["start"]), number(s["end"]) + 1) for s in spec["stubs"]]
@@ -123,14 +129,32 @@ def ai_changes(spec: dict, original: bytes, base: bytes, eyes_only: bool = False
                  "start": f"0x{start:04X}", "end_exclusive": f"0x{end:04X}"}
         changes.append({"id": f"namco_ai_{start:04x}", "semantic_symbol": f"NAMCO_AI_{start:04X}",
                         "classification": "modified", "feature_id": spec["feature_id"],
-                        "rationale": "Prompt 0032 Namco ghost AI, in reclaimed or superseded bytes.",
+                        "rationale": f"{spec.get('prompt', 'Prompt 0032')} Namco ghost AI, in reclaimed or superseded bytes.",
                         "original": place, "destination": place,
                         "expected_hex": original[start - BASE:end - BASE].hex(), "source": {"kind": "inline_hex", "hex": value.hex()}})
     return changes, placed, listing
 
 
-def build(parent: Path, eyes_only: bool = False) -> dict:
-    spec = json.loads(SPEC.read_text())
+def recolor(spec: dict, original: bytes, base_changes: list[dict]) -> list[dict]:
+    """Give each slot the color of the personality it now plays: the 0026 color operands are
+    regenerated from the 0026 spec with the slot colors from this spec."""
+    if "slot_colors" not in spec:
+        return base_changes
+    source = rom_remapper.read_json(colors.SPEC)
+    ghosts = []
+    for ghost in source["ghosts"]:
+        slot = spec["slot_colors"][str(ghost["index"])]
+        ghosts.append({**ghost, "name": slot["name"], "color": slot["color"]})
+    regenerated = colors.replacements({**source, "ghosts": ghosts, "feature_id": spec["feature_id"]}, original)
+    operands = {number(g[state]) for g in source["ghosts"] for state in ("spawn", "after_fright", "respawn")}
+    kept = [c for c in base_changes if number(c["original"]["start"]) not in operands]
+    if len(base_changes) - len(kept) != 6:
+        raise ArtworkError("the base build does not hold exactly the six 0026 color changes")
+    return kept + regenerated
+
+
+def build(parent: Path, eyes_only: bool = False, spec_path: Path = SPEC) -> dict:
+    spec = json.loads(spec_path.read_text())
     if eyes_only:
         spec = {**spec, "build_prefix": "eyes-dedup-check-", "profile": "eyes_dedup_check"}
     mazes = json.loads(maze.SPEC.read_text())
@@ -140,6 +164,9 @@ def build(parent: Path, eyes_only: bool = False) -> dict:
     base = artwork.declared_image(spec, original, base_changes)
     if rom_remapper.sha256_bytes(base) != spec["base_output_sha256"]:
         raise ArtworkError("the recomputed base is not maze-artwork-build-02")
+    if not eyes_only:
+        base_changes = recolor(spec, original, base_changes)
+        base = artwork.declared_image(spec, original, base_changes)
     changes, placed, listing = ai_changes(spec, original, base, eyes_only)
     for item in changes:  # the AI areas must still hold the base build's bytes
         start = number(item["original"]["start"])
@@ -157,7 +184,7 @@ def build(parent: Path, eyes_only: bool = False) -> dict:
     result = artwork.assemble({**spec, "spec_id": output.name}, changes, {}, extra, output, colors.ARCHIVE)
     (output / "namco_ai.lst").write_text(listing)
     if not eyes_only:
-        artwork.record_history(result, extra["built_at"], "Namco ghost AI on maze-artwork-build-02")
+        artwork.record_history(result, extra["built_at"], spec.get("history_note", "Namco ghost AI on maze-artwork-build-02"))
     return result
 
 
@@ -173,17 +200,18 @@ def maze_data(spec: dict, original: bytes) -> dict[int, bytes]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--output-parent", type=Path, default=artwork.EXPERIMENTS)
+    parser.add_argument("--spec", type=Path, default=SPEC, help="build spec (default: Prompt 0032)")
     parser.add_argument("--layout-only", action="store_true", help="assemble and report placement without building")
     parser.add_argument("--eyes-only", action="store_true",
                         help="build only the shared eyes routine, for the equivalence replay (not a release)")
     args = parser.parse_args()
     try:
         if args.layout_only:
-            spec = json.loads(SPEC.read_text())
-            _, placed, listing = layout(spec, (ROOT / spec["source"]).read_text())
+            spec = json.loads(args.spec.read_text())
+            _, placed, listing = layout(spec, source_text(spec))
             print(json.dumps(placed, indent=2))
             return 0
-        result = build(args.output_parent.resolve(), args.eyes_only)
+        result = build(args.output_parent.resolve(), args.eyes_only, args.spec.resolve())
     except (ArtworkError, OSError, colors.VariableRelocationError, artwork.shared.ExperimentError,
             rom_remapper.SemanticBuildError) as error:
         parser.exit(2, f"namco ai error: {error}\n")

@@ -21,6 +21,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/ai"))
+import baby_namco as ref  # noqa: E402
 import compare_namco_runtime as compare  # noqa: E402
 
 MAME = ROOT / "tools/mame"
@@ -57,14 +58,15 @@ def main() -> None:
     audit = json.loads((build / "build_audit.json").read_text())
     namco = audit["placement"]["NAMCO"].split("$")[1]
     image = compare.rom()
-    report = {"build": build.name, "runs": {}}
+    slots = ref.slots_for_build(build)
+    report = {"build": build.name, "slots": {str(g): p for g, p in slots.items()}, "runs": {}}
     with tempfile.TemporaryDirectory(prefix="bpdx0032-") as directory, concurrent.futures.ThreadPoolExecutor(4) as pool:
         work = Path(directory)
         jobs = {name: pool.submit(run, name, settings, build / "mame-roms", namco, work) for name, settings in RUNS.items()}
         interrupts, decisions = [], []
         for name, job in jobs.items():
             folder = job.result()
-            result = {**compare.decisions(folder, image), "schedule": compare.schedule(folder)}
+            result = {**compare.decisions(folder, image, slots), "schedule": compare.schedule(folder)}
             frames = (folder / "frames.bin").read_bytes()
             snaps = [frames[i:i + compare.SNAP] for i in range(0, len(frames), compare.SNAP)][600:]
             steps = [(b[0x02] - a[0x02]) & 0xFF for a, b in zip(snaps, snaps[1:]) if a[0x2A] & 0x40 and b[0x2A] & 0x40]

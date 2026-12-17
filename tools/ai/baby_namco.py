@@ -12,18 +12,43 @@ original Pac-Man decisions recorded in MAME, and adds only the documented adapta
   With no legal way except back, the ghost reverses (Pac-Man's maze has no such dead end).
 - Scatter corners placed as in Pac-Man relative to the maze: Binky (21, -3), Sly (0, 28),
   Pippy (2, -3), Dinky (23, 28) in (col, row).
-- Identity: Binky = Blinky (record 0), Sly = Clyde (1), Pippy = Pinky (2), Dinky = Inky (3).
+- Identity: Binky = Blinky (record 0), Sly = Clyde (1), Pippy = Pinky (2), Dinky = Inky (3) in
+  namco-ai-build-01 (Prompt 0032). From namco-ai-build-02 the slots follow Bally's release order
+  so the ghosts leave in Pac-Man's order: Binky 0, Pippy 1, Dinky 2, Sly 3. A build's listing
+  records its assignment (slots_for_build).
 """
 
 from __future__ import annotations
+
+import re
+from pathlib import Path
 
 import namco_reference as namco
 
 NATIVE = {0x10: namco.RIGHT, 0x40: namco.DOWN, 0x20: namco.LEFT, 0x80: namco.UP}
 BIT = {value: key for key, value in NATIVE.items()}
 ROUTE_OFFSET = {0x80: 2, 0x40: 3, 0x10: 4, 0x20: 5}  # $BCBB
-SCATTER = {0: (21, -3), 1: (0, 28), 2: (2, -3), 3: (23, 28)}
-PERSONALITY = {0: "blinky", 1: "clyde", 2: "pinky", 3: "inky"}
+CORNER = {"blinky": (21, -3), "clyde": (0, 28), "pinky": (2, -3), "inky": (23, 28)}
+PERSONALITY = {0: "blinky", 1: "clyde", 2: "pinky", 3: "inky"}            # Prompt 0032 slots
+HOUSE_ORDER = {0: "blinky", 1: "pinky", 2: "inky", 3: "clyde"}           # Pac-Man release order
+NAME = {"blinky": "Binky", "clyde": "Sly", "pinky": "Pippy", "inky": "Dinky"}
+SCATTER = {g: CORNER[p] for g, p in PERSONALITY.items()}
+
+
+def slots_for_build(build: Path) -> dict[int, str]:
+    """Slot -> personality, from the G_SLY/G_PIP/G_DIN symbols in the build's own listing.
+    Listings without them (namco-ai-build-01) use the Prompt 0032 slots."""
+    listing = build / "namco_ai.lst"
+    found = {}
+    if listing.exists():
+        for symbol, value in re.findall(r"\b(G_SLY|G_PIP|G_DIN)\s+equ\s+(\d+)", listing.read_text()):
+            found[{"G_SLY": "clyde", "G_PIP": "pinky", "G_DIN": "inky"}[symbol]] = int(value)
+    if not found:
+        return dict(PERSONALITY)
+    slots = {0: "blinky"} | {slot: personality for personality, slot in found.items()}
+    if sorted(slots) != [0, 1, 2, 3]:
+        raise ValueError(f"{listing}: incomplete slot assignment {slots}")
+    return slots
 LIMITS = {1: [7, 27, 34, 54, 59, 79, 84], 2: [7, 27, 34, 54, 59], 5: [5, 25, 30, 50, 55]}
 
 
@@ -41,18 +66,20 @@ def decode(pair: tuple[int, int]) -> tuple[int, int]:
     return 0x40 - pair[1] if pair[1] < 0xC0 else 0x40 - (pair[1] - 256), signed((pair[0] - 0x40) & 0xFF)
 
 
-def targets(ram: bytes, chase: bool) -> dict[int, tuple[int, int]]:
-    """(col, row) per ghost from a RAM image of $6000 upward."""
+def targets(ram: bytes, chase: bool, slots: dict[int, str] | None = None) -> dict[int, tuple[int, int]]:
+    """(col, row) per ghost slot from a RAM image of $6000 upward."""
+    slots = slots or PERSONALITY
+    clyde = next(g for g, p in slots.items() if p == "clyde")
     player = encode(*tile(ram[0x06], ram[0x07]))
     vector = namco.VECTORS.get(NATIVE.get(ram[0x04], -1), (0, 0))
     binky = encode(*tile(ram[0x17], ram[0x18]))
-    sly = encode(*tile(ram[0x1B], ram[0x1C]))
+    sly = encode(*tile(ram[0x17 + 4 * clyde], ram[0x18 + 4 * clyde]))
     found = namco.targets(player, vector, binky, sly, chase)
-    result = {g: decode(found[PERSONALITY[g]]) for g in range(4)}
+    result = {g: decode(found[slots[g]]) for g in range(4)}
     for g in range(4):
-        scatter = not chase or (g == 1 and namco.distance(player, sly) < namco.CLYDE_NEAR)
+        scatter = not chase or (g == clyde and namco.distance(player, sly) < namco.CLYDE_NEAR)
         if scatter:
-            result[g] = SCATTER[g]
+            result[g] = CORNER[slots[g]]
     return result
 
 

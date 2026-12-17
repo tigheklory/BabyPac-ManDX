@@ -31,7 +31,8 @@ def rom() -> bytes:
         return b"".join(package.read(name) for name in spec["baby_pac_man"]["members"])
 
 
-def decisions(folder: Path, image: bytes) -> dict:
+def decisions(folder: Path, image: bytes, slots: dict[int, str] | None = None) -> dict:
+    slots = slots or ref.PERSONALITY
     data = (folder / "decisions.bin").read_bytes()
     navigation = {m: baby_maze.decode(image, m).addresses["navigation"] for m in (1, 2, 3)}
     counts, problems, notes = collections.Counter(), [], collections.Counter()
@@ -52,7 +53,7 @@ def decisions(folder: Path, image: bytes) -> dict:
         start = navigation[maze] - 0x8000 + old * 10
         record = image[start:start + 10]
         chase = bool(ram[0x27] & 1)
-        target = ref.targets(ram, chase)[g]
+        target = ref.targets(ram, chase, slots)[g]
         want = ref.decide(record, ram[0x0F], ram[0x17 + 4 * g], ram[0x18 + 4 * g], previous, target)
         got = (node, ram[0x15 + 4 * g])
         key = f"maze {maze} ghost {g} {'chase' if chase else 'scatter'}"
@@ -65,9 +66,9 @@ def decisions(folder: Path, image: bytes) -> dict:
         here = ref.tile(ram[0x17 + 4 * g], ram[0x18 + 4 * g])
         if not (0 <= target[0] <= 23 and 0 <= target[1] <= 27):
             notes["target off the maze"] += 1
-        if ram[4] == 0x80 and g in (2, 3) and chase:
+        if ram[4] == 0x80 and slots[g] in ("pinky", "inky") and chase:
             notes["player facing up, Pippy or Dinky chasing (up error)"] += 1
-        if g == 1 and chase:
+        if slots[g] == "clyde" and chase:
             near = namco.distance(ref.encode(*ref.tile(ram[6], ram[7])), ref.encode(*here)) < 64
             notes["Sly near the player (retreats)" if near else "Sly far from the player (chases)"] += 1
         ways = [b for b, o in ref.ROUTE_OFFSET.items() if record[o + ram[0x0F]] and b != {0x10: 0x20, 0x20: 0x10, 0x40: 0x80, 0x80: 0x40}.get(previous)]

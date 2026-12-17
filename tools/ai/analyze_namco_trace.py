@@ -29,10 +29,24 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import baby_namco  # noqa: E402
 
+BRANCH = {"Binky": "Binky: player tile", "Sly": "Sly: distance check", "Pippy": "Pippy: 4 ahead",
+          "Dinky": "Dinky: 2 ahead x2 - Binky"}
+COLOR = {"Binky": 8, "Sly": 10, "Pippy": 13, "Dinky": 7}  # 0026 colors, which follow the ghost
+NAMCO_NAME = {"Binky": "blinky", "Sly": "clyde", "Pippy": "pinky", "Dinky": "inky"}
+# Slot -> name. namco-ai-build-01 (Prompt 0032) uses these; a session records its own build's.
 NAMES = ["Binky", "Sly", "Pippy", "Dinky"]
-PERSONALITY = {0: "Binky: player tile", 1: "Sly: distance check", 2: "Pippy: 4 ahead",
-               3: "Dinky: 2 ahead x2 - Binky"}
-EXPECTED_COLOR = {0: 8, 1: 10, 2: 13, 3: 7}  # 0026 assignments carried into the 0032 build
+PERSONALITY = {g: BRANCH[n] for g, n in enumerate(NAMES)}
+EXPECTED_COLOR = {g: COLOR[n] for g, n in enumerate(NAMES)}
+SLOTS = {g: NAMCO_NAME[n] for g, n in enumerate(NAMES)}
+
+
+def configure(names: list[str]) -> None:
+    """Use a session's slot assignment for every check."""
+    global NAMES, PERSONALITY, EXPECTED_COLOR, SLOTS
+    NAMES = list(names)
+    PERSONALITY = {g: BRANCH[n] for g, n in enumerate(NAMES)}
+    EXPECTED_COLOR = {g: COLOR[n] for g, n in enumerate(NAMES)}
+    SLOTS = {g: NAMCO_NAME[n] for g, n in enumerate(NAMES)}
 COLOR_NAMES = ["transparent", "black", "medium green", "light green", "dark blue", "light blue",
                "dark red", "cyan", "medium red", "light red", "dark yellow", "light yellow",
                "dark green", "magenta", "gray", "white"]
@@ -109,8 +123,12 @@ def analyse(folder: Path, window: float) -> dict:
     out: dict = {"trace": str(folder), "events": dict(Counter(e["ev"] for e in events)),
                  "frames": len(frames), "decisions": len(decisions)}
     session = folder / "session.json"
+    names = ["Binky", "Sly", "Pippy", "Dinky"]
     if session.exists():
         out["session"] = json.loads(session.read_text())
+        names = out["session"].get("ghost_names") or names
+    configure(names)
+    out["ghost slots"] = NAMES
 
     # 1. Personalities, colors, targets and choices, decision by decision.
     per_ghost = {g: Counter() for g in range(4)}
@@ -135,13 +153,13 @@ def analyse(folder: Path, window: float) -> dict:
             problems.append(f"{tag}: scatter phase but branch {branch}")
         if tuple(d["ghost_tile"]) != tile(d["record"]["y"], d["record"]["x"]):
             problems.append(f"{tag}: MC6809 ghost tile {d['ghost_tile']} but RAM gives {list(tile(d['record']['y'], d['record']['x']))}")
-        intended = baby_namco.targets(ram_image(d), chase)[g]
+        intended = baby_namco.targets(ram_image(d), chase, SLOTS)[g]
         if tuple(d["target"]) != tuple(intended):
             problems.append(f"{tag}: target {d['target']} but intended {list(intended)}")
-        if g == 0 and chase:
+        if NAMES[g] == "Binky" and chase:
             p = tile(d["player"]["y"], d["player"]["x"])
             per_ghost[0]["chase target = player tile" if tuple(d["target"]) == p else "chase target != player tile"] += 1
-        if g == 1 and chase:
+        if NAMES[g] == "Sly" and chase:
             s, p = tile(d["record"]["y"], d["record"]["x"]), tile(d["player"]["y"], d["player"]["x"])
             d2 = (s[0] - p[0]) ** 2 + (s[1] - p[1]) ** 2
             retreat = "Sly: retreat (d2 < 64)" in branch
@@ -251,9 +269,8 @@ def analyse(folder: Path, window: float) -> dict:
     out["scheduler"] = sched
 
     # 4. Where Binky and Sly spend chase time: distance to the player and to their corners.
-    corners = {0: (21, -3), 1: (0, 28)}
     spend = {}
-    for g in (0, 1):
+    for g in (NAMES.index("Binky"), NAMES.index("Sly")):
         rows = defaultdict(list)
         for f in play:
             if f[f"g{g}node"] == 0 or (f["fr"] & (0x08 >> g)):
@@ -261,10 +278,31 @@ def analyse(folder: Path, window: float) -> dict:
             t, p = tile(f[f"g{g}y"], f[f"g{g}x"]), tile(f["py"], f["px"])
             mode = "chase" if f["phase"] & 1 else "scatter"
             rows[mode + " tiles to player"].append(((t[0] - p[0]) ** 2 + (t[1] - p[1]) ** 2) ** 0.5)
-            c = corners[g]
+            c = baby_namco.CORNER[SLOTS[g]]
             rows[mode + " tiles to own corner"].append(((t[0] - c[0]) ** 2 + (t[1] - c[1]) ** 2) ** 0.5)
         spend[NAMES[g]] = {k: round(sum(v) / len(v), 1) for k, v in rows.items() if v}
     out["average distances"] = spend
+
+    # 4b. Order in which the ghosts leave the house after each schedule restart (node 0 -> other).
+    restarts = sorted(e["frame"] for e in events if e["ev"] == "schedule_reset")
+    exits = []
+    for i, start in enumerate(restarts):
+        end = restarts[i + 1] if i + 1 < len(restarts) else float("inf")
+        seen, order = set(), []
+        previous_frame = None
+        for f in frames:
+            if not (start <= f["frame"] < end):
+                continue
+            if previous_frame is not None:
+                for g in range(4):
+                    if previous_frame[f"g{g}node"] == 0 and f[f"g{g}node"] != 0 and g not in seen:
+                        seen.add(g)
+                        order.append({"ghost": NAMES[g], "frame": f["frame"],
+                                      "seconds after restart": round((f["frame"] - start) / 60, 2)})
+            previous_frame = f
+        exits.append({"restart frame": start, "order": order,
+                      "pac-man order": [o["ghost"] for o in order] == ["Binky", "Pippy", "Dinky", "Sly"][:len(order)]})
+    out["house exits"] = exits
 
     # 5. Tighe's markers: every decision in the preceding window, checked.
     marker_reports = []
@@ -317,6 +355,10 @@ def markdown(r: dict) -> str:
     lines += [f"- Unexpected resets: {s['unexpected resets']}", "", "## Average distances (tiles, ghosts outside the house, not frightened)", ""]
     for name, v in r["average distances"].items():
         lines.append(f"- {name}: {v}")
+    lines += ["", "## House exits after each restart", "", f"Ghost slots 0-3: {r['ghost slots']}", ""]
+    for x in r["house exits"]:
+        order = ", ".join(f"{o['ghost']} ({o['seconds after restart']} s)" for o in x["order"]) or "none seen"
+        lines.append(f"- restart at frame {x['restart frame']}: {order}; Pac-Man order: {x['pac-man order']}")
     lines += ["", "## Markers", ""]
     for mk in r["markers"]:
         lines.append(f"### Marker {mk['marker']} — frame {mk['frame']}, {mk['time']} s, {mk['mode']} (phase {mk['phase']}, {mk['phase seconds']} s)")

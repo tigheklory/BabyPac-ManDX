@@ -9,7 +9,7 @@
 	maze-graphics-0031 mame-validate-0031 \
 	maze-artwork-rom mame-validate-maze-artwork import-artwork patches \
 	namco-ai-rom mame-validate-namco-ai namco-eyes-check namco-reference \
-	play-namco-diagnostic analyze-namco-trace
+	play-namco-diagnostic analyze-namco-trace namco-house-order-rom
 
 env:
 	./tools/verify-env.sh
@@ -127,3 +127,6 @@ play-namco-diagnostic:
 
 analyze-namco-trace:
 	python3 tools/ai/analyze_namco_trace.py "$${TRACE:-$$(ls -d artifacts/diagnostics/namco-live/*/ | sort | tail -1)}"
+
+namco-house-order-rom:
+	python3 tools/ai/build_namco_ai.py --spec specs/ai/0034_namco_house_order.json

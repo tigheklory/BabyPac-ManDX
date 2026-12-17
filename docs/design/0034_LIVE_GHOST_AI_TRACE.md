@@ -12,8 +12,17 @@ No AI change is part of this prompt.
 ## Playing a traced session
 
 ```sh
-/home/tighe/projects/BabyPac-ManDX/tools/mame/play_namco_diagnostic.sh
+/home/tighe/projects/BabyPac-ManDX/tools/mame/play_namco_diagnostic.sh [--build NAME]
 ```
+
+The default build is `namco-ai-build-01_2026-12-17_1008`. `--build` takes any Namco AI build
+recorded in `BUILD_HISTORY.md`. `tools/ai/namco_build_info.py` supplies two things from the
+repository's own records:
+- the build's recorded archive hash;
+- its ghost slots, read from the `G_*` symbols in the build's `namco_ai.lst`.
+
+It also refuses a build whose listing does not place the traced routines at the tapped
+addresses.
 
 The launcher does the following:
 
@@ -227,3 +236,75 @@ These are hypotheses that the trace can settle, not conclusions:
 
 The Prompt 0030 MPU message-order issue remains a cabinet concern. Nothing here was tested on
 a cabinet, and Tighe's manual session has not yet been recorded.
+
+## Follow-up: Pac-Man house order (`namco-ai-build-02_2026-12-17_1401`)
+
+Tighe's first traced session (`…_2026-12-17_134911`, 62 s, 3 markers) found no implementation
+differences. Tighe judged Binky correct: to the upper-right corner in scatter, then after Baby
+Pac-Man.
+
+**What he noticed:** the ghosts leave the house in a different order from Pac-Man.
+- The trace showed Binky, Sly, Pippy, Dinky, about 1.6 s apart.
+- The unmodified original ROM in MAME releases the slots in the same order.
+
+He asked for Pac-Man's order: Blinky, Pinky, Inky, Clyde.
+
+**Bally's release chain** (disassembly conclusion):
+
+| Slot | Released when | Code |
+|---|---|---|
+| 0 | at the start of a life or level | `$BBFA` sets `$6008` bit `$80` |
+| 1 | when the video counter's low six bits are all set, within 64 frames | `$AE65`, bit `$40` |
+| 2 | after slot 1; slides to the house center, then waits for the low five bits | `$B243`, bit `$20` |
+| 3 | after slot 2, in the same way | `$B62B`, bit `$10` |
+
+There are no dot counters.
+
+**The change:** instead of rewriting this chain, build 02 gives the slots the personalities in
+Pac-Man's order. Bally's release code is untouched.
+
+| Slot | Ghost | Personality | Color | Scatter corner |
+|---|---|---|---|---|
+| 0 | Binky | Blinky | medium red `$08` | (21, −3) |
+| 1 | Pippy | Pinky | magenta `$0D` | (2, −3) |
+| 2 | Dinky | Inky | cyan `$07` | (23, 28) |
+| 3 | Sly | Clyde | dark yellow `$0A` | (0, 28) |
+
+**How it was built:**
+- **Slot symbols:** the AI source now takes them from the spec. `specs/ai/0032_namco_ai.json`
+  gives Prompt 0032's slots, and rebuilding it reproduces `namco-ai-build-01` exactly (status
+  "unchanged").
+- **New spec:** `specs/ai/0034_namco_house_order.json` gives the slots above.
+- **Colors:** the nine 0026 color operands are regenerated for the new slots.
+- **Bytes changed from build 01:**
+  - the nine color operands
+  - the scatter table
+  - the three personality compares
+  - Sly's position operand and his retreat slot
+  - one ROM checksum byte
+
+  AI code addresses are unchanged.
+- **Command:** `make namco-house-order-rom`.
+- **Hashes:** video image `0778f8a1…`, MAME archive `532a401d…`.
+- **Patches:** in `patches/namco-ai-build-02_2026-12-17_1401/`.
+
+**Checks:**
+- **Nine-game MAME validation** (`tools/ai/validate_namco_build.py` with the build's slots):
+  - 1,177 decisions match the reference and none mismatch.
+  - No missed interrupts.
+  - The longest interrupt was 9,205 of 14,915 cycles.
+- **Headless trace of 16,000 frames** through the launcher (automatic player, test only):
+  - Every restart released Binky, Pippy, Dinky, Sly in that order.
+  - Each ghost had its own color at every decision.
+  - The analyzer found 0 implementation differences.
+
+**What still differs from Pac-Man:**
+- **Timing:** Bally releases by the video counter about 1.6 s apart. Pac-Man uses
+  per-ghost dot counters (level 1: Pinky 0, Inky 30, Clyde 60), a no-eating timer and a
+  counter after a lost life. These are the commonly documented values; they have not yet been
+  read from the Pac-Man program. Sly therefore still comes out about 4 s after the restart,
+  not after 60 dots.
+- **Sides of the house (runtime observation):** Dinky starts on the right (column 14) and Sly on
+  the left (column 9). In Pac-Man, Inky is on the left and Clyde on the right.
+
+Tighe has not played this build yet, and it has not been tested on a cabinet.
