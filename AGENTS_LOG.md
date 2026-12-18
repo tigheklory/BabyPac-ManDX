@@ -791,3 +791,17 @@ Append-only. Dates use America/New_York.
 - Not built: the loader needs about 170-200 bytes, but only about 120-145 free bytes are known. A
   coverage run was rejected as dead-code evidence (maze 3, game over and higher levels not reached).
   Space options put to Tighe.
+
+## 2026-12-18 - Maze walls packed (Tighe chose this for ROM space)
+
+- `tools/graphics/pack_mazes.py` (`make maze-pack-rom`) packs `namco-ai-build-04`'s three wall bitmaps
+  into per-maze cell dictionaries with a new draw routine, `specs/graphics/maze_pack.asm`. See
+  `docs/design/MAZE_PACKING.md`. `tools/ai/build_namco_ai.py` gained `declared_changes()`; all four AI
+  specs still rebuild "unchanged".
+- `maze-pack-build-01` (draw 2,776 cycles faster) and `-02` (same total, different IRQ mask windows)
+  both failed the identical-replay check and are superseded. `maze-pack-build-03_2026-12-18_1134` is
+  cycle-exact.
+- Runtime observations (`make mame-validate-maze-pack`): 22 of 22 full VRAM dumps (16 levels plus
+  closed/earned on 1-3) are byte-identical to build 04. The 17,000-frame replay is identical in sprites,
+  PIA, audio, game RAM and NVRAM; only 9 scratch stack bytes differ. Draw time 92,215 cycles, as in
+  build 04. 3,610 bytes are free at `$D176-$DF8F`. Not played by Tighe; no cabinet test.

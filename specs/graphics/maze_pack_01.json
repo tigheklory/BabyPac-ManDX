@@ -1,0 +1,38 @@
+{
+  "spec_id": "maze-pack-01",
+  "profile": "maze_pack",
+  "feature_id": "maze_pack",
+  "description": "Maze wall bitmaps stored as per-maze cell dictionaries, drawn by a new routine; frees ROM for later features.",
+  "request": "Tighe, 2026-12-18: free ROM space for directional ghost eyes by packing the mazes (follow-up, no prompt ID).",
+  "base_ai_spec": "specs/ai/0034_namco_house_order_mazes_2_3.json",
+  "base_build": "namco-ai-build-04_2026-12-17_1525",
+  "base_output_sha256": "a12c2872d42d989f565634e9783927b14669d1bf02d90c655f73b677ce13b73f",
+  "source": "specs/graphics/maze_pack.asm",
+  "region": {
+    "start": "0xC010",
+    "end": "0xDF8F",
+    "note": "the three original wall bitmaps: maze 3, maze 1, maze 2"
+  },
+  "stub": {
+    "start": "0x9368",
+    "end": "0x93C7",
+    "after": "0x93C8",
+    "note": "both draw passes and their PULS X,Y; replaced by JSR DRAWPK / BRA $93C8 and $FF",
+    "original_hex": "aec83cae06c60cede3cc6020ede3ece41a10d7019701c6e0a68097005a26f91cef6ce46a6326e7aec83cae06308909a8c60ce763ece41a10d7018a409701c61ce762c608a68297005a26f93088106a6226f01cef3089fe406ce46a6326d63530"
+  },
+  "bitmap_pointers": [
+    "0x802E",
+    "0x8030",
+    "0x8032"
+  ],
+  "bitmap_size": 2688,
+  "fill": "0xFF",
+  "build_prefix": "maze-pack-build-",
+  "checksum_bytes": {
+    "0x8000": "U9",
+    "0xA000": "U10",
+    "0xC000": "U11",
+    "0xE000": "U12"
+  },
+  "history_note": "Maze walls packed (per-maze cell dictionaries) on namco-ai-build-04; frees ROM, same screens"
+}

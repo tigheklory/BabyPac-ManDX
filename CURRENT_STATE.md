@@ -97,3 +97,8 @@ MBM27C64 EPROMs (U9-U12, each written and verified on a GQ-4x4 with the MBM2764 
 tested them on his real Baby Pac-Man cabinet. His report: "it works 100%". This is the first
 physical-hardware result for a DX build: Tighe's observed physical behavior, not an itemized test
 log. MPU ROMs remain original.
+
+Appended 2026-12-18: `maze-pack-build-03_2026-12-18_1134` packs the maze walls of `namco-ai-build-04`
+and frees 3,610 bytes at `$D176-$DF8F`. It is identical to build 04 in every MAME check (VRAM on all
+levels, replay, timing). Builds 01 and 02 of that series are superseded. Directional ghost eyes come
+next, on top of it. Awaiting Tighe's test; `namco-ai-build-04` remains the cabinet-tested build.

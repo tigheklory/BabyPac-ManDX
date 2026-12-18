@@ -96,3 +96,9 @@ Plan agreed with Tighe, safest first:
      - Each block jumps to ghost-specific targets, so the merge touches per-frame ghost code.
   3. **Do the returning eyes first** in the known free space, then the bodies after option 1
      or 2.
+
+**Decision (Tighe, 2026-12-18): pack the mazes.**
+- Done as `maze-pack-build-03_2026-12-18_1134`; see `docs/design/MAZE_PACKING.md`.
+- 3,610 contiguous bytes are free at `$D176-$DF8F`, and the build is identical to
+  `namco-ai-build-04` in every MAME check.
+- The eye loader will be built on top of it.

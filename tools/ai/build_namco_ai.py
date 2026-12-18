@@ -154,10 +154,9 @@ def recolor(spec: dict, original: bytes, base_changes: list[dict]) -> list[dict]
     return kept + regenerated
 
 
-def build(parent: Path, eyes_only: bool = False, spec_path: Path = SPEC) -> dict:
-    spec = json.loads(spec_path.read_text())
-    if eyes_only:
-        spec = {**spec, "build_prefix": "eyes-dedup-check-", "profile": "eyes_dedup_check"}
+def declared_changes(spec: dict, eyes_only: bool = False) -> tuple[bytes, list[dict], dict, str]:
+    """The original image and every change of this AI build (before checksum bytes), recomputed
+    from tracked sources, with the placement and the assembler listing."""
     mazes = json.loads((ROOT / spec.get("maze_spec", "specs/graphics/maze_artwork.json")).read_text())
     base_name = spec.get("base_build", "maze-artwork-build-02")
     semantic = rom_remapper.read_json(colors.SEMANTIC_SPEC)
@@ -174,7 +173,15 @@ def build(parent: Path, eyes_only: bool = False, spec_path: Path = SPEC) -> dict
         start = number(item["original"]["start"])
         if base[start - BASE:number(item["original"]["end_exclusive"]) - BASE] != original[start - BASE:number(item["original"]["end_exclusive"]) - BASE]:
             raise ArtworkError(f"${start:04X} was already changed by the base build")
-    changes = base_changes + changes
+    return original, base_changes + changes, placed, listing
+
+
+def build(parent: Path, eyes_only: bool = False, spec_path: Path = SPEC) -> dict:
+    spec = json.loads(spec_path.read_text())
+    if eyes_only:
+        spec = {**spec, "build_prefix": "eyes-dedup-check-", "profile": "eyes_dedup_check"}
+    base_name = spec.get("base_build", "maze-artwork-build-02")
+    original, changes, placed, listing = declared_changes(spec, eyes_only)
     identity = rom_remapper.sha256_bytes(artwork.declared_image(spec, original, changes))
     for _, path in artwork.numbered_builds(parent, spec["build_prefix"]):
         audit = path / "build_audit.json"

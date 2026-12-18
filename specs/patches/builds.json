@@ -107,6 +107,21 @@
       "id": "namco-ai-build-04_2026-12-17_1525",
       "built": "2026-12-17 15:25",
       "description": "Namco ghost AI, Pac-Man house order, on maze-artwork-build-04 (Tighe's mazes 1, 2 and 3)"
+    },
+    {
+      "id": "maze-pack-build-01_2026-12-18_1127",
+      "built": "2026-12-18 11:27",
+      "description": "Maze walls packed (per-maze cell dictionaries) on namco-ai-build-04; frees ROM, same screens"
+    },
+    {
+      "id": "maze-pack-build-02_2026-12-18_1130",
+      "built": "2026-12-18 11:30",
+      "description": "Maze walls packed (per-maze cell dictionaries) on namco-ai-build-04; frees ROM, same screens"
+    },
+    {
+      "id": "maze-pack-build-03_2026-12-18_1134",
+      "built": "2026-12-18 11:34",
+      "description": "Maze walls packed (per-maze cell dictionaries) on namco-ai-build-04; frees ROM, same screens"
     }
   ]
 }
