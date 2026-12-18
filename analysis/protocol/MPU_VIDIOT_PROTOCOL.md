@@ -69,3 +69,11 @@ accepted until supported by both ROM analysis and observed bus/PIA traces.
    with timing variations and multi-event scenarios.
 6. Confirm important conclusions on the cabinet with non-invasive observation before
    designing production behavior.
+
+## Appended 2026-12-17: physical observation by Tighe
+
+On his cabinet, the video side shows each energizer and each saucer separately, and what it
+shows matches the one activated on the playfield. So energizer identity (1-4) and saucer
+identity (left/right) do reach the Vidiot. This supersedes the "no event-correlated
+transaction" negative evidence above for the question of whether identity is sent. Which bytes
+or bits carry it is still not decoded.

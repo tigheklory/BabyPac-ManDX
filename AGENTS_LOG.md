@@ -714,3 +714,11 @@ Append-only. Dates use America/New_York.
   was given, so the Prompt 0030 message-order question is recorded as not having shown a problem,
   rather than as specifically measured.
 - Also written for Tighe: a long and a short summary of how the Namco ghost logic was grafted on.
+
+## 2026-12-17 - Energizer and saucer identity reach the video side (Tighe, cabinet)
+
+- Physical observation, reported by Tighe: the video part shows the energizers and saucers
+  separately, matching which one is activated on the playfield. Recorded in
+  `analysis/protocol/MPU_VIDIOT_PROTOCOL.md`. The message encoding remains undecoded.
+- Consistent with MAME: R. Top Loop Lane set `$6042` bit 7 (energizer 1), then L. Top Loop Lane
+  set bit 4 (energizer 4).
