@@ -1,0 +1,94 @@
+# Sprite pattern map and spare slots (2026-12-18)
+
+Tighe drew directional ghost bodies and returning eyes (`make eye-artwork`) and asked for a
+full sprite map to find unused sprite patterns. This is a follow-up request; it has no prompt
+ID. Build examined: `namco-ai-build-04_2026-12-17_1525`.
+
+## Tools
+
+- `tools/graphics/sprite_map.py` (`make sprite-map [BUILD=...] [CENSUS="file ..."]`) draws all
+  64 patterns upright with their pattern number, ROM address, static role and census counts:
+  `artifacts/graphics/sprite-map/<build>/sprite_map.png` and `sprite_map.csv` (local only,
+  ROM-derived art).
+- `tools/mame/sprite_census.lua` is a read-only MAME census of displayed patterns, the
+  title-with-ghost overlap and pattern-table writes. With `CENSUS_PLAYER` it uses the 0026
+  automatic player.
+
+```sh
+CENSUS_OUT=attract.txt mame babypac -rompath <build>/mame-roms -video none -nothrottle \
+  -seconds_to_run 600 -autoboot_script tools/mame/sprite_census.lua
+CENSUS_OUT=play.txt CENSUS_PLAYER=$PWD/tools/mame/bpdx0026_ghost_colors.lua \
+  BPDX_CAPTURE_DIR=<scratch> BPDX_FRAMES=60000 mame babypac ... -autoboot_script tools/mame/sprite_census.lua
+make sprite-map CENSUS="attract.txt play.txt"
+```
+
+## Runs (runtime observations, MAME 0.276, headless)
+
+- **Attract only:** 600 emulated seconds (35,954 frames).
+- **Automatic play:** 60,000 frames. This covers coin and start, maze play, deaths, the
+  pinball sections, levels 1-3, game over and the following attract mode. It was run twice and
+  the counts agreed except for a few frames.
+- **Not exercised:** two players, levels above 3 (so later fruit and most scores), and the
+  first frames of the power-on self-test. The self-test briefly shows every slot, so the census
+  starts at frame 600.
+
+## The map
+
+Pattern numbers are TMS9928A names (16×16 pattern = name / 4). ROM address = `$F4C2 + name × 8`.
+
+| Patterns | Use | Census |
+|---|---|---|
+| `$00-$3C` | Baby Pac-Man (`$0C`, `$2C` also on title screens) | all seen |
+| `$40-$50` | Baby Pac-Man death animation | all seen |
+| `$54`, `$58` | Ghost body frames (Tighe's art) | seen |
+| `$5C` | Returning eyes | seen |
+| `$64`, `$6C`, `$78`, `$80` | Caught-ghost scores 2000, 4000, 8000, 16K | seen |
+| `$60`, `$68`, `$70`, `$74`, `$7C`, `$84`, `$88`, `$8C` | Fruit scores 1000 to 50K | only `$60` seen (level 1-3 fruit) |
+| `$90-$CC` | Fruit, two patterns overlaid per fruit for two colors | only the cherry `$90`/`$94` seen |
+| `$D0-$E8` | Title screens and initials entry | seen only in attract, game over and initials (mode `$80`/attract) |
+| `$EC`, `$F0` | ROM bytes now hold 0030 code and reserve; the VRAM slot is never displayed | not seen |
+| `$F4`, `$F8` | Frightened frames (Tighe's art) | seen |
+| `$FC` | Title/initials by static analysis (a left arrow) | **not seen** |
+
+## Findings
+
+- **No title/initials pattern was ever on screen together with a ghost pattern** in 60,000
+  frames of play. Runtime observation.
+- **The game copies the whole 2,048-byte table to VRAM again many times**, from the copy loop
+  at `$9039-$904B`. This happened 215 times in the play run:
+  - at the start of maze screens (mode `$81` and `$89`);
+  - at game start (`$80`);
+  - about every 49 frames on the attract "pinball features" screen.
+
+  Power-on copies come from `$E0EB`/`$E113` (RAM test) and `$8100`. Runtime observation.
+- **Disassembly conclusion (0030):** no code displays `$EC`-`$F8` except the new frightened
+  frames, and the fruit index is limited to 8.
+
+## Spare slots for directional ghosts
+
+Tighe's art needs 9 new patterns:
+- **6 bodies:** moving left reuses `$54`/`$58` unchanged.
+- **3 returning eyes:** one direction can replace `$5C`.
+
+**Candidate slots** (proposal):
+
+| Slots | Count | How |
+|---|---:|---|
+| `$EC`, `$F0` | 2 | Never displayed. Write the ghost art into VRAM at run time; the ROM bytes there stay code |
+| `$D0-$E8` | 7 | Title and initials only. Overwrite in VRAM after each maze-screen table copy; the game's own copy loop restores them for attract and initials |
+| `$FC` | 1 | Possible 10th, if disassembly confirms it is never displayed |
+
+That is 9, exactly enough, or 10 with `$FC`.
+
+**Before building**, these must be shown by disassembly:
+1. Every path into attract, game over and initials entry runs the `$9039` copy before showing
+   `$D0-$E8`.
+2. No maze or pinball screen ever shows `$D0-$E8`.
+3. Two-player and later levels do not use them.
+
+**ROM space is the next limit.**
+- The new art is 9 × 32 = 288 bytes in full. Only about 110 free bytes are known.
+- Tighe's bodies differ from the originals only in portrait rows 5-7, so storing only the
+  changed rows, plus the copy code, should fit in far less. More reclaimed space may still be
+  needed.
+- The TMS9928A has no sprite mirroring, so left and right cannot share a pattern.

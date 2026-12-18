@@ -11,7 +11,7 @@
 	namco-ai-rom mame-validate-namco-ai namco-eyes-check namco-reference \
 	play-namco-diagnostic analyze-namco-trace namco-house-order-rom \
 	maze-2-rom mame-validate-maze-2 namco-maze-2-rom maze-3-rom mame-validate-maze-3 namco-maze-3-rom \
-	record-gameplay eye-artwork
+	record-gameplay eye-artwork sprite-map
 
 env:
 	./tools/verify-env.sh
@@ -81,6 +81,9 @@ ghost-artwork:
 
 mame-validate-ghost-artwork:
 	python3 tools/mame/validate_ghost_artwork.py
+
+sprite-map:
+	python3 tools/graphics/sprite_map.py $(if $(BUILD),--build $(BUILD)) $(if $(CENSUS),--census $(CENSUS))
 
 eye-artwork:
 	python3 tools/graphics/prepare_eye_artwork.py

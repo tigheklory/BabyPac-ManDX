@@ -749,3 +749,14 @@ Append-only. Dates use America/New_York.
 - Editable files are created once and never overwritten; each run checks size, transparency and
   colors and redraws the previews. Nothing is built into a ROM: borrowing six sprite patterns
   during play is still unverified.
+
+## 2026-12-18 - Sprite pattern map and census
+
+- Tighe edited all directional eye frames (6 new bodies, left reuses `$54`/`$58`; 4 returning eyes,
+  3 new) and asked for a full sprite map. Added `tools/graphics/sprite_map.py` (`make sprite-map`)
+  and the read-only `tools/mame/sprite_census.lua`; findings in `docs/design/SPRITE_PATTERN_MAP.md`.
+- Runtime observation (attract 35,954 frames; automatic play 60,000 frames, run twice): no title or
+  initials pattern was ever displayed with a ghost; the `$9039` loop recopies the whole table 215
+  times (maze-screen starts, game start, attract). `$FC`, later fruit and most scores were not seen.
+- Proposal: `$EC`, `$F0` and `$D0-$E8` give exactly the 9 slots needed, written into VRAM after each
+  maze-screen copy. Disassembly checks and ROM space come first; nothing built.
