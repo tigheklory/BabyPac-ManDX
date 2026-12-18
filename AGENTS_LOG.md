@@ -777,3 +777,17 @@ Append-only. Dates use America/New_York.
 - Disassembly conclusion (`puckman`): ghost sprite = `$20 + 2 × orientation($4D2C+g) + wiggle`, and
   `$4D2C` holds the direction already chosen for the next tile, so Pac-Man's eyes look ahead. Recorded
   in `docs/design/SPRITE_PATTERN_MAP.md` with the matching change our AI would need.
+
+## 2026-12-18 - Directional ghost eyes, step 1 checks
+
+- Tighe approved the 4-step plan and asked to start step 1. Findings in
+  `docs/design/DIRECTIONAL_GHOST_EYES.md`, traces in `tools/mame/eyes_title_writers.lua` and
+  `tools/mame/eyes_copy_periods.lua`.
+- Disassembly conclusions: the VRAM pattern table is reloaded only by `$9037` (one caller, `$90AC` in
+  the screen clear `$90A5`) and `$80F0` at power-up. `$602B` bit 7 is game-in-progress (set at
+  `$87F6`/`$880E`, cleared at `$8A73`, tested by the main loop at `$817D`).
+- Runtime observations: only `$A24F`, `$8358` and `$84BB` write title patterns, all in attract; over
+  468 table copies, title periods all had bit 7 clear and ghost periods all had it set, with no overlap.
+- Not built: the loader needs about 170-200 bytes, but only about 120-145 free bytes are known. A
+  coverage run was rejected as dead-code evidence (maze 3, game over and higher levels not reached).
+  Space options put to Tighe.
