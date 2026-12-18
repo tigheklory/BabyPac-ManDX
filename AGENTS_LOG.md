@@ -763,3 +763,14 @@ Append-only. Dates use America/New_York.
 - Tighe confirmed all fruit appears in play and that `$D0-$E8` (and `$EC`, `$F0`, `$FC`) are not seen in
   gameplay. Seven byte-identical Baby Pac-Man duplicates found (`$08`; `$14`, `$24`, `$34`; `$18`; `$28`;
   `$38`) and marked on the map. The TMS9928A has no sprite flip bit; recorded in the map document.
+
+## 2026-12-18 - Duplicate data in the video ROM (analysis only)
+
+- Whole-ROM scan of `namco-ai-build-04` for repeated blocks of 16+ bytes (fill runs excluded): most
+  repeats are inside the three maze wall bitmaps; others are partial overlaps in the sprite table and
+  a few code copies (four identical 32-byte blocks at `$AC9C`, `$B016`, `$B41E`, `$B7FE`; pairs at
+  `$A2F0`/`$A3AC`, `$A810`/`$A85C`, `$A8AB`/`$A8F7`, `$BF80`/`$BFB0`).
+- Maze bitmaps (2,688 bytes each, 336 groups of 8 bytes): unique groups maze 1 87, maze 2 84, maze 3
+  112 (257 across all three); 118-122 groups per maze are blank. Per-maze tile dictionaries with
+  one-byte indexes would take about 3,272 bytes instead of 8,064, freeing about 4.7 KiB, at the cost
+  of a new draw routine. Proposal only; the numbers change whenever a maze is edited.
