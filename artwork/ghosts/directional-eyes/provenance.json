@@ -1,0 +1,17 @@
+{
+  "imported": "2026-12-18T11:39:23-05:00",
+  "files": {
+    "body_right_frame-1.png": "c25baad750107cf57f09385b31091dbfc4ae9fb256bdc64f963296df79837dcb",
+    "body_right_frame-2.png": "e3752b485e22be854425d4690f2d747dcf6f586f47244faf85d0dcaf82dc058b",
+    "body_down_frame-1.png": "d1cff2b02cf524e6c15b2b00281621e9a7f0dcdb77d5db670dab2113db9dbcd9",
+    "body_down_frame-2.png": "0b1fbdc421efac93b0c0957499569aad1b0e288af2c93c295016263826838d74",
+    "body_left_frame-1.png": "b06c0acc75e72b549ff9dd2aecdf0b451034158ffc358f9e02c35d0bceb4d388",
+    "body_left_frame-2.png": "26ce5bd0a505f363e47a6211bc3b70016825947d047c51cbcdadf1f2dbcccabe",
+    "body_up_frame-1.png": "abd882aec78b8490e97dffd6dd05ae0db31f0ba1179888daf9978710678e8ab5",
+    "body_up_frame-2.png": "756565faaec2ae919daef450427b7b26646209648d3937d8d76349211ccbe1c7",
+    "returning-eyes/eyes_right.png": "1381cd742d4c3d5e760e5cfef9cc70484c6f9183885e3dc9d0c41d1f963c8544",
+    "returning-eyes/eyes_down.png": "6dc743bf8acf408ddf8ba47350add8ab4e3b65d90c6f78cc707466a92c9a803c",
+    "returning-eyes/eyes_left.png": "e86691aaa60de815c0cc31e7cce54af131db1d2ec53808e4a1465b0b1a149333",
+    "returning-eyes/eyes_up.png": "dad79c9fec744eb29b1b933747ccd473ff54a5f0c52246ee6490a55235da3f5a"
+  }
+}

@@ -11,6 +11,7 @@ Tighe's own artwork for Baby Pac-Man DX. The builders read these files by defaul
 | `ghosts/frightened/corrected/` | The approved copies used by `frightened-ghosts-build-02` and later |
 | `mazes/maze-1/maze-1_tighe.ora` | Maze 1, layered: Tighe's walls, his trimmed side-tunnel bars, black background |
 | `mazes/maze-1/maze-1_walls.png` | Tighe's walls layer as a flat PNG |
+| `ghosts/directional-eyes/` | Tighe's directional ghost bodies (whole frames) and his returning-eye changes from the original `$5C` pattern (`returning-eyes_changes.json`); `make import-eye-artwork` |
 | `palette/tms9928a_palette.gpl` | The 15 TMS9928A colors as MAME shows them, for GIMP |
 
 The color slots, door and dot colors and hidden-wall rules are in

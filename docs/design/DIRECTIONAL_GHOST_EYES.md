@@ -102,3 +102,56 @@ Plan agreed with Tighe, safest first:
 - 3,610 contiguous bytes are free at `$D176-$DF8F`, and the build is identical to
   `namco-ai-build-04` in every MAME check.
 - The eye loader will be built on top of it.
+
+## Step 1 built: `directional-eyes-build-01_2026-12-18_1139`
+
+**Base:** `maze-pack-build-03`. Hashes are in `BUILD_HISTORY.md`.
+
+**Art:**
+- Tighe's frames were imported into `artwork/ghosts/directional-eyes/` (`make
+  import-eye-artwork`).
+- The 8 body frames are tracked whole.
+- The returning eyes are tracked only as his pixel changes from the original `$5C`, as with his
+  mazes.
+- Each of the 9 slots reproduces his working frame pixel for pixel. The left-facing bodies
+  equal `$54`/`$58`.
+
+**Change** (`specs/graphics/eyes_load.asm`, `specs/graphics/eyes_01.json`, `make eyes-rom`):
+- `$9051-$9054`, the end of the table copy, becomes `JMP EYES`.
+- `EYES` turns interrupts back on, as before.
+- If `$602B` bit 7 is set, it writes 9 patterns of 32 bytes each, with IRQ masked per slot:
+
+  | Slots | Art |
+  |---|---|
+  | `$D0`/`$D4` | right, frames 1 and 2 |
+  | `$D8`/`$DC` | down |
+  | `$E0`/`$E4` | up |
+  | `$E8` | returning eyes, right |
+  | `$EC` | returning eyes, down |
+  | `$F0` | returning eyes, up |
+
+- Loader and table: 338 bytes at `$D176-$D2C7`. 3,272 bytes stay free at `$D2C8-$DF8F`.
+- Nothing displays these patterns yet. The left returning eyes will replace `$5C` when eyes are
+  displayed.
+
+**Validation** (`make mame-validate-eyes`; runtime observations, MAME 0.276, headless):
+
+| Run | Frames | Result |
+|---|---:|---|
+| Attract, 600 s | 35,255 | Borrowed slots held the original patterns in every frame. Screenshots at 8 points are pixel-identical to `maze-pack-build-03`. |
+| Automatic play | 60,000 | 55,024 game frames, with the eye art loaded in 54,910 |
+
+In the automatic play run:
+- The other 114 game frames are 78 gaps of at most 13 frames, during the table re-copy at screen
+  changes.
+- No title or initials pattern was shown while its slot held eye art, and no borrowed slot was
+  displayed during a game.
+- VRAM outside the 9 slots always equalled the ROM table (1,977 full checks).
+
+**AI suite on this build:** 1,167 decisions matched with 0 mismatches, and 0 missed
+interrupts in 9 runs. The longest interrupt was 9,205 cycles, and 2,577 decisions were timed.
+These figures are identical to `namco-ai-build-04`.
+
+**Not done:** a replay against the base. The loader adds about 5,000 cycles of work at each
+in-game screen change, so a frame-exact replay is not expected. Tighe has not played this
+build, and there is no cabinet test. There is nothing visible to test yet.

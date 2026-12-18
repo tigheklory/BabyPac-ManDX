@@ -44,5 +44,21 @@ class PackedBuild(unittest.TestCase):
         self.assertNotIn("maze_data_c010", {c["id"] for c in changes})
 
 
+class EyeArtConversion(unittest.TestCase):
+    def test_portrait_and_native_round_trip(self):
+        import build_eyes
+        generator = random.Random(5)
+        pattern = bytes(generator.randrange(256) for _ in range(32))
+        self.assertEqual(build_eyes.native_bytes(build_eyes.portrait_rows(pattern)), pattern)
+
+    @unittest.skipUnless(ARCHIVE.exists(), "needs the owner's babypac.zip")
+    def test_tracked_eye_art_builds_nine_slots(self):
+        import build_eyes
+        spec = json.loads(build_eyes.SPEC.read_text())
+        _, _, report, _ = build_eyes.declared(spec)
+        self.assertEqual(len(report["slots"]), 9)
+        self.assertEqual(report["loader_and_table"]["start"], "$D176")
+
+
 if __name__ == "__main__":
     unittest.main()

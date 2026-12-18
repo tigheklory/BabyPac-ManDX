@@ -1,0 +1,33 @@
+{
+  "spec_id": "directional-eyes-01",
+  "profile": "directional_eyes",
+  "feature_id": "directional_eyes_load",
+  "description": "Step 1 of directional ghost eyes: Tighe's eye art is loaded into borrowed sprite slots while a game is in progress, but nothing displays it yet.",
+  "request": "Tighe, 2026-12-18 (follow-up, no prompt ID); docs/design/DIRECTIONAL_GHOST_EYES.md",
+  "base_pack_spec": "specs/graphics/maze_pack_01.json",
+  "base_build": "maze-pack-build-03_2026-12-18_1134",
+  "base_output_sha256": "57a09bbfaad82d804b854288a7aa772c80db1ddf256e8e16742272695ced7c39",
+  "source": "specs/graphics/eyes_load.asm",
+  "working_directory": "artifacts/graphics/directional-eyes-artwork",
+  "artwork_directory": "artwork/ghosts/directional-eyes",
+  "hook": {"address": "0x9051", "original_hex": "1cef35b6",
+           "note": "end of the sprite-table copy $9037: ANDCC #$EF / PULS D,X,Y,PC"},
+  "free": {"start": "0xD176", "end": "0xDF8F"},
+  "fill": "0xFF",
+  "slots": [
+    {"pattern": "0xD0", "art": "body_right_frame-1.png"},
+    {"pattern": "0xD4", "art": "body_right_frame-2.png"},
+    {"pattern": "0xD8", "art": "body_down_frame-1.png"},
+    {"pattern": "0xDC", "art": "body_down_frame-2.png"},
+    {"pattern": "0xE0", "art": "body_up_frame-1.png"},
+    {"pattern": "0xE4", "art": "body_up_frame-2.png"},
+    {"pattern": "0xE8", "eyes": "right"},
+    {"pattern": "0xEC", "eyes": "down"},
+    {"pattern": "0xF0", "eyes": "up"}
+  ],
+  "unchanged": {"body_left_frame-1.png": "0x54", "body_left_frame-2.png": "0x58",
+                "note": "Moving left keeps the existing frames; the left returning eyes will replace $5C when eyes are displayed (step 3/4)."},
+  "build_prefix": "directional-eyes-build-",
+  "checksum_bytes": {"0x8000": "U9", "0xA000": "U10", "0xC000": "U11", "0xE000": "U12"},
+  "history_note": "Directional eyes step 1: Tighe's eye art loaded into borrowed slots during games, not displayed; on maze-pack-build-03"
+}

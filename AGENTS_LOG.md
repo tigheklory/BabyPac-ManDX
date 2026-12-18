@@ -805,3 +805,17 @@ Append-only. Dates use America/New_York.
   closed/earned on 1-3) are byte-identical to build 04. The 17,000-frame replay is identical in sprites,
   PIA, audio, game RAM and NVRAM; only 9 scratch stack bytes differ. Draw time 92,215 cycles, as in
   build 04. 3,610 bytes are free at `$D176-$DF8F`. Not played by Tighe; no cabinet test.
+
+## 2026-12-18 - Directional eyes step 1 built and validated
+
+- Tighe's eye frames were imported (`make import-eye-artwork`): 8 body frames whole, and the returning
+  eyes as pixel changes from the original `$5C`. `tools/graphics/build_eyes.py` and
+  `specs/graphics/eyes_load.asm` build `directional-eyes-build-01_2026-12-18_1139` on
+  `maze-pack-build-03`. The end of the table copy jumps to a loader that, while `$602B` bit 7 is set,
+  writes 9 patterns into `$D0-$E4` (bodies) and `$E8`, `$EC`, `$F0` (returning eyes). Nothing displays
+  them yet.
+- Runtime observations (`make mame-validate-eyes`): attract kept the original slots in all 35,255 frames,
+  with screenshots identical to the base. 60,000 frames of play: the art was loaded in 54,910 of 55,024
+  game frames (gaps only during screen-change copies), there were 0 title-with-eyes frames and 0 slot
+  displays in game, and VRAM outside the slots always equalled the ROM. AI suite: 1,167 of 1,167
+  decisions, 0 missed interrupts, maximum 9,205 cycles, the same as build 04. Not played by Tighe.
