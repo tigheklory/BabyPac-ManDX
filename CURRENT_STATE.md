@@ -91,3 +91,9 @@ the Pac-Man house-order AI on it. MAME-validated; awaiting Tighe's manual test.
 Appended 2026-12-17: `maze-artwork-build-04_2026-12-17_1525` adds Tighe's maze 3 in its original
 colors (mirrored from his right half). `namco-ai-build-04_2026-12-17_1525`, the house-order AI on
 it, is the current build with all three of Tighe's mazes. Awaiting Tighe's manual test.
+
+Appended 2026-12-17: **Cabinet test.** Tighe burned `namco-ai-build-04_2026-12-17_1525` to four
+MBM27C64 EPROMs (U9-U12, each written and verified on a GQ-4x4 with the MBM2764 setting) and
+tested them on his real Baby Pac-Man cabinet. His report: "it works 100%". This is the first
+physical-hardware result for a DX build: Tighe's observed physical behavior, not an itemized test
+log. MPU ROMs remain original.

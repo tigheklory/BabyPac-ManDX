@@ -703,3 +703,14 @@ Append-only. Dates use America/New_York.
   lit energizer boxes 1 and 4 on the pinball screen. The drop targets, inside lanes, spinners,
   rebounds and outlanes, pulsed or held, earned no others in these probes. How energizers 2 and 3
   are earned remains unresolved.
+
+## 2026-12-17 - First cabinet test (Tighe)
+
+- Tighe burned `namco-ai-build-04_2026-12-17_1525` (image `a12c2872…`) to Fujitsu MBM27C64-30
+  EPROMs on a GQ-4x4 (device setting MBM2764; the 27C64 setting failed at address 0). U9, U10, U11
+  and U12 were each written and verified, and their pasted buffers matched the build files.
+- Physical observation, reported by Tighe: tested on his real Baby Pac-Man cabinet, "it works
+  100%". This is the first cabinet result for any DX build. No itemized list of what was exercised
+  was given, so the Prompt 0030 message-order question is recorded as not having shown a problem,
+  rather than as specifically measured.
+- Also written for Tighe: a long and a short summary of how the Namco ghost logic was grafted on.

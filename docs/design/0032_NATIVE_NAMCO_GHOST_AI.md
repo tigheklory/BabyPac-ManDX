@@ -185,3 +185,9 @@ make namco-eyes-check
 make namco-reference           # needs roms/puckman.zip
 mame babypac -rompath "artifacts/semantic/experiments/namco-ai-build-01_2026-12-17_1008/mame-roms" -window -skip_gameinfo
 ```
+
+## Appended 2026-12-17: cabinet result
+
+Tighe ran `namco-ai-build-04_2026-12-17_1525`, which carries this AI with the Pac-Man house
+order and his three mazes, on his real cabinet from burned EPROMs and reported that it works
+100%. The "untested on a cabinet" limitation above is superseded by that report.
