@@ -738,3 +738,14 @@ Append-only. Dates use America/New_York.
   after the 0034 design document (house order, mazes 2 and 3, EPROM burning, cabinet test,
   energizer/saucer findings, recorder and exports, eye-animation and banking feasibility) as a
   self-contained handover for another assistant. It carries no prompt ID.
+
+## 2026-12-18 - Directional ghost eyes: editable artwork folder
+
+- Tighe asked for the ghost eyes to edit, as with earlier sprites. `tools/graphics/prepare_eye_artwork.py`
+  (`make eye-artwork`) creates `artifacts/graphics/directional-eyes-artwork/` (local, not committed):
+  eight body frames (right/down/left/up x wiggle 1/2) starting as copies of Tighe's approved
+  corrected body frames, four optional returning-eyes frames starting as the original `$5C` eyes,
+  Pac-Man's directional reference frames, and previews in the four build-04 ghost colors.
+- Editable files are created once and never overwritten; each run checks size, transparency and
+  colors and redraws the previews. Nothing is built into a ROM: borrowing six sprite patterns
+  during play is still unverified.
