@@ -731,3 +731,10 @@ Append-only. Dates use America/New_York.
 - Findings and proposals in `analysis/deployment/27C256_BANKING.md`: the 64 KiB space is fully
   used, each socket decodes 8 KiB, pin 26 is tied to +5 V on U9-U11, and more space needs a bank
   latch driving isolated pins 26/27. Nothing measured on the board; nothing built.
+
+## 2026-12-17 - Handover summary since the 0034 document
+
+- At Tighe's request, `docs/design/SINCE_0034_WORK_SUMMARY_2026-12-17.md` documents everything
+  after the 0034 design document (house order, mazes 2 and 3, EPROM burning, cabinet test,
+  energizer/saucer findings, recorder and exports, eye-animation and banking feasibility) as a
+  self-contained handover for another assistant. It carries no prompt ID.
