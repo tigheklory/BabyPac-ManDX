@@ -92,3 +92,37 @@ That is 9, exactly enough, or 10 with `$FC`.
   changed rows, plus the copy code, should fit in far less. More reclaimed space may still be
   needed.
 - The TMS9928A has no sprite mirroring, so left and right cannot share a pattern.
+
+## Update 2026-12-18: Tighe's review and duplicates
+
+- **Physical knowledge from Tighe:**
+  - All the fruit patterns (`$90-$CC`) and their scores appear in normal play after enough dots
+    and other conditions; the census simply did not reach them.
+  - `$D0-$E8` are never seen during gameplay, so they can be swapped between gameplay and
+    attract. The same applies to `$EC`, `$F0` and `$FC`.
+- **Duplicates (verified, byte-identical in the ROM table):**
+
+  | First | Copies |
+  |---|---|
+  | `$00` | `$08` |
+  | `$04` | `$14`, `$24`, `$34` |
+  | `$10` | `$18` |
+  | `$20` | `$28` |
+  | `$30` | `$38` |
+
+  The pattern is four Baby Pac-Man directions × four animation frames. Frame 2 repeats frame 0,
+  and every direction's frame 1 is the same closed circle. The 7 copies are free only if every
+  piece of code that computes these names is changed to use the first copy. That is not yet
+  found or verified; the names come from masked calculations (0030).
+- **Mirroring (verified):** a TMS9928A sprite attribute entry is only Y, X, pattern name, and
+  color with the early-clock bit. There is no flip or mirror bit. Namco's Pac-Man hardware can
+  flip sprites; Baby Pac-Man instead stores mirrored copies as separate patterns, which is why
+  some Baby Pac-Man frames are mirrors of others. Every mirrored view costs its own slot.
+- **Slots now available or obtainable:**
+
+  | Slots | Count | Condition |
+  |---|---:|---|
+  | `$D0-$E8`, `$EC`, `$F0`, `$FC` | 10 | Swapped in for gameplay and restored for attract |
+  | The 7 duplicates | 7 | After the Baby Pac-Man animation code is changed |
+
+  That is 10 + 7 = 17, against 9 needed for the directional ghosts.

@@ -760,3 +760,6 @@ Append-only. Dates use America/New_York.
   times (maze-screen starts, game start, attract). `$FC`, later fruit and most scores were not seen.
 - Proposal: `$EC`, `$F0` and `$D0-$E8` give exactly the 9 slots needed, written into VRAM after each
   maze-screen copy. Disassembly checks and ROM space come first; nothing built.
+- Tighe confirmed all fruit appears in play and that `$D0-$E8` (and `$EC`, `$F0`, `$FC`) are not seen in
+  gameplay. Seven byte-identical Baby Pac-Man duplicates found (`$08`; `$14`, `$24`, `$34`; `$18`; `$28`;
+  `$38`) and marked on the map. The TMS9928A has no sprite flip bit; recorded in the map document.

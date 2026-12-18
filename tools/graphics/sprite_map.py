@@ -54,10 +54,11 @@ def static_role(name: int) -> tuple[str, str]:
 
 
 COLORS = {"player": (70, 70, 120), "ghost": (130, 60, 60), "score": (110, 90, 40), "fruit": (50, 100, 60),
-          "title": (40, 110, 130), "free": (40, 150, 40), "unknown": (90, 90, 90)}
+          "title": (40, 110, 130), "free": (40, 150, 40), "duplicate": (150, 110, 30), "unknown": (90, 90, 90)}
 LEGEND = (("player", "Baby Pac-Man"), ("ghost", "ghosts"), ("score", "scores"), ("fruit", "fruit"),
           ("title", "attract/title/initials only: borrowable during play"),
-          ("free", "never displayed: free VRAM slot"))
+          ("free", "never displayed: free VRAM slot"),
+          ("duplicate", "byte-identical copy of an earlier pattern: free if the code is changed to use the first"))
 
 
 def pattern_image(data: bytes) -> Image.Image:
@@ -102,11 +103,15 @@ def main() -> int:
     sheet = Image.new("RGB", (8 * cell_w + 16, 8 * cell_h + 16 + 24 * len(LEGEND)), (24, 24, 24))
     draw = ImageDraw.Draw(sheet)
     rows = []
+    first_copy: dict[bytes, int] = {}
     for index in range(64):
         name = index * 4
         offset = TABLE - 0x8000 + name * 8
         data = rom[offset:offset + 32]
         role, group = static_role(name)
+        if data in first_copy and group != "free":
+            role, group = f"identical to ${first_copy[data]:02X}; {role}", "duplicate"
+        first_copy.setdefault(data, name)
         modes = census.get(name, {})
         shown = sum(modes.values())
         left, top = 8 + (index % 8) * cell_w, 8 + (index // 8) * cell_h
