@@ -126,3 +126,27 @@ That is 9, exactly enough, or 10 with `$FC`.
   | The 7 duplicates | 7 | After the Baby Pac-Man animation code is changed |
 
   That is 10 + 7 = 17, against 9 needed for the directional ghosts.
+
+## How Pac-Man chooses a ghost's sprite (disassembly conclusion, `puckman` program)
+
+- **`$154B-$15B1`, once per frame:**
+  - Every ghost first gets the frightened sprite `$1C + d`, where `d` is the wiggle toggle at
+    `$4DC0`.
+  - Then, for each ghost not frightened (`$4DA7+g` = 0), or returning as eyes (`$4DAC+g` ≠ 0),
+    the sprite becomes `$20 + 2 × orientation + d`. The orientation is at `$4D2C+g`, and the order
+    is right 0, down 1, left 2, up 3. The returning eyes use the same body sprites, drawn in a
+    palette that hides the body.
+- **The orientation is the direction chosen for the next tile**, not the current travel
+  direction:
+  - At a tile center (`$1BD8-$1C4A` for Blinky), the ghost takes the direction decided earlier:
+    `$4D14` ← `$4D1E`, and the previous orientation `$4D28` ← `$4D2C`.
+  - It then queues the decision task (`RST $28`, task 8).
+  - The task (`$2748-$2768` for Blinky) writes the newly chosen direction to `$4D1E` and
+    `$4D2C`.
+  - So the eyes point where the ghost will turn at the next tile, while the body still travels
+    the old way.
+- **Reversals** (`$0C66` and others) set `$4D28` and `$4D2C` together, so the eyes flip at once.
+- **Baby Pac-Man's AI (0032) decides on arrival at a corridor end**, one tile later than Pac-Man.
+  To match Pac-Man's eyes exactly, the decision would have to be made one tile early and kept
+  per ghost until the corridor end. That is also Pac-Man's own decision timing. It needs 4 more
+  RAM bytes, which must first be verified as unused. Proposal only.

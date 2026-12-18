@@ -774,3 +774,6 @@ Append-only. Dates use America/New_York.
   112 (257 across all three); 118-122 groups per maze are blank. Per-maze tile dictionaries with
   one-byte indexes would take about 3,272 bytes instead of 8,064, freeing about 4.7 KiB, at the cost
   of a new draw routine. Proposal only; the numbers change whenever a maze is edited.
+- Disassembly conclusion (`puckman`): ghost sprite = `$20 + 2 × orientation($4D2C+g) + wiggle`, and
+  `$4D2C` holds the direction already chosen for the next tile, so Pac-Man's eyes look ahead. Recorded
+  in `docs/design/SPRITE_PATTERN_MAP.md` with the matching change our AI would need.
