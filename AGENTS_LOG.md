@@ -683,3 +683,23 @@ Append-only. Dates use America/New_York.
 - MAME: all 16 levels match the artwork (closed and earned states on levels 1-3), and the replay is
   identical to the base. `namco-ai-build-04`: 1,167 decisions match, 0 mismatches, 0 missed
   interrupts. Not played by Tighe; no cabinet test. Nothing pushed.
+
+## 2026-12-17 - Gameplay recording at the original resolution (follow-up request, no new prompt ID)
+
+- Tighe asked for a MAME script to record gameplay at the original resolution.
+  `tools/mame/record_gameplay.sh` (`make record-gameplay`, optional `BUILD=`) plays the chosen
+  build normally and uses MAME's `-aviwrite`: 216x280 portrait, every frame at 59.92 frames/s,
+  uncompressed RGB with 48 kHz stereo sound, into a new `artifacts/recordings/<build>_<time>/`
+  folder (not tracked by Git). Default build `namco-ai-build-04_2026-12-17_1525`; Namco AI
+  archives are checked against their recorded SHA-256.
+- Afterwards ffmpeg makes a lossless copy (H.264 RGB at quantizer 0, FLAC) and compares every
+  decoded frame and the sound with the raw AVI; `--drop-raw` deletes the AVI only after a match.
+  The first comparison hashed bgr24 against planar RGB and wrongly reported a mismatch on real
+  footage (blank frames had matched); both sides now decode to rgb24 first.
+- Runtime observation, headless MAME 0.276: 8 s and 100 s runs. 100 s gave 5,994 frames, the copy
+  matched the AVI, and frame 95 s shows the attract screen at 216x280. Not yet used by Tighe.
+- Energizer key sequence (requested, then stopped by Tighe): in pinball mode under MAME, the R. Top
+  Loop Lane switch (D) set `$6042` to `$88` and a following L. Top Loop Lane (E) to `$99`, which
+  lit energizer boxes 1 and 4 on the pinball screen. The drop targets, inside lanes, spinners,
+  rebounds and outlanes, pulsed or held, earned no others in these probes. How energizers 2 and 3
+  are earned remains unresolved.

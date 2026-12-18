@@ -10,7 +10,8 @@
 	maze-artwork-rom mame-validate-maze-artwork import-artwork patches \
 	namco-ai-rom mame-validate-namco-ai namco-eyes-check namco-reference \
 	play-namco-diagnostic analyze-namco-trace namco-house-order-rom \
-	maze-2-rom mame-validate-maze-2 namco-maze-2-rom maze-3-rom mame-validate-maze-3 namco-maze-3-rom
+	maze-2-rom mame-validate-maze-2 namco-maze-2-rom maze-3-rom mame-validate-maze-3 namco-maze-3-rom \
+	record-gameplay
 
 env:
 	./tools/verify-env.sh
@@ -125,6 +126,9 @@ semantic-validate: semantic-test semantic-relocation-validate semantic-relocatio
 
 play-namco-diagnostic:
 	./tools/mame/play_namco_diagnostic.sh
+
+record-gameplay:
+	./tools/mame/record_gameplay.sh $(if $(BUILD),--build $(BUILD))
 
 analyze-namco-trace:
 	python3 tools/ai/analyze_namco_trace.py "$${TRACE:-$$(ls -d artifacts/diagnostics/namco-live/*/ | sort | tail -1)}"
