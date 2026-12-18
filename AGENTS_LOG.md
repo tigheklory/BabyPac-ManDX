@@ -722,3 +722,12 @@ Append-only. Dates use America/New_York.
   `analysis/protocol/MPU_VIDIOT_PROTOCOL.md`. The message encoding remains undecoded.
 - Consistent with MAME: R. Top Loop Lane set `$6042` bit 7 (energizer 1), then L. Top Loop Lane
   set bit 4 (energizer 4).
+
+## 2026-12-17 - 27C256 banking: Vidiot schematic reading
+
+- Tighe asked whether 27C256 EPROMs could give more program space, and to check the schematics.
+  Read W-1283 rev. C from the manual PDF in `docs/REFERENCES.md` (downloaded and decoded in the
+  session scratchpad only; no manual images committed).
+- Findings and proposals in `analysis/deployment/27C256_BANKING.md`: the 64 KiB space is fully
+  used, each socket decodes 8 KiB, pin 26 is tied to +5 V on U9-U11, and more space needs a bank
+  latch driving isolated pins 26/27. Nothing measured on the board; nothing built.
