@@ -217,6 +217,16 @@
       "id": "dx-build-03_2026-12-19_1813",
       "built": "2026-12-19 18:13",
       "description": "DX build: difficulty menu after Start (Up = Easy, Down = Pro, timeout Easy), with the DX title and Easy mode fruit"
+    },
+    {
+      "id": "dx-build-04_2026-12-19_1820",
+      "built": "2026-12-19 18:20",
+      "description": "DX build: difficulty menu after Start (Up = Easy, Down = Pro, timeout Easy), with the DX title and Easy mode fruit"
+    },
+    {
+      "id": "dx-build-05_2026-12-19_1821",
+      "built": "2026-12-19 18:21",
+      "description": "DX build: difficulty menu after Start (Up = Easy, Down = Pro, timeout Easy), with the DX title and Easy mode fruit"
     }
   ]
 }

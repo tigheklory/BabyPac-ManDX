@@ -2,6 +2,9 @@
 * blank text line between them, the lives indicator's little Baby as the marker, default Easy.
 * Tighe chose the controls: joystick Up picks Easy and Down picks Pro, each starting the game at
 * once; with neither, Easy starts after a timeout. Only the Vidiot ROMs change.
+* Then (dx-build-04): "have baby in-between the two options before selecting, when you press up
+* he moves up to the easy option and down he moves down to the pro option." The timeout moves
+* him up to Easy too, so the choice shows.
 *
 * Evidence (docs/design/DX_BUILDS.md):
 * - The MPU starts a game with command $F1, once per game, while no game is in progress
@@ -21,7 +24,8 @@
 *   heading  portrait x 24-159, letters on y 91-100   $1458   color 6 (as HIGH SCORE)
 *   EASY     x 80-111, y 123-132                       $0D78   color 15
 *   PRO      x 80-103, y 155-164                       $0D98   color 15
-*   marker   x 64-71, y 124-131 (Easy) or 156-163 (Pro), $0F78 / $0F98, color $0A
+*   marker   x 64-71, y 140-147 (between, at first) $0F88; 124-131 (Easy) $0F78;
+*            156-163 (Pro) $0F98; color $0A
 
 MTEXT    EQU   $8CEF
 * WRITE ($BC66) is defined by eyes_returning.asm.
@@ -56,7 +60,7 @@ MENU    pshs    cc,a,b,x,y
         ldy     #SPRO
         jsr     MTEXT
         clr     DIFF            Easy until Pro is chosen
-        ldx     #$0F78
+        ldx     #$0F88          the marker between the two
         lda     #$A1
         jsr     MARK
         ldd     #MTIME
@@ -64,26 +68,30 @@ MENU    pshs    cc,a,b,x,y
         lda     FRAMES
         sta     MLAST
 MN1     bsr     MFRAME          first the stick must be let go (it may be held from before)
-        beq     MDONE
+        beq     MUP
         lda     JOY
         anda    #$C0
         bne     MN1
 MN2     bsr     MFRAME          then Up or Down
-        beq     MDONE
+        beq     MUP             time up: Easy
         lda     JOY
         bita    #$80
-        bne     MEASY
+        bne     MUP
         bita    #$40
         beq     MN2
-        lda     #1              Pro: the marker moves down
+        lda     #1              Pro: the marker moves down to PRO
         sta     DIFF
-        ldx     #$0F78
+        ldy     #$0F98
+        bra     MMOVE
+MUP     ldy     #$0F78          Easy: the marker moves up to EASY
+MMOVE   pshs    y               (MARK uses Y)
+        ldx     #$0F88
         clra
         jsr     MARK
-        ldx     #$0F98
+        puls    x
         lda     #$A1
         jsr     MARK
-MEASY   ldd     #MSHOW
+        ldd     #MSHOW
         std     MWAIT
 MN3     bsr     MFRAME
         bne     MN3

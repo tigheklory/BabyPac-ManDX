@@ -1021,3 +1021,12 @@ Append-only. Dates use America/New_York.
   The fruit check and the eyes display validator PASSED.
 - Not tested: a 2-player start (the test produced none in either build); Tighe's MAME and
   cabinet tests.
+
+## 2026-12-19 — Difficulty menu: marker starts between the options
+
+- Tighe asked for the Baby marker to start between EASY and PRO and move to the option chosen.
+- Built `dx-build-05_2026-12-19_1821`. `dx-build-04` was superseded (register slip).
+- MAME: as asked, including the timeout moving to EASY. Fruit check, eyes display validator and
+  unit tests PASSED. The fruit check no longer counts a ghost eaten in the same frame as an
+  energizer.
+- Not tested by Tighe yet.

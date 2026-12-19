@@ -126,3 +126,28 @@ Not tested:
   either build, so a 2-player start was not exercised.
 - **Hardware.** Tighe's MAME and cabinet tests. On the cabinet, whether the real MPU and
   hardware accept a 10-second wait after Start.
+
+## Marker between the options (`dx-build-05_2026-12-19_1821`)
+
+**Request (Tighe, 2026-12-19):** "have baby in-between the two options before selecting, when
+you press up he moves up to the easy option and down he moves down to the pro option."
+
+**Change:**
+- The marker starts at rows 140-147, centred between EASY and PRO (`$0F88`).
+- Up moves it to EASY; Down moves it to PRO. When the time runs out it moves up to EASY. In
+  each case the choice shows for 30 frames before the game starts.
+- `dx-build-04_2026-12-19_1820` is superseded: it lost the marker's destination, because the
+  drawing routine uses register Y.
+
+**Validation (MAME 0.276):**
+- **Menu, from screenshots:** the marker starts between the options and moves up on Up, down on
+  Down, and up on timeout.
+- **Difficulty set:** Up and no input gave Easy, Down gave Pro.
+- **MPU commands:** as in dx-build-03.
+- **Fruit check:** 6 of 6 fruit eaten frightened the ghosts.
+- **Eyes display validator:** PASSED, with 0 wrong tables, AI suite 0 mismatches, and the
+  attract table identical to dx-build-03.
+
+**Checker correction.** In one of the 35 energizers, ghost 2 was eaten in the same frame (its
+eyes flag went on). The check had counted it as "not frightened". It now leaves out ghosts that
+became eyes during the frame.

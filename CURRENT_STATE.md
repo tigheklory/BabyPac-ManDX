@@ -155,3 +155,6 @@ does. Passed its MAME checks. The Easy/Pro menu is not built yet (see
 Appended 2026-12-19: `dx-build-03_2026-12-19_1813` adds the difficulty menu after Start
 (SELECT DIFFICULTY, EASY/PRO, the lives Baby as marker; Up = Easy, Down = Pro, about 10 s then
 Easy). Passed its MAME checks. Awaiting Tighe's MAME and cabinet tests.
+
+Appended 2026-12-19: `dx-build-05_2026-12-19_1821` is the current DX build: the menu's Baby marker
+starts between EASY and PRO and moves to the choice. Awaiting Tighe's MAME test.

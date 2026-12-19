@@ -45,7 +45,7 @@ _G.ff_eaten = fetch(eaten_at, function()
 end)
 
 local function after(kind)
-  pending_check[#pending_check + 1] = {kind = kind, eyes = ram:read_u8(0x6012), level = ram:read_u8(0x6039)}
+  pending_check[#pending_check + 1] = {kind = kind, eyes = ram:read_u8(0x6012), level = ram:read_u8(0x6039), at = frame}
 end
 _G.ff_scare = fetch(scare_at, function()
   r.scares = r.scares + 1
@@ -68,10 +68,19 @@ _G.ff_frame = emu.add_machine_frame_notifier(function()
     if t ~= want_time(p.level) then r.wrong_time = r.wrong_time + 1 end
     local bits = ram:read_u8(0x6008)
     for g = 0, 3 do
-      local eyes = p.eyes & (0x11 << g) ~= 0
+      -- a ghost returning as eyes before, or eaten during this frame, is left out
+      local eyes = (p.eyes | ram:read_u8(0x6012)) & (0x11 << g) ~= 0
       if not eyes then
-        if bits & (0x08 >> g) == 0 then r.ghosts_not_frightened = r.ghosts_not_frightened + 1 end
-        if shadow(g, 3) & 0x0F ~= 0x04 then r.not_blue = r.not_blue + 1 end
+        local missed = bits & (0x08 >> g) == 0
+        if missed then r.ghosts_not_frightened = r.ghosts_not_frightened + 1 end
+        if shadow(g, 3) & 0x0F ~= 0x04 then r.not_blue = r.not_blue + 1; missed = true end
+        if missed then
+          r.missed_cases = r.missed_cases or {}
+          if #r.missed_cases < 6 then
+            r.missed_cases[#r.missed_cases + 1] = string.format('"%s at frame %d ghost %d: eyes %02X then %02X, frightened %02X, color %02X, pattern %02X"',
+              p.kind, p.at, g, p.eyes, ram:read_u8(0x6012), bits, shadow(g, 3), shadow(g, 2))
+          end
+        end
       end
     end
   end
