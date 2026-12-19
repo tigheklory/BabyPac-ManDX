@@ -966,3 +966,17 @@ Append-only. Dates use America/New_York.
   the table; fruit shown in 14,736 game frames; 0 wrong table frames; AI 0 mismatches. Build 13
   superseded.
 - Not tested by Tighe yet.
+
+## 2026-12-19 — Directional eyes step 7 (experiment): eyes and bodies trade priority
+
+- Tighe asked for the eyes to swap priority, and so flicker, when more than four sprites share
+  a line.
+- Built `directional-eyes-build-15_2026-12-19_1618` (`specs/graphics/eyes_07.json`,
+  `eyes_swap.asm`): after a crowded table, odd frames put the eyes at 0-3 and the bodies at
+  9-12. Baby and the fruit keep their places.
+- New hooks send the 40-byte copy (`$948F`) and a 4-byte write of sprite 0 (`$9821`, found by a
+  census; the step 6 records had missed it) to the shadow during games.
+- Validation PASSED: 0 wrong tables, orders or crowding flags; 0 direct writes from unknown
+  code. The longest run of eyes losing lines fell from 183 frames (build 14) to 2. AI suite 0
+  mismatches.
+- Step 6 is kept for build 14. Not tested by Tighe yet.

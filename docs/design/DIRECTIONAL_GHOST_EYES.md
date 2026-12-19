@@ -645,3 +645,77 @@ land in the sprite table, at least one to occur, and fruit to be seen in games.
 | Attract | sprite table as before apart from the title Baby's timing |
 
 Build 13 is superseded. Not done: Tighe's MAME and cabinet tests of build 14.
+
+## Step 7 (experiment): eyes and bodies trade priority on crowded strips
+
+Request (Tighe, 2026-12-19, no prompt ID): "Can we do a build where when the are more than 4
+sprites vertically (scanline) the eyes swap priority to they flicker?" Step 6 is kept for
+build 14.
+
+### Design (`specs/graphics/eyes_swap.asm`, `specs/graphics/eyes_07.json`)
+
+- The sprite number sets both what is drawn on top and what is dropped past four on a line
+  (verified fact, TMS9928A data sheet), so trading priority means trading places. Two orders:
+
+  | Order | 0-3 | 4 | 5-8 | 9-12 | 13 |
+  |---|---|---|---|---|---|
+  | Even (step 6) | ghost bodies | Baby | fruit | eyes | end |
+  | Swap | eyes | Baby | fruit | ghost bodies | end |
+
+- After each table write, the display step checks the even order. If an eyes sprite on screen
+  overlaps four or more sprites before it, the next frame counts as crowded. A crowded frame
+  uses the swap order when the frame counter `$6002` is odd. On a crowded strip the eyes and
+  the bodies are then dropped on alternate frames, instead of the eyes every frame.
+- The overlap test is conservative: it can mark a frame crowded when no single line holds
+  five. In that case the swap order drops nothing either. The only visible change is the
+  drawing order where different sprites overlap.
+- An eyes sprite over its own body changes nothing. Tighe's eye whites lie only in the body's
+  holes: 0 overlapping pixels for both body frames and all four eye patterns, checked on
+  build 14's patterns.
+- Baby (4) and the fruit (5-8) stay in place in both orders. In the swap order Baby is dropped
+  only with four eye sprites on its line, which means four ghosts, as in the even order.
+
+### Direct writes
+
+The table is no longer always in the shadow's order, so step 6's ADOPT, which compares the
+table with what it wrote, cannot take every direct write any more. Sources found:
+
+- Runtime observation (build 14, 40,000 frames, sprites 0-13 while the shadow is in use): the
+  40-byte copy at `$949B` (10 copies), `$9829` (once), the fruit stores, and nothing else.
+  `$981C-$982C` writes 4 bytes from `$98F9` (`64 84 0C 0A`, Baby at the center) to sprite 0.
+  The step 6 records said only the copy and the fruit stores wrote directly; that was
+  incomplete. ADOPT took the `$9829` write in step 6.
+- Disassembly conclusion: only `$948A` and `$981C` load a sprite-table write address (`$5Bxx`)
+  themselves. A search for immediate loads cannot exclude addresses computed at run time.
+
+Handling:
+- New hooks at `$948F` (the copy) and `$9821` (the 4-byte write): while the shadow is in use,
+  these writes go to the shadow, and registers end as the original loop leaves them.
+- ADOPT now covers sprites 4-8 only. Those are the same places in both orders, and the fruit's
+  direct color stores land there.
+- The checker counts direct writes to sprites 0-13 from any other code.
+
+### Validation of `directional-eyes-build-15_2026-12-19_1618`: PASSED (MAME 0.276, headless)
+
+| Check | Result |
+|---|---|
+| Table as the rules give (either order) | 0 wrong of 52,755 game frames |
+| Order chosen as the rules give | 0 wrong (279 samples not checked: no sample on the frame before) |
+| Crowding flag as the rules give | 0 wrong |
+| Crowded frames / swap-order frames | 6,592 / 3,289 |
+| Direct writes from other code | 0 |
+| Fruit | shown in 19,974 frames; 31 color stores, all in the table |
+| Lines lost, even order | eyes 37,054; fruit 2,040 |
+| Lines lost, swap order | bodies 36,692; fruit 357 |
+| Longest run of frames with one ghost's eyes losing lines | 2 (build 14, same checker: 183) |
+| Slot shown without its art | 0 |
+| AI suite | 0 mismatches; 1,154 other paths (1,181 before); longest interrupt 9,524 of 14,915 cycles |
+| Attract, compared with build 14 | sprite table identical in all 35,255 frames |
+| Interrupt start to the end of the table write | usually 2,500-3,500 cycles, 4,391 at most (2 frames above 4,000); blank about 3,990 (calculation) |
+
+The two automatic plays differ (build 14's spent more time with frightened ghosts), so the raw
+line counts are not directly comparable; the longest-run figure is.
+
+The swap order flickers at 30 Hz on crowded strips. How that looks on a CRT is unknown.
+
+Not done: Tighe's MAME and cabinet tests.

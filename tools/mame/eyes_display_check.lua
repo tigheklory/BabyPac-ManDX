@@ -104,6 +104,7 @@ local stab = {[0xD0] = 0x54, [0xD8] = 0x54, [0xE0] = 0x54, [0xD4] = 0x58, [0xDC]
 if sprites then
   r.sprites_samples, r.sprites_wrong, r.eyes_sprites_shown, r.eyes_sprites_cut, r.eyes_lines_cut = 0, 0, 0, 0, 0
   r.sprites_wrong_bytes = {}
+  r.eyes_cut_run_max = 0
   r.flicker_samples = 0
   flicker = sprites  -- sampled at the display step's end, like step 5
 end
@@ -152,9 +153,63 @@ do
   end)
 end
 local function lines_of(y) if y > 0xE0 then y = y - 256 end; return y + 1, y + 16 end
+-- Step 7 (EYES_SWAP): eyes and bodies trade places on odd frames after a crowded table, as
+-- eyes_swap.asm states it. CROWD ($62D3) and ORDER ($62D4) are checked against these rules.
+local swap = os.getenv("EYES_SWAP") ~= nil
+local function crowded(t)  -- the asm's check, on the even-order table t
+  if ram:read_u8(0x62D2) & 0x80 == 0 then return false end
+  local function v(y) local a = (y + 0x20) & 0xFF; if a == 0 or a >= 0xDF then return nil end; return a end
+  for e = 9, 12 do
+    local ve = v(t[4 * e])
+    if ve then
+      local n = 0
+      for i = 0, e - 1 do local vi = v(t[4 * i]); if vi and math.abs(vi - ve) < 16 then n = n + 1 end end
+      if n >= 4 then return true end
+    end
+  end
+  return false
+end
+local function permuted(t, order)
+  if order == 0 then return t end
+  local o, map = {}, {9, 10, 11, 12, 4, 5, 6, 7, 8, 0, 1, 2, 3, 13}  -- shown place -> even place
+  for i = 0, 13 do for b = 0, 3 do o[4 * i + b] = t[4 * map[i + 1] + b] end end
+  return o
+end
+local prev_frame, prev_crowd
+if swap then
+  r.swap_frames, r.crowded_frames, r.swap_order_wrong, r.crowd_wrong, r.swap_order_unchecked = 0, 0, 0, 0, 0
+  r.lines_cut = {}            -- by order and role: lines lost to four sprites before
+  r.unknown_direct_writes = 0
+  local cpu = m.devices[":videocpu"]
+  local put0, put1 = (function(a) local x, y = a:match("(%x+)-(%x+)"); return tonumber(x, 16), tonumber(y, 16) end)(assert(os.getenv("EYES_PUT")))
+  _G.d_direct = vram:install_write_tap(0x1B00, 0x1B37, "direct", function(offset)
+    if ram:read_u8(0x6260) == 0 or frame < 700 then return end
+    local pc = cpu.state["CURPC"].value
+    if (pc >= put0 and pc <= put1) or (pc >= 0x81E0 and pc <= 0x8262) then return end
+    r.unknown_direct_writes = r.unknown_direct_writes + 1
+    r.unknown_direct_cases = r.unknown_direct_cases or {}
+    if #r.unknown_direct_cases < 6 then r.unknown_direct_cases[#r.unknown_direct_cases + 1] = string.format('"frame %d pc %04X vram %04X"', frame, pc, offset) end
+  end)
+end
+local eyes_run = {0, 0, 0, 0}
 local function sprite_check()
   r.sprites_samples = r.sprites_samples + 1
   local want = compose()
+  local order = 0
+  if swap then
+    local cnt = ram:read_u8(0x6002)
+    order = ram:read_u8(0x62D4)
+    if order ~= 0 then r.swap_frames = r.swap_frames + 1 end
+    if prev_frame == frame - 1 then
+      local expect = (ram:read_u8(0x62D2) & 0x80 ~= 0 and prev_crowd and cnt & 1 == 1) and 1 or 0
+      if expect ~= order then r.swap_order_wrong = r.swap_order_wrong + 1; note("swap_order_wrong") end
+    else r.swap_order_unchecked = r.swap_order_unchecked + 1 end
+    local c = crowded(want)
+    if c then r.crowded_frames = r.crowded_frames + 1 end
+    if (ram:read_u8(0x62D3) ~= 0) ~= c then r.crowd_wrong = r.crowd_wrong + 1; note("crowd_wrong") end
+    prev_frame, prev_crowd = frame, c
+    want = permuted(want, order)
+  end
   local bad = false
   for k = 0, 55 do
     if vram:read_u8(0x1B00 + k) ~= want[k] then
@@ -180,8 +235,33 @@ local function sprite_check()
     if y == 0xD0 then break end
     ys[#ys + 1] = y
   end
-  for e = 9, 12 do
+  if swap then
+    -- lines lost by each sprite: lines it covers where four sprites before it also do
+    local ord = order ~= 0 and "swap" or "even"
+    local function role(i)
+      if i == 4 then return "baby" elseif i >= 5 and i <= 8 then return "fruit" end
+      if (i <= 3) == (order == 0) then return "body" else return "eyes" end
+    end
+    local cut_of = {}
+    for i = 0, math.min(#ys, 13) - 1 do
+      local y = ys[i + 1]
+      local cut = 0
+      if not (y >= 0xC0 and y <= 0xE0) then
+        local a, b = lines_of(y)
+        for line = math.max(a, 0), math.min(b, 191) do
+          local before = 0
+          for j = 1, i do local c, d = lines_of(ys[j]); if line >= c and line <= d then before = before + 1 end end
+          if before >= 4 then cut = cut + 1 end
+        end
+      end
+      cut_of[i] = cut
+      if cut > 0 then local k = ord .. " " .. role(i); r.lines_cut[k] = (r.lines_cut[k] or 0) + cut end
+    end
+  end
+  for k = 1, 4 do
+    local e = (swap and order ~= 0) and k - 1 or 8 + k
     local y = ys[e + 1]
+    if not (y and not (y >= 0xC0 and y <= 0xE0)) then eyes_run[k] = 0 end
     if y and not (y >= 0xC0 and y <= 0xE0) then
       r.eyes_sprites_shown = r.eyes_sprites_shown + 1
       local a, b = lines_of(y)
@@ -194,6 +274,9 @@ local function sprite_check()
         if before >= 4 then cut = cut + 1 end
       end
       if cut > 0 then r.eyes_sprites_cut = r.eyes_sprites_cut + 1; r.eyes_lines_cut = r.eyes_lines_cut + cut end
+      -- longest run of consecutive frames in which one ghost's eyes lose lines
+      if cut > 0 then eyes_run[k] = eyes_run[k] + 1 else eyes_run[k] = 0 end
+      if eyes_run[k] > r.eyes_cut_run_max then r.eyes_cut_run_max = eyes_run[k]; r.eyes_cut_run_max_frame = frame end
       local p = vram:read_u8(0x1B02 + 4 * e)
       if isslot[p] and not slot_has_art(p) then r.slot_shown_without_art = r.slot_shown_without_art + 1; note("slot_shown_without_art") end
     end

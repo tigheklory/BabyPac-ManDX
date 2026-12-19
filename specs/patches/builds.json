@@ -192,6 +192,11 @@
       "id": "directional-eyes-build-14_2026-12-19_1558",
       "built": "2026-12-19 15:58",
       "description": "Directional eyes step 6 (experiment): eyes as separate sprites 9-12 over bodies without eyes; order bodies, Baby, fruit, eyes; step 5 kept for build 10"
+    },
+    {
+      "id": "directional-eyes-build-15_2026-12-19_1618",
+      "built": "2026-12-19 16:18",
+      "description": "Directional eyes step 7 (experiment): eyes and bodies swap priority on odd frames when a strip is crowded; step 6 kept for build 14"
     }
   ]
 }

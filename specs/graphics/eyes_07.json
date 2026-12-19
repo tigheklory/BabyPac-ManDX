@@ -1,0 +1,254 @@
+{
+  "spec_id": "directional-eyes-06",
+  "profile": "directional_eyes",
+  "feature_id": "directional_eyes_sprites",
+  "description": "Step 7 of directional ghost eyes, an experiment: step 6's eyes sprites, trading priority with the bodies when a strip is crowded. Even order: ghost bodies 0-3, Baby 4, fruit 5-8, eyes 9-12, end 13. When the last table had an eyes sprite sharing its lines with four or more sprites before it, odd frames use the swap order: eyes 0-3, Baby 4, fruit 5-8, bodies 9-12, end 13, so the eyes and the bodies take turns being dropped. Step 6 kept for build 14.",
+  "request": "Tighe, 2026-12-19 (follow-up, no prompt ID): keep the flicker version (build 10); next experiment separate sprites for the eyes, priority ghost bodies, then Baby (he accepted Baby after the bodies, so the game's order stays), fruit, eyes.",
+  "base_pack_spec": "specs/graphics/maze_pack_01.json",
+  "base_build": "maze-pack-build-03_2026-12-18_1134",
+  "base_output_sha256": "57a09bbfaad82d804b854288a7aa772c80db1ddf256e8e16742272695ced7c39",
+  "working_directory": "artifacts/graphics/directional-eyes-artwork",
+  "artwork_directory": "artwork/ghosts/directional-eyes",
+  "free": {
+    "start": "0xD176",
+    "end": "0xDF8F"
+  },
+  "fill": "0xFF",
+  "slots": [
+    {
+      "pattern": "0xD0",
+      "art": "body_no-eyes_frame-1.png",
+      "why": "ghost bodies, wiggle frame 1"
+    },
+    {
+      "pattern": "0xD4",
+      "art": "body_no-eyes_frame-2.png",
+      "why": "ghost bodies, wiggle frame 2"
+    },
+    {
+      "pattern": "0xD8",
+      "art": "body_down_frame-1.png",
+      "why": "logical pattern only (step 4's selector); never displayed in a game"
+    },
+    {
+      "pattern": "0xDC",
+      "art": "body_down_frame-2.png",
+      "why": "logical pattern only (step 4's selector); never displayed in a game"
+    },
+    {
+      "pattern": "0xE0",
+      "art": "body_up_frame-1.png",
+      "why": "logical pattern only (step 4's selector); never displayed in a game"
+    },
+    {
+      "pattern": "0xE4",
+      "art": "body_up_frame-2.png",
+      "why": "logical pattern only (step 4's selector); never displayed in a game"
+    },
+    {
+      "pattern": "0xE8",
+      "eyes": "right",
+      "move_right_eye": -1,
+      "move_why": "Tighe approved mockup B, 2026-12-19: the right eye fits the no-eyes bodies' hole 1 pixel to screen-left."
+    },
+    {
+      "pattern": "0xEC",
+      "eyes": "down",
+      "move_right_eye": -1,
+      "move_why": "Tighe approved mockup B, 2026-12-19: the right eye fits the no-eyes bodies' hole 1 pixel to screen-left."
+    },
+    {
+      "pattern": "0xF0",
+      "eyes": "up",
+      "move_right_eye": -1,
+      "move_why": "Tighe approved mockup B, 2026-12-19: the right eye fits the no-eyes bodies' hole 1 pixel to screen-left."
+    }
+  ],
+  "unchanged": {
+    "body_left_frame-1.png": "0x54",
+    "body_left_frame-2.png": "0x58",
+    "note": "$54/$58 stay the logical left bodies; in a game every body is displayed as $D0/$D4 or as eyes. The left eyes replace $5C during games (step 4)."
+  },
+  "build_prefix": "directional-eyes-build-",
+  "checksum_bytes": {
+    "0x8000": "U9",
+    "0xA000": "U10",
+    "0xC000": "U11",
+    "0xE000": "U12"
+  },
+  "history_note": "Directional eyes step 7 (experiment): eyes and bodies swap priority on odd frames when a strip is crowded; step 6 kept for build 14",
+  "sources": [
+    "specs/graphics/eyes_copy_05.asm",
+    "specs/graphics/eyes_returning.asm",
+    "specs/graphics/eyes_swap.asm"
+  ],
+  "hooks": [
+    {
+      "address": "0x9043",
+      "original_hex": "1a10d7019701",
+      "symbol": "EYES_COPY_HOOK",
+      "note": "SEI / STB <$01 / STA <$01 in the sprite-table copy $9037",
+      "why": "During a game the table copy writes Tighe's patterns into the borrowed slots itself."
+    },
+    {
+      "address": "0xBB25",
+      "original_hex": "a64285",
+      "symbol": "EYES_SELECTOR_HOOK",
+      "note": "start of the 0030 ghost pattern selector $BB25-$BB5E (LDA $02,U / BITA)",
+      "why": "The ghost pattern selector jumps to a version that picks the body by direction."
+    },
+    {
+      "address": "0xFC22",
+      "original_hex": "3406bd",
+      "symbol": "EYES_COLOR_ART_HOOK",
+      "note": "start of the 0030 color and art routine $FC22-$FC3E (PSHS D / JSR)",
+      "why": "The color and art routine jumps to a version that keeps the direction and frame."
+    },
+    {
+      "address": "0xAA81",
+      "original_hex": "bdb995",
+      "symbol": "EYES_FRAME_HOOK",
+      "note": "JSR to the AI's frame routine $B995 (namco-ai-build-04)",
+      "why": "The once-per-frame AI call also runs the look-ahead planner."
+    },
+    {
+      "address": "0xAC38",
+      "original_hex": "34103276",
+      "symbol": "EYES_DECISION_HOOK",
+      "note": "NAMCO's entry: PSHS X / LEAS -10,S",
+      "why": "A ghost arriving at a corridor end it has planned for commits the plan."
+    },
+    {
+      "address": "0xA03D",
+      "original_hex": "960186c2",
+      "symbol": "EYES_IRQ_ENTRY_HOOK",
+      "note": "video interrupt handler's first instructions: LDA <$01 / LDA #$C2",
+      "why": "At the start of each interrupt, in the vertical blank, the display step writes sprites 0-13 from the shadow: bodies, Baby, fruit and the eyes sprites."
+    },
+    {
+      "address": "0xBC5B",
+      "original_hex": "9701861b",
+      "symbol": "EYES_READ_HOOK",
+      "note": "READ: STA <$01 / LDA #$1B",
+      "why": "In a game the game reads sprites 0-13 from the shadow, not the displayed table."
+    },
+    {
+      "address": "0xBC66",
+      "original_hex": "d701c65b",
+      "symbol": "EYES_WRITE_HOOK",
+      "note": "WRITE: STB <$01 / LDB #$5B",
+      "why": "In a game the game's writes to sprites 0-13 go to the shadow; the display step shows them."
+    },
+    {
+      "address": "0x948F",
+      "original_hex": "d701970130c90108",
+      "symbol": "EYES_BLOCK_COPY_HOOK",
+      "note": "the 40-byte sprite-table copy: STB <$01 / STA <$01 / LEAX $0108,U",
+      "why": "In a game the copy goes to the shadow, because the displayed table may be in the swap order."
+    },
+    {
+      "address": "0x9821",
+      "original_hex": "d7019701",
+      "symbol": "EYES_SPRITE0_WRITE_HOOK",
+      "note": "the 4-byte write of sprite 0 from $98F9: STB <$01 / STA <$01",
+      "why": "In a game the write goes to the shadow, because the displayed table may be in the swap order."
+    }
+  ],
+  "loader_why": "Tighe's eye patterns, the table-copy writer, the look-ahead planner and the direction selector, the per-frame display step with the eyes sprites, in space freed by the maze packing.",
+  "expect": [
+    {
+      "name": "NAMCO",
+      "address": "0xAC38",
+      "hex": "34103276e769bdb8ea"
+    },
+    {
+      "name": "TARGET",
+      "address": "0xB8EA",
+      "hex": "b66027"
+    },
+    {
+      "name": "TILEOF",
+      "address": "0xAD8A",
+      "hex": "34024f830018"
+    },
+    {
+      "name": "DIST",
+      "address": "0xB104",
+      "hex": "3404e684"
+    },
+    {
+      "name": "REVDIR",
+      "address": "0xB4B1",
+      "hex": "8530"
+    },
+    {
+      "name": "DIRTAB",
+      "address": "0xB50C",
+      "hex": "10040100400300012005ff00800200ff"
+    },
+    {
+      "name": "GTAB",
+      "address": "0xB189",
+      "hex": "0810042002400180"
+    },
+    {
+      "name": "COMMITS",
+      "address": "0xB56E",
+      "hex": "abd8afceb3d6b7b6"
+    },
+    {
+      "name": "AIFRAME",
+      "address": "0xB995",
+      "hex": "3434"
+    },
+    {
+      "name": "READ_REST",
+      "address": "0xBC5F",
+      "hex": "970112129600"
+    },
+    {
+      "name": "WRITE_REST",
+      "address": "0xBC6A",
+      "hex": "d701970039"
+    },
+    {
+      "name": "IRQ_REST",
+      "address": "0xA041",
+      "hex": "97018681"
+    },
+    {
+      "name": "IRQ_COUNT",
+      "address": "0xA074",
+      "hex": "6c42"
+    },
+    {
+      "name": "BLOCK_COPY_REST",
+      "address": "0x9497",
+      "hex": "c628a68097005a26f91cef"
+    },
+    {
+      "name": "SPRITE0_WRITE_REST",
+      "address": "0x9825",
+      "hex": "c604a68097005a26f91cef"
+    }
+  ],
+  "decision_entries": [
+    "NCHECK",
+    "PTIME",
+    "NHIT"
+  ],
+  "contiguous_slots": true,
+  "labeled": [
+    {
+      "pattern": "0x5C",
+      "eyes": "left",
+      "label": "ELEFT",
+      "move_right_eye": -1,
+      "move_why": "Tighe approved mockup B, 2026-12-19: the right eye fits the no-eyes bodies' hole 1 pixel to screen-left."
+    }
+  ],
+  "extra_art": [
+    "body_no-eyes_frame-1.png",
+    "body_no-eyes_frame-2.png"
+  ]
+}

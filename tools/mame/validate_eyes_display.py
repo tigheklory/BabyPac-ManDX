@@ -64,13 +64,20 @@ def main() -> None:
     sprites = found and re.search(r"\]\s+COMPOSE\s", (build / "eyes.lst").read_text(), re.M)
     if found:
         env["EYES_SPRITES" if sprites else "EYES_FLICKER"] = found.group(1)
+    # Step 7 (its listing has CROWDCK): the swap order, and PUTALL's range for the direct-write count.
+    listing = (build / "eyes.lst").read_text() if (build / "eyes.lst").exists() else ""
+    put = re.search(r"^([0-9A-F]{4}) .*\]\s+PUTALL\s", listing, re.M)
+    crowd = re.search(r"^([0-9A-F]{4}) .*\]\s+CROWDCK\s", listing, re.M)
+    if found and sprites and put and crowd:
+        env["EYES_SWAP"] = "1"
+        env["EYES_PUT"] = f"{put.group(1)}-{int(crowd.group(1), 16) - 1:04X}"
     report = {"build": build.name, "base_build": base.name, "previous_build": args.previous.resolve().name}
     with tempfile.TemporaryDirectory(prefix="eyes-display-") as directory:
         work = Path(directory)
         for label, roms in (("attract", build / "mame-roms"), ("attract-previous", args.previous.resolve() / "mame-roms"),
                             ("attract-base", base / "mame-roms")):
             (work / label).mkdir()
-            own = {k: v for k, v in env.items() if k not in ("EYES_FLICKER", "EYES_SPRITES") or label == "attract"}
+            own = {k: v for k, v in env.items() if k not in ("EYES_FLICKER", "EYES_SPRITES", "EYES_SWAP", "EYES_PUT") or label == "attract"}
             mame(roms, work / label, {**own, "EYES_OUT": str(work / label / "r.json"),
                                       "EYES_SAT_LOG": str(work / label / "sat.txt"),
                                       "EYES_SHOTS": ",".join(map(str, SHOTS))}, 600, SCRIPT)
@@ -139,6 +146,8 @@ def main() -> None:
         # (build 13 failed both: its WRITE left the VDP address elsewhere).
         "fruit_color_stores_reach_the_table": play["fruit_direct_elsewhere"] == 0 and play["fruit_direct_in_table"] > 0,
         "fruit_shown": play["fruit_frames"] > 0,
+        **({"swap_as_planned": play["swap_order_wrong"] == 0 and play["crowd_wrong"] == 0
+            and play["swap_frames"] > 0 and play["unknown_direct_writes"] == 0} if "EYES_SWAP" in env else {}),
     }
     if "ai_suite" in report:
         checks["ai_suite_no_mismatch"] = report["ai_suite"]["totals"]["mismatch"] == 0

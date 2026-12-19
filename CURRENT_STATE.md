@@ -136,3 +136,8 @@ Appended 2026-12-19: Step 6 fixed. Build 13 never showed the fruit and wrote its
 bitmap (Tighe's bar near the lower right energizer). `directional-eyes-build-14_2026-12-19_1558`
 fixes this and passed every MAME check, including new fruit checks. Build 13 is superseded.
 Awaiting Tighe's MAME test of build 14.
+
+Appended 2026-12-19: Step 7, an experiment: on crowded strips, the eyes and the bodies swap
+priority on alternate frames, so both flicker instead of the eyes vanishing.
+`directional-eyes-build-15_2026-12-19_1618` passed every MAME check. Build 14 (step 6) is kept.
+Awaiting Tighe's MAME test.
