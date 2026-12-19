@@ -197,6 +197,11 @@
       "id": "directional-eyes-build-15_2026-12-19_1618",
       "built": "2026-12-19 16:18",
       "description": "Directional eyes step 7 (experiment): eyes and bodies swap priority on odd frames when a strip is crowded; step 6 kept for build 14"
+    },
+    {
+      "id": "directional-eyes-build-16_2026-12-19_1729",
+      "built": "2026-12-19 17:29",
+      "description": "Directional eyes step 8 (experiment): eyes sprites rotate each frame so crowded eyes take turns; bodies never dropped for eyes; step 7 kept for build 15"
     }
   ]
 }

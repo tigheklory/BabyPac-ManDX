@@ -141,3 +141,8 @@ Appended 2026-12-19: Step 7, an experiment: on crowded strips, the eyes and the 
 priority on alternate frames, so both flicker instead of the eyes vanishing.
 `directional-eyes-build-15_2026-12-19_1618` passed every MAME check. Build 14 (step 6) is kept.
 Awaiting Tighe's MAME test.
+
+Appended 2026-12-19: Step 8, an experiment: crowded ghosts' eyes take turns (the eyes sprites
+rotate each frame); bodies are never dropped for eyes.
+`directional-eyes-build-16_2026-12-19_1729` passed every MAME check. Builds 14 (step 6) and 15
+(step 7) are kept. Awaiting Tighe's MAME test.

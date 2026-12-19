@@ -980,3 +980,15 @@ Append-only. Dates use America/New_York.
   code. The longest run of eyes losing lines fell from 183 frames (build 14) to 2. AI suite 0
   mismatches.
 - Step 6 is kept for build 14. Not tested by Tighe yet.
+
+## 2026-12-19 — Directional eyes step 8 (experiment): crowded eyes take turns
+
+- Tighe saw build 15 flicker the bodies and asked for the competing ghosts' eyes to alternate
+  instead, each looking its own ghost's way.
+- Built `directional-eyes-build-16_2026-12-19_1729` (`specs/graphics/eyes_08.json`,
+  `eyes_rotate.asm`): step 6's order, with the four eyes sprites rotating one place per frame.
+  Each eyes sprite keeps its own ghost's position and direction.
+- Validation PASSED (after correcting a checker rule about Baby): 0 wrong tables; bodies never
+  cut. Where a line had room for some eyes, one ghost's eyes were never cut more than 3 frames
+  running. AI suite 0 mismatches.
+- Step 7 is kept for build 15. Not tested by Tighe yet.

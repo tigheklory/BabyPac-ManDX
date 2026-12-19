@@ -219,6 +219,38 @@ class EyesDisplay(unittest.TestCase):
                 or (len(f) > 1 and re.search(r",u\b|\bu,|,[a-z]*u\b|^u$", f[1].lower()))]
         self.assertEqual(uses, [["leax", "$0108,u"]])
 
+    def test_step_8_changes_only_code_and_keeps_step_7s_hooks(self):
+        import re
+        import build_eyes
+        import build_ghost_artwork as artwork
+        images = {}
+        for name in ("eyes_07.json", "eyes_08.json"):
+            spec = json.loads((ROOT / "specs/graphics" / name).read_text())
+            original, changes, report, listing = build_eyes.declared(spec)
+            images[name] = (artwork.declared_image(spec, original, changes), report, listing)
+        seven, (eight, report, listing) = images["eyes_07.json"][0], images["eyes_08.json"]
+        # step 8's code is shorter: both code areas are allowed to differ
+        end = max(int(images[n][1]["loader_and_table"]["end"].lstrip("$"), 16) for n in images)
+        hooks = {0xA03D: ("FENTRY", 4), 0xBC5B: ("FREAD", 4), 0xBC66: ("FWRITE", 4),
+                 0x948F: ("BCOPY", 8), 0x9821: ("B4COPY", 4)}
+        allowed = {0x8000, 0xA000, 0xC000, 0xE000} | {a for at, (_, n) in hooks.items() for a in range(at, at + n)} \
+            | set(range(0xD176, end + 1))
+        differing = {0x8000 + i for i, (a, b) in enumerate(zip(seven, eight)) if a != b}
+        self.assertTrue(differing <= allowed, sorted(f"{a:04X}" for a in differing - allowed))
+        labels = {m.group(2): int(m.group(1), 16) for m in
+                  (re.match(r"^([0-9A-F]{4}) .*\]\s+(\w+)\s", line) for line in listing.splitlines()) if m}
+        for at, (label, n) in hooks.items():
+            self.assertEqual(eight[at - 0x8000:at - 0x8000 + n],
+                             bytes([0x7E]) + labels[label].to_bytes(2, "big") + b"\x12" * (n - 3))
+        self.assertIn("PUTROT", labels)
+        self.assertNotIn("CROWDCK", labels)
+        code = [line.split("*")[0] for line in (ROOT / "specs/graphics/eyes_rotate.asm").read_text().splitlines()
+                if line.startswith(" ") or (line and line[0].isalpha() and " EQU " not in line)]
+        fields = [(line.split() if line[0].isspace() else line.split()[1:])[:2] for line in code if line.strip()]
+        uses = [f for f in fields if re.search(r"^(ldu|leau|stu|pulu|pshu)$", f[0].lower())
+                or (len(f) > 1 and re.search(r",u\b|\bu,|,[a-z]*u\b|^u$", f[1].lower()))]
+        self.assertEqual(uses, [["leax", "$0108,u"]])
+
 
 if __name__ == "__main__":
     unittest.main()

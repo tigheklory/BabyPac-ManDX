@@ -719,3 +719,48 @@ line counts are not directly comparable; the longest-run figure is.
 The swap order flickers at 30 Hz on crowded strips. How that looks on a CRT is unknown.
 
 Not done: Tighe's MAME and cabinet tests.
+
+## Step 8 (experiment): crowded eyes take turns
+
+Request (Tighe, 2026-12-19, no prompt ID), after seeing build 15 flicker the bodies: "I want the
+eyes of the ghosts in the same scanline to alternate if possible rather than alternate the eyes
+and body on one ghost." Also: "the direction they are looking needs to be properly associated
+to the ghost they are on." Step 7 is kept for build 15.
+
+### Design (`specs/graphics/eyes_rotate.asm`, `specs/graphics/eyes_08.json`)
+
+- The order is step 6's: ghost bodies 0-3, Baby 4, fruit 5-8, eyes 9-12, end 13. Bodies, Baby
+  and the fruit are never dropped because of an eyes sprite.
+- The four eyes sprites rotate by one place each frame. Place 9 + i shows ghost (i + k) & 3,
+  where k = `$6002` & 3. Where a line has room for some eyes but not all, the ones shown
+  change from frame to frame. Where bodies, Baby and the fruit already fill a line, no eyes
+  can show there in any order.
+- Each eyes sprite moves as one 4-byte entry: its ghost's Y and X, the eyes pattern for that
+  ghost's direction, and white. Only the sprite's place changes, not which ghost it belongs
+  to. The checker builds each ghost's eyes from its own body and compares every byte.
+- Step 7's hooks for direct writes are kept. The rotation does not need them, since the game
+  never writes sprites 9-12. They are kept because they were validated.
+
+### Validation of `directional-eyes-build-16_2026-12-19_1729`: PASSED (MAME 0.276, headless)
+
+| Check | Result |
+|---|---|
+| Table as the rules give (rotation included) | 0 wrong of 54,795 game frames |
+| Direct writes from other code | 0 |
+| Lines lost by bodies | 0 |
+| Lines lost by Baby | 100, each on a line holding four ghost bodies (the original order drops Baby there too) |
+| Eyes lines lost | 78,965; of those, 55,059 on lines where bodies, Baby and fruit left room |
+| Longest run of one ghost's eyes losing lines | 140 frames, on a line with no room for eyes |
+| Longest such run where the line had room | 3 frames |
+| Fruit | shown in 24,154 frames; color stores all in the table |
+| Slot shown without its art | 0 |
+| AI suite | 0 mismatches; 1,139 other paths (1,154 before); longest interrupt 9,643 of 14,915 cycles |
+| Attract, compared with build 15 | sprite table identical in all 35,255 frames |
+| Interrupt start to the end of the table write | usually 2,750-3,750 cycles, 4,374 at most (2 frames above 4,000); blank about 3,990 (calculation) |
+
+The first run failed one check: it required Baby never to lose lines. That rule was wrong for
+the original order, where four ghost bodies on Baby's line drop Baby. The check now requires
+only that bodies never lose lines. The checker also now separates eyes lost for lack of room
+from eyes lost while competing.
+
+Not done: Tighe's MAME and cabinet tests.
