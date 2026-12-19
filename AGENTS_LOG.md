@@ -1009,3 +1009,15 @@ Append-only. Dates use America/New_York.
   Start does not. How to confirm a choice is for Tighe to decide; MPU tolerance of a delayed
   start is still to be checked. Details in `docs/design/DX_BUILDS.md`.
 - Not tested by Tighe yet.
+
+## 2026-12-19 — DX build: difficulty menu
+
+- Tighe chose the controls: Up = Easy, Down = Pro, each starting at once; a timeout gives Easy.
+- Built `dx-build-03_2026-12-19_1813` (`specs/graphics/dx_02.json`, `difficulty_menu.asm`).
+  Command `$F1`'s dispatch entry runs the menu, then the game's own start. It uses only the
+  Vidiot ROMs, with the game's text routine and the lives indicator's Baby.
+- MAME: Up gives Easy, Down Pro, no input Easy after about 10 s. The MPU's commands queue and
+  follow in the original order, and nothing timed out. Screens after the menu are as without it.
+  The fruit check and the eyes display validator PASSED.
+- Not tested: a 2-player start (the test produced none in either build); Tighe's MAME and
+  cabinet tests.

@@ -212,6 +212,11 @@
       "id": "dx-build-02_2026-12-19_1757",
       "built": "2026-12-19 17:57",
       "description": "DX build: step 8 eyes, 'DX' in the N of the title, Easy mode fruit frightens the ghosts (default; no menu yet)"
+    },
+    {
+      "id": "dx-build-03_2026-12-19_1813",
+      "built": "2026-12-19 18:13",
+      "description": "DX build: difficulty menu after Start (Up = Easy, Down = Pro, timeout Easy), with the DX title and Easy mode fruit"
     }
   ]
 }

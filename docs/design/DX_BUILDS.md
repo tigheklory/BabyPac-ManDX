@@ -65,7 +65,7 @@ Validation (MAME 0.276, headless):
 `dx-build-01_2026-12-19_1752` is superseded: its fruit frightening lasted 1 frame less.
 Only level 1 fruit was eaten in the automatic runs. Not done: Tighe's MAME and cabinet tests.
 
-## The difficulty menu: research so far (not built)
+## The difficulty menu: research (before building)
 
 - The MPU starts a game with command `$F1` (disassembly conclusion). The Vidiot's main program
   takes MPU commands from its 128-byte incoming ring. At `$86AC`, commands `$D6` and up jump
@@ -85,3 +85,44 @@ Only level 1 fruit was eaten in the automatic runs. Not done: Tighe's MAME and c
 
   A Vidiot-only menu looks possible, but these need checking first. How to confirm a choice
   is for Tighe to decide.
+
+## The difficulty menu (`dx-build-03_2026-12-19_1813`)
+
+**Controls (Tighe's choice, 2026-12-19):** "Up = Easy, Down = Pro". Each starts the game at
+once. With neither, Easy starts after about 10 seconds.
+
+**Design (`specs/graphics/difficulty_menu.asm`, `specs/graphics/dx_02.json`):**
+- Command `$F1`'s table entry (`$8690`) points to `MENU`, which jumps to the game's own start
+  at `$87F6` when done.
+- `MENU` hides the sprites (sprite 0 Y = `$D0`) and clears the bitmap: colors to black,
+  patterns to 0, 256 bytes at a time with the interrupt masked. The name table, sprite table and
+  sprite patterns are not touched.
+- The text is drawn with the game's text routine `$8CEF`: "SELECT DIFFICULTY" in color 6,
+  "EASY" and "PRO" in color 15. EASY sits above PRO, with one blank text line above each option.
+- The marker is the lives indicator's 8 Baby bytes (`$8ECE`), drawn 4 pixels lower so it is
+  centred on the letters, in the lives' yellow.
+- The menu then waits for the stick to be let go. Up sets Easy (`$62D8` = 0); Down sets Pro (1)
+  and moves the marker. The choice shows for 30 frames before the game starts.
+- Frames are counted with `$6002`. The menu enables the interrupt for its waits and restores
+  CC afterwards (runtime observation: CC was `$81`, interrupt enabled, at the dispatcher).
+
+**Watchdog.** MAME's `byvid.cpp` configures no watchdog for either CPU (inspectable
+implementation, not proof of the hardware). The board's schematic has not been checked for one.
+
+**Validation (MAME 0.276):**
+
+| Check | Result |
+|---|---|
+| No input | Easy; the game started 621 frames after `$F1` |
+| Down at frame 1150 | Pro; the game started at 1193 |
+| Up at frame 1150 | Easy; the game started at 1193 |
+| MPU commands after the menu | Same order as without the menu. `F9 F8 FB F3` were queued and handled at once; `C6 C5 CB` followed 167-168 frames later (169 without the menu). The MPU waited, and nothing timed out |
+| Screens | The menu as designed; after it, PLAYER 1, USE JOYSTICK TO PLAY MAZE and the maze, as without the menu |
+| Fruit (the automatic player's game, Easy) | 8 of 8 fruit eaten frightened the ghosts, with the same time as the 17 energizers |
+| Eyes display validator | PASSED: 0 wrong tables; AI suite 0 mismatches, longest interrupt 8,665 cycles; attract sprite table identical to dx-build-02 in all frames |
+
+Not tested:
+- **Two players.** In the test, a second Start press during the menu produced no `$F2` in
+  either build, so a 2-player start was not exercised.
+- **Hardware.** Tighe's MAME and cabinet tests. On the cabinet, whether the real MPU and
+  hardware accept a 10-second wait after Start.

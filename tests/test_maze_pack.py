@@ -273,5 +273,23 @@ class EyesDisplay(unittest.TestCase):
             self.assertEqual(dx[at - 0x8000], value)
 
 
+    def test_menu_build_changes_only_the_f1_entry_and_code(self):
+        import build_eyes
+        import build_ghost_artwork as artwork
+        images = {}
+        for name in ("dx_01.json", "dx_02.json"):
+            spec = json.loads((ROOT / "specs/graphics" / name).read_text())
+            original, changes, report, listing = build_eyes.declared(spec)
+            images[name] = (artwork.declared_image(spec, original, changes), report, listing)
+        one, (two, report, listing) = images["dx_01.json"][0], images["dx_02.json"]
+        end = max(int(images[n][1]["loader_and_table"]["end"].lstrip("$"), 16) for n in images)
+        allowed = {0x8000, 0xA000, 0xC000, 0xE000, 0x8690, 0x8691} | set(range(0xD176, end + 1))
+        differing = {0x8000 + i for i, (a, b) in enumerate(zip(one, two)) if a != b}
+        self.assertTrue(differing <= allowed, sorted(f"{a:04X}" for a in differing - allowed))
+        import re
+        menu = int(re.search(r"^([0-9A-F]{4}) .*\]\s+MENU\s", listing, re.M).group(1), 16)
+        self.assertEqual(two[0x8690 - 0x8000:0x8692 - 0x8000], menu.to_bytes(2, "big"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -151,3 +151,7 @@ Appended 2026-12-19: `dx-build-02_2026-12-19_1757`: step 8's eyes, "PAC-MAN DX" 
 DX in the N), and Easy mode (default): eating the fruit frightens the ghosts as an energizer
 does. Passed its MAME checks. The Easy/Pro menu is not built yet (see
 `docs/design/DX_BUILDS.md`). Awaiting Tighe's MAME test.
+
+Appended 2026-12-19: `dx-build-03_2026-12-19_1813` adds the difficulty menu after Start
+(SELECT DIFFICULTY, EASY/PRO, the lives Baby as marker; Up = Easy, Down = Pro, about 10 s then
+Easy). Passed its MAME checks. Awaiting Tighe's MAME and cabinet tests.
