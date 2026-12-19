@@ -28,7 +28,7 @@ from validate_eyes_load import BUILDS, ROOT, ai_suite, mame  # noqa: E402
 
 SCRIPT = "tools/mame/eyes_display_check.lua"
 SHOTS = [1500, 2100, 4900, 6000, 9000, 14000, 20000, 30000]
-KNOWN = {"0C", "54", "58", "5C", "64", "6C", "78", "80", "F4", "F8", "D0", "D4", "D8", "DC", "E0", "E4"}
+KNOWN = {"0C", "54", "58", "5C", "64", "6C", "78", "80", "F4", "F8", "D0", "D4", "D8", "DC", "E0", "E4", "E8", "EC", "F0"}
 MOVING_LIMIT = 4
 
 
@@ -45,6 +45,7 @@ def main() -> None:
     slots = audit["eyes"]["slots"]
     env = {"EYES_SLOTS": ",".join(name.lstrip("$") for name in slots), "EYES_ART": "".join(slots.values()),
            "EYES_LOOKAHEAD": "1" if audit["eyes"].get("decision_entries") else "0",
+           "EYES_RETURNING": "1" if "$5C" in slots else "0",
            **({"EYES_PLAN_HIT": audit["eyes"]["decision_entries"]["NHIT"].lstrip("$")}
               if "NHIT" in audit["eyes"].get("decision_entries", {}) else {})}
     report = {"build": build.name, "base_build": base.name, "previous_build": args.previous.resolve().name}
@@ -106,6 +107,8 @@ def main() -> None:
         "moving_lag_within_limit": play["longest_moving_mismatch"] <= MOVING_LIMIT,
         "plan_uses_valid": play.get("plan_uses_bad", 0) == 0 and (play.get("plan_uses", 0) > 0) == ("EYES_PLAN_HIT" in env),
         "directions_seen": all(play["by_group"].get(g, 0) > 0 for g in ("left", "right", "down", "up", "frightened")),
+        **({"returning_eyes_directions_seen": all(play["by_group"].get(f"eyes {d}", 0) > 0 for d in ("left", "right", "down", "up"))}
+           if "$5C" in slots else {}),
     }
     if "ai_suite" in report:
         checks["ai_suite_no_mismatch"] = report["ai_suite"]["totals"]["mismatch"] == 0

@@ -109,7 +109,7 @@ def patterns(spec: dict, rom: bytes) -> dict[int, bytes]:
             raise ArtworkError(f"{name} was expected to equal pattern {slot}")
     eyes_changes = json.loads((folder / "returning-eyes_changes.json").read_text())
     result = {}
-    for slot in spec["slots"]:
+    for slot in spec["slots"] + spec.get("labeled", []):
         if "art" in slot:
             data = native_bytes(mask(folder / slot["art"]))
         else:
@@ -165,12 +165,15 @@ def declared(spec: dict) -> tuple[bytes, list[dict], dict, str]:
     if any(value != number(spec["fill"]) for value in base[start - BASE:end - BASE]):
         raise ArtworkError("the free area is not free in the base build")
     slots = patterns(spec, base)
-    if spec.get("contiguous_slots") and list(slots) != list(range(0xD0, 0xD0 + 4 * len(slots), 4)):
+    labeled = {number(item["pattern"]): item["label"] for item in spec.get("labeled", [])}
+    table_slots = {name: data for name, data in slots.items() if name not in labeled}
+    if spec.get("contiguous_slots") and list(table_slots) != list(range(0xD0, 0xD0 + 4 * len(table_slots), 4)):
         raise ArtworkError("the copy writes the slots as one run from $D0: they must be $D0, $D4, ... in order")
-    table = b"".join(bytes([name]) + data for name, data in slots.items()) + b"\0"
-    text = (source_text(spec, start) + "ETAB\n" +
-            "".join(f"        fcb   {','.join(f'${b:02X}' for b in table[i:i + 16])}\n"
-                    for i in range(0, len(table), 16)))
+    table = b"".join(bytes([name]) + data for name, data in table_slots.items()) + b"\0"
+    def fcb(data: bytes) -> str:
+        return "".join(f"        fcb   {','.join(f'${b:02X}' for b in data[i:i + 16])}\n" for i in range(0, len(data), 16))
+    text = (source_text(spec, start) + "ETAB\n" + fcb(table) +
+            "".join(f"{label}\n" + fcb(slots[name]) for name, label in labeled.items()))
     data, listing = ai.assemble("        opt   c\n" + text)
     if any(not (start <= a < end or any(at <= a < at + size for at, size, _ in fixed)) for a in data):
         raise ArtworkError("assembled bytes outside the hooks and the free area")

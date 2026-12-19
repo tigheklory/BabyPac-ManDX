@@ -152,6 +152,11 @@
       "id": "directional-eyes-build-06_2026-12-18_2248",
       "built": "2026-12-18 22:48",
       "description": "Directional eyes step 3: Pac-Man look-ahead (ghosts choose one tile early; eyes show the planned turn); on maze-pack-build-03"
+    },
+    {
+      "id": "directional-eyes-build-07_2026-12-18_2311",
+      "built": "2026-12-18 23:11",
+      "description": "Directional eyes step 4: returning eyes look the way they move (Tighe's 4 eye drawings); with step 3's look-ahead; on maze-pack-build-03"
     }
   ]
 }

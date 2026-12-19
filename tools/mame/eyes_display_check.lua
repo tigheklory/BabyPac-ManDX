@@ -36,12 +36,18 @@ local group = {[0x54] = "left", [0x58] = "left", [0xD0] = "right", [0xD4] = "rig
                [0xD8] = "down", [0xDC] = "down", [0xE0] = "up", [0xE4] = "up",
                [0xF4] = "frightened", [0xF8] = "frightened"}
 local expect = {[0x20] = "left", [0x10] = "right", [0x40] = "down", [0x80] = "up"}
+-- EYES_RETURNING=1 (step 4): returning eyes have a pattern per direction too, and are checked
+-- against the ghost's current direction (they have no plan).
+local returning = os.getenv("EYES_RETURNING") == "1"
+if returning then
+  group[0x5C], group[0xE8], group[0xEC], group[0xF0] = "eyes left", "eyes right", "eyes down", "eyes up"
+end
 
 local r = {frames = 0, game_frames = 0, ghost_body_frames = 0, body_matches_direction = 0,
            body_mismatch = 0, mismatch_by_direction = {}, mismatch_runs = {}, longest_mismatch = 0,
            moving_mismatch_runs = {}, still_mismatch_runs = {}, longest_moving_mismatch = 0,
            frightened_frames = 0, frightened_with_body = 0, showing_plan_ahead = 0,
-           plan_uses = 0, plan_uses_bad = 0, patterns = {}, by_group = {},
+           plan_uses = 0, plan_uses_bad = 0, eyes_frames = 0, eyes_match_direction = 0, patterns = {}, by_group = {},
            slot_shown_without_art = 0, ghost_slot_in_attract = 0, first = {}}
 -- Within a run of frames whose art disagrees with the direction, "moving" counts only the
 -- frames in which the ghost moved (one or two pixels since the previous frame): the lag a
@@ -102,6 +108,15 @@ _G.d_sub = emu.add_machine_frame_notifier(function()
         local frightened = fright & (0x08 >> i) ~= 0
         if g == "frightened" then
           r.frightened_frames = r.frightened_frames + 1
+        elseif g and g:sub(1, 5) == "eyes " then
+          r.eyes_frames = r.eyes_frames + 1
+          local d = ram:read_u8(0x6015 + 4 * i)
+          if g:sub(6) == (expect[d] or "left") then
+            r.eyes_match_direction = r.eyes_match_direction + 1
+          else
+            bump(r.mismatch_by_direction, string.format("eyes dir %02X shown %s", d, g))
+            mismatch = true
+          end
         elseif g then
           r.ghost_body_frames = r.ghost_body_frames + 1
           if frightened and (c == 0x04 or c == 0x0E) then r.frightened_with_body = r.frightened_with_body + 1; note("frightened_with_body") end

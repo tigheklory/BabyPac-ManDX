@@ -105,6 +105,27 @@ class EyesDisplay(unittest.TestCase):
         self.assertEqual(three[0xAC38 - 0x8000:0xAC3B - 0x8000], bytes([0x7E]) + labels["NCHECK"].to_bytes(2, "big"))
         self.assertEqual(set(report["decision_entries"]), {"NCHECK", "PTIME", "NHIT"})
 
+    def test_step_4_changes_only_code_and_carries_the_left_eyes(self):
+        import re
+        import build_eyes
+        import build_ghost_artwork as artwork
+        images = {}
+        for name in ("eyes_03.json", "eyes_04.json"):
+            spec = json.loads((ROOT / "specs/graphics" / name).read_text())
+            original, changes, report, listing = build_eyes.declared(spec)
+            images[name] = (artwork.declared_image(spec, original, changes), report, listing)
+        three, (four, report, listing) = images["eyes_03.json"][0], images["eyes_04.json"]
+        end = int(report["loader_and_table"]["end"].lstrip("$"), 16)
+        allowed = ({0x8000, 0xA000, 0xC000, 0xE000} | set(range(0xBB25, 0xBB28)) | set(range(0xFC22, 0xFC25))
+                   | set(range(0xAA81, 0xAA84)) | set(range(0xAC38, 0xAC3C)) | set(range(0x9043, 0x9046))
+                   | set(range(0xD176, end + 1)))
+        differing = {0x8000 + i for i, (a, b) in enumerate(zip(three, four)) if a != b}
+        self.assertTrue(differing <= allowed, sorted(f"{a:04X}" for a in differing - allowed))
+        self.assertIn("$5C", report["slots"])
+        at = next(int(m.group(1), 16) for m in (re.match(r"^([0-9A-F]{4})\s+\(.*\):\d+\s+ELEFT\s*$", line)
+                                                 for line in listing.splitlines()) if m)
+        self.assertEqual(four[at - 0x8000:at - 0x8000 + 32].hex(), report["slots"]["$5C"])
+
 
 if __name__ == "__main__":
     unittest.main()

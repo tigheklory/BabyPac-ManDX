@@ -385,3 +385,59 @@ Not done: Tighe's MAME test of build 06, and no cabinet test.
 
 **Tighe's test of step 3 (2026-12-18):** he played `directional-eyes-build-06` in MAME: "the eyes
 look good". Not tested on the cabinet.
+
+## Step 4: returning eyes by direction
+
+**Tighe's decision (2026-12-18):** no look-ahead for the returning eyes "unless it is more
+efficient to use the same code". It is not: the look-ahead is built on the Namco choice, while
+the eyes are steered by Bally's code (`SYNTH`, `$BCBB`/`$BD15`). Planning them would need a second
+planner. The eyes therefore show their current direction, through the same `GDIR` helper: eyes
+never hold a plan.
+
+### What the game does with returning eyes (runtime observation, 30,000 frames on build 06)
+
+- Caught, the ghost first shows a score: `$6012` low bit set, written at `$AE3A` and the others.
+- Then `$A51A` writes `$5C`, and `$6012` bit 4 + ghost is set. Color is `$0F`, and the
+  direction byte follows the travel, into the house too.
+- The same `$6012` bit is also set while a ghost waits in the pen. There it shows a body,
+  written by the pen code (`$AD3D`, `$B0B7`, `$B4BF`, `$B89F`) followed by the color routine.
+  The eyes become a body again the same way.
+
+### Change (`specs/graphics/eyes_04.json`, `eyes_copy_04.asm`, `eyes_returning.asm`)
+
+- **Selector:** a ghost whose `$6012` eyes bit is set and which shows a returning-eyes pattern
+  gets the eyes for its direction:
+
+  | Direction | Pattern |
+  |---|---|
+  | left | `$5C` |
+  | right | `$E8` |
+  | down | `$EC` |
+  | up | `$F0` |
+
+  - A ghost showing a caught score is still skipped. So is an eyes-flagged ghost showing
+    anything else (waiting in the pen).
+  - The selector keeps the same ticks.
+- **Color routine:** a returning-eyes pattern keeps its direction. The old rule would have made
+  `$E8` into `$48`. With color `$04` it becomes `$FC`, as 0030 did with `$5C`.
+- **Table copy, during a game:** pattern `$5C` gets Tighe's left eyes (`ELEFT`). Attract keeps the
+  original `$5C`.
+- **Space:** 1,186 bytes at `$D176-$D617`; 2,424 bytes stay free at `$D618-$DF8F`.
+- **Unchanged from step 3:** U9.
+
+### Validation of `directional-eyes-build-07_2026-12-18_2311`
+
+`python3 tools/mame/validate_eyes_display.py <build> --previous <build 06>`. Runtime
+observations, MAME 0.276, headless: PASSED.
+
+| Check | Result |
+|---|---|
+| Attract, 600 s, vs step 3 | sprite table identical in all 35,255 frames; screenshots identical |
+| Returning-eyes frames | 3,762; all four directions shown |
+| Eyes matching the current direction | 3,429 of 3,762. Every other frame was within the selector's 4-frame update after a turn (longest moving lag: 4 frames, across all ghosts and states) |
+| Slot shown without its art, including `$5C` in games | 0 |
+| Frightened ghost showing a body | 0 |
+| Patterns shown | only known ones |
+| AI suite | identical to step 3: plans 1,451/1,451, commits from plans 1,332/1,332, other paths 1,200; no missed interrupts; longest interrupt 8,368 cycles |
+
+Not done: Tighe's MAME test of build 07, and no cabinet test.

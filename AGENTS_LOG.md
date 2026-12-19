@@ -890,3 +890,21 @@ Append-only. Dates use America/New_York.
 - Not tested by Tighe yet.
 - Tighe tested `directional-eyes-build-06_2026-12-18_2248` in MAME: "the eyes look good". Not
   tested on the cabinet.
+
+## 2026-12-18 — Directional eyes step 4: returning eyes
+
+- Tighe: no look-ahead for the eyes unless it is more efficient to share the code. It is not:
+  the eyes are steered by Bally's code, not the Namco choice. They show their current direction.
+- Built `directional-eyes-build-07_2026-12-18_2311` (`specs/graphics/eyes_04.json`,
+  `eyes_copy_04.asm`, `eyes_returning.asm`):
+  - the selector gives eyes-flagged ghosts showing eyes the pattern for their direction
+    (`$5C`/`$E8`/`$EC`/`$F0`);
+  - the color routine keeps eyes patterns;
+  - the table copy writes Tighe's left eyes into `$5C` during games.
+- Validation PASSED:
+  - attract identical to step 3 in every frame;
+  - eyes in all four directions; at most 4 moving frames of lag;
+  - no slot shown without its art;
+  - AI suite identical to step 3.
+- Not tested by Tighe yet. Tighe noted that eating ghosts in MAME needs energizers earned and
+  that he will test it himself.
