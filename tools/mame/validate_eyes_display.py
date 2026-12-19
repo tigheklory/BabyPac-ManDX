@@ -135,6 +135,10 @@ def main() -> None:
             and play["flicker_body_frames"] > 0 and play["flicker_eyes_frames"] > 0} if "EYES_FLICKER" in env else {}),
         **({"sprites_shown_as_planned": play["sprites_wrong"] == 0 and play["eyes_sprites_shown"] > 0}
            if "EYES_SPRITES" in env else {}),
+        # The fruit's direct color stores must land in the sprite table, and the fruit must be seen
+        # (build 13 failed both: its WRITE left the VDP address elsewhere).
+        "fruit_color_stores_reach_the_table": play["fruit_direct_elsewhere"] == 0 and play["fruit_direct_in_table"] > 0,
+        "fruit_shown": play["fruit_frames"] > 0,
     }
     if "ai_suite" in report:
         checks["ai_suite_no_mismatch"] = report["ai_suite"]["totals"]["mismatch"] == 0

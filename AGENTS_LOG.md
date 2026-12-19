@@ -951,3 +951,18 @@ Append-only. Dates use America/New_York.
 - The display step usually ends 3,000-3,750 cycles after the interrupt, against about 3,990 of
   blanking: a small margin.
 - Not tested by Tighe yet.
+
+## 2026-12-19 — Step 6 fix: fruit missing and a bar in the maze (build 14)
+
+- Tighe reported, from MAME on build 13: a vertical bar near the lower right energizer, and no
+  fruit.
+- Cause: the fruit code stores its color straight to the VDP data port after WRITE
+  (`$81ED`/`$824E`/`$8259`). Build 13's shadowed WRITE did not leave the VDP address at the
+  next table byte, so the color went into the bitmap and the fruit stayed color 0 (hidden).
+- Fix in `specs/graphics/eyes_sprites.asm`: the shadow path also sets the VDP write address
+  past the byte. Checker and validator now require the fruit's color stores to land in the
+  table and fruit to be shown.
+- Built `directional-eyes-build-14_2026-12-19_1558`. Validation PASSED: 27 fruit stores, all in
+  the table; fruit shown in 14,736 game frames; 0 wrong table frames; AI 0 mismatches. Build 13
+  superseded.
+- Not tested by Tighe yet.

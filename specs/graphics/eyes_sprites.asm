@@ -65,6 +65,12 @@ FRD1    sta     <$01            the replaced instructions; the rest of READ at $
 
 * WRITE: A = byte, B = table offset; B is destroyed, as before. While SHAD is in use, sprites
 * 0-13 go only to it (the display step shows them).
+* The VDP write address is still left at the next table byte, as the original leaves it: the
+* fruit code stores the color that follows a pattern straight to the port (STA <$00 at $81ED,
+* $824E and $8259, after WRITE with B = $16 or $1A; disassembly conclusion). That store then
+* lands in the table, where ADOPT takes it. Build 13 skipped this, so the store went to
+* whatever address the VDP held: the fruit kept color 0 (never shown) and a bitmap byte
+* changed (Tighe saw a bar near the lower right energizer; runtime observation).
 FWRITE  tst     FLAG
         beq     FWR1
         cmpb    #REGION
@@ -73,6 +79,10 @@ FWRITE  tst     FLAG
         ldx     #SHAD
         sta     b,x
         puls    x
+        incb                    the address after this byte, write mode (B = $5B on return,
+        stb     <$01            as before)
+        ldb     #$5B
+        stb     <$01
         tsta                    N and Z as after the original STA <$00
         rts
 FWR1    stb     <$01            the replaced instructions; the rest of WRITE at $BC6A

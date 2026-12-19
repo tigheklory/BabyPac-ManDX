@@ -605,3 +605,43 @@ therefore small. Overrunning it would affect only the first lines drawn, a strip
 edge, for that frame.
 
 Not done: Tighe's MAME and cabinet tests.
+
+### Step 6 fix: the fruit (build 14)
+
+**Tighe's report (2026-12-19, MAME, build 13):** a vertical bar near the lower right energizer,
+and the fruit never appears.
+
+**Cause (disassembly conclusion, confirmed by runtime observation):**
+- The fruit code sets a fruit pattern through WRITE (B = `$16` or `$1A`, via `$A016`). It then
+  stores the color straight to the VDP data port (`STA <$00` at `$81ED`, `$824E`, `$8259`).
+  That store relies on the VDP address WRITE leaves behind: the next table byte (sprite 5 or 6
+  color).
+- Build 13's WRITE sent sprites 0-13 only to the shadow and left the VDP address alone. The
+  color then went to whatever address the VDP held, a bitmap byte (the bar). The fruit kept
+  color 0, so the display step hid it.
+- MAME, the same automatic play on builds 07 and 13: build 07 showed the fruit at Y `$58` in
+  1,554 frames, build 13 in none. Build 13's shadow always held the fruit with color 0.
+- Other direct accesses to the data port (`$959D`, `$95AD`, `$961D`, `$9635`, the 40-byte copy
+  at `$9491`/`$949B` and the rest) set their own address first (disassembly conclusion).
+
+**Fix:** the shadow path of WRITE also sets the VDP write address to the byte after the one
+written, as the original leaves it. The direct color store then lands in the table, and the
+display step's ADOPT copies it into the shadow at the next vertical blank. That costs about 12
+cycles per shadowed write. The display step itself does not call WRITE.
+
+**New checks:** the checker taps VRAM writes made from `$81E0-$8262`. It requires every one to
+land in the sprite table, at least one to occur, and fruit to be seen in games.
+
+**Validation of `directional-eyes-build-14_2026-12-19_1558`: PASSED** (MAME 0.276, headless).
+
+| Check | Result |
+|---|---|
+| Fruit color stores | 27 in the table, 0 elsewhere |
+| Game frames showing a fruit | 14,736 of 58,875 |
+| Table as the rules give | 0 wrong of 58,875 |
+| Eyes sprites shown / losing lines | 31,373 / 4,778 (15%; visible fruit now also counts on its lines) |
+| Slot shown without its art | 0 |
+| AI suite | 0 mismatches; 1,181 other paths (1,270 before); longest interrupt 10,340 of 14,915 cycles |
+| Attract | sprite table as before apart from the title Baby's timing |
+
+Build 13 is superseded. Not done: Tighe's MAME and cabinet tests of build 14.

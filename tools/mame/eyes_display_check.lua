@@ -131,6 +131,26 @@ local function compose()
   last[0x34] = 0xD0
   return last, shad
 end
+-- The fruit code's direct color stores (STA <$00 at $81ED, $824E, $8259) follow a WRITE and
+-- rely on the VDP address it leaves: they must land in the sprite table. Build 13's broke
+-- this (the color went into the bitmap and the fruit was never shown).
+r.fruit_direct_in_table, r.fruit_direct_elsewhere, r.fruit_frames = 0, 0, 0
+do
+  local cpu = m.devices[":videocpu"]
+  _G.d_fruit = vram:install_write_tap(0x0000, 0x3FFF, "fruit", function(offset)
+    local pc = cpu.state["CURPC"].value
+    if pc >= 0x81E0 and pc <= 0x8262 and frame >= 700 then
+      if offset >= 0x1B00 and offset <= 0x1B7F then r.fruit_direct_in_table = r.fruit_direct_in_table + 1
+      else
+        r.fruit_direct_elsewhere = r.fruit_direct_elsewhere + 1
+        r.fruit_direct_elsewhere_cases = r.fruit_direct_elsewhere_cases or {}
+        if #r.fruit_direct_elsewhere_cases < 4 then
+          r.fruit_direct_elsewhere_cases[#r.fruit_direct_elsewhere_cases + 1] = string.format('"frame %d pc %04X vram %04X"', frame, pc, offset)
+        end
+      end
+    end
+  end)
+end
 local function lines_of(y) if y > 0xE0 then y = y - 256 end; return y + 1, y + 16 end
 local function sprite_check()
   r.sprites_samples = r.sprites_samples + 1
@@ -201,7 +221,14 @@ check = function()
     satlog:write(frame, " ", table.concat(b), "\n")
   end
   local game = ram:read_u8(0x602B) & 0x80 ~= 0
-  if game then r.game_frames = r.game_frames + 1 end
+  if game then
+    r.game_frames = r.game_frames + 1
+    for j = 5, 8 do  -- a fruit (patterns $90-$9C, nonzero color) on screen
+      local y, p, c = vram:read_u8(0x1B00 + 4 * j), vram:read_u8(0x1B02 + 4 * j), vram:read_u8(0x1B03 + 4 * j) & 0x0F
+      if y == 0xD0 then break end
+      if y < 0xC0 and p >= 0x90 and p <= 0x9C and c ~= 0 then r.fruit_frames = r.fruit_frames + 1; break end
+    end
+  end
   local fright = ram:read_u8(0x6008)
   for i = 0, 3 do
     local y = vram:read_u8(0x1B00 + 4 * i)

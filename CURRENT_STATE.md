@@ -131,3 +131,8 @@ Appended 2026-12-19: Step 6, an experiment: the eyes are separate sprites (bodie
 fruit 5-8, eyes 9-12), with no flicker. `directional-eyes-build-13_2026-12-19_1140` passed every
 MAME check. Eyes drop out where four sprites share a line (about 13% of eyes-sprite frames in
 automatic play). Awaiting Tighe's MAME test. Build 10 (flicker) and build 07 remain for comparison.
+
+Appended 2026-12-19: Step 6 fixed. Build 13 never showed the fruit and wrote its color into the
+bitmap (Tighe's bar near the lower right energizer). `directional-eyes-build-14_2026-12-19_1558`
+fixes this and passed every MAME check, including new fruit checks. Build 13 is superseded.
+Awaiting Tighe's MAME test of build 14.
