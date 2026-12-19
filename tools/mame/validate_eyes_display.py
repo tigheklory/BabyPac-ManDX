@@ -13,12 +13,18 @@ frightened ghost never shows a body, ghosts show only known patterns, and while 
 is moving its body never disagrees with its direction for more than 4 frames (the selector
 runs on every fourth video interrupt). Runs where the game holds the ghosts still (READY,
 death) are reported separately. Then runs the Prompt 0032 AI suite on the build.
+Step 5 (a build whose listing has FEOUT): the sprite table is sampled at the end of the
+display step, and each ghost must show exactly what the flicker rules give from the game's
+logical pattern and color (eyes_display_check.lua, EYES_FLICKER). Its hooks add cycles to
+every sprite-table access, so in attract only the title Baby's sprites (4-7) may differ from
+the previous step, in timing; the screenshots are reported, not required to match.
 Report: artifacts/analysis/<build>/eyes_display_report.json."""
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 import sys
 import tempfile
@@ -48,13 +54,19 @@ def main() -> None:
            "EYES_RETURNING": "1" if "$5C" in slots else "0",
            **({"EYES_PLAN_HIT": audit["eyes"]["decision_entries"]["NHIT"].lstrip("$")}
               if "NHIT" in audit["eyes"].get("decision_entries", {}) else {})}
+    # Step 5: the checker samples the sprite table at the end of the display step (FEOUT).
+    found = re.search(r"^([0-9A-F]{4}) .*\]\s+FEOUT\s", (build / "eyes.lst").read_text(), re.M) \
+        if (build / "eyes.lst").exists() else None
+    if found:
+        env["EYES_FLICKER"] = found.group(1)
     report = {"build": build.name, "base_build": base.name, "previous_build": args.previous.resolve().name}
     with tempfile.TemporaryDirectory(prefix="eyes-display-") as directory:
         work = Path(directory)
         for label, roms in (("attract", build / "mame-roms"), ("attract-previous", args.previous.resolve() / "mame-roms"),
                             ("attract-base", base / "mame-roms")):
             (work / label).mkdir()
-            mame(roms, work / label, {**env, "EYES_OUT": str(work / label / "r.json"),
+            own = {k: v for k, v in env.items() if k != "EYES_FLICKER" or label == "attract"}
+            mame(roms, work / label, {**own, "EYES_OUT": str(work / label / "r.json"),
                                       "EYES_SAT_LOG": str(work / label / "sat.txt"),
                                       "EYES_SHOTS": ",".join(map(str, SHOTS))}, 600, SCRIPT)
             report[label] = json.loads((work / label / "r.json").read_text())
@@ -97,9 +109,14 @@ def main() -> None:
     play, attract = report["play"], report["attract"]
     table = report["attract_sprite_table"]
     checks = {
-        "attract_sprite_table_same_but_mouth_timing": table["frames"] == table["other_frames"]
+        **({"attract_sprite_table_same_but_mouth_timing": table["frames"] == table["other_frames"]
             and set(table["bytes_differing"]) <= {"sprite 4 pattern"},
-        "attract_screens_identical": all(report["attract_screens_identical"].values()),
+            "attract_screens_identical": all(report["attract_screens_identical"].values())}
+           if "EYES_FLICKER" not in env else
+           # Step 5's READ/WRITE hooks add a few cycles to every call, which shifts the title
+           # Baby's flight (sprites 4-7) by up to a few frames; everything else must match.
+           {"attract_sprite_table_same_but_title_baby_timing": table["frames"] == table["other_frames"]
+            and all(name.split()[1] in ("4", "5", "6", "7") for name in table["bytes_differing"])}),
         "attract_no_ghost_slot": attract["ghost_slot_in_attract"] == 0 and play["ghost_slot_in_attract"] == 0,
         "no_slot_shown_without_art": play["slot_shown_without_art"] == 0,
         "frightened_never_body": play["frightened_with_body"] == 0,
@@ -109,6 +126,8 @@ def main() -> None:
         "directions_seen": all(play["by_group"].get(g, 0) > 0 for g in ("left", "right", "down", "up", "frightened")),
         **({"returning_eyes_directions_seen": all(play["by_group"].get(f"eyes {d}", 0) > 0 for d in ("left", "right", "down", "up"))}
            if "$5C" in slots else {}),
+        **({"flicker_shown_as_planned": play["flicker_wrong"] == 0 and play["plain_wrong"] == 0
+            and play["flicker_body_frames"] > 0 and play["flicker_eyes_frames"] > 0} if "EYES_FLICKER" in env else {}),
     }
     if "ai_suite" in report:
         checks["ai_suite_no_mismatch"] = report["ai_suite"]["totals"]["mismatch"] == 0

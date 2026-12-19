@@ -84,6 +84,10 @@ def import_art(spec: dict) -> dict:
             mask(work / name)  # refuse a wrong size before copying
             shutil.copyfile(work / name, out / name)
             record["files"][name] = hashlib.sha256((work / name).read_bytes()).hexdigest()
+    for name in spec.get("extra_art", []):  # step 5: the bodies without eyes
+        mask(work / name)
+        shutil.copyfile(work / name, out / name)
+        record["files"][name] = hashlib.sha256((work / name).read_bytes()).hexdigest()
     eyes = portrait_rows(rom_pattern(original, 0x5C))
     changes = {}
     for direction in DIRECTIONS:
@@ -118,6 +122,16 @@ def patterns(spec: dict, rom: bytes) -> dict[int, bytes]:
                 rows[y][x] = 1
             for x, y in eyes_changes[slot["eyes"]]["clear"]:
                 rows[y][x] = 0
+            move = slot.get("move_right_eye")  # step 5: portrait columns 9-15 move by this many
+            if move:
+                right = [[rows[y][x] if x >= 9 else 0 for x in range(16)] for y in range(16)]
+                rows = [[rows[y][x] if x < 9 else 0 for x in range(16)] for y in range(16)]
+                for y in range(16):
+                    for x in range(9, 16):
+                        if right[y][x]:
+                            if not 0 <= x + move < 16 or (x + move < 9 and rows[y][x + move]):
+                                raise ArtworkError(f"moving the right eye of {slot['eyes']} runs into the left eye or the edge")
+                            rows[y][x + move] = 1
             data = native_bytes(rows)
         result[number(slot["pattern"])] = data
     return result

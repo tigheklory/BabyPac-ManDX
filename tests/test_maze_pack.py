@@ -126,6 +126,41 @@ class EyesDisplay(unittest.TestCase):
                                                  for line in listing.splitlines()) if m)
         self.assertEqual(four[at - 0x8000:at - 0x8000 + 32].hex(), report["slots"]["$5C"])
 
+    def test_step_5_adds_only_the_display_hooks_and_the_eyes_fit_the_bodies(self):
+        import re
+        import build_eyes
+        import build_ghost_artwork as artwork
+        images = {}
+        for name in ("eyes_04.json", "eyes_05.json"):
+            spec = json.loads((ROOT / "specs/graphics" / name).read_text())
+            original, changes, report, listing = build_eyes.declared(spec)
+            images[name] = (artwork.declared_image(spec, original, changes), report, listing)
+        four, (five, report, listing) = images["eyes_04.json"][0], images["eyes_05.json"]
+        end = int(report["loader_and_table"]["end"].lstrip("$"), 16)
+        hooks = {0xA03D: "FENTRY", 0xBC5B: "FREAD", 0xBC66: "FWRITE"}
+        allowed = ({0x8000, 0xA000, 0xC000, 0xE000} | set(range(0xBB25, 0xBB28)) | set(range(0xFC22, 0xFC25))
+                   | set(range(0xAA81, 0xAA84)) | set(range(0xAC38, 0xAC3C)) | set(range(0x9043, 0x9046))
+                   | {a for at in hooks for a in range(at, at + 4)} | set(range(0xD176, end + 1)))
+        differing = {0x8000 + i for i, (a, b) in enumerate(zip(four, five)) if a != b}
+        self.assertTrue(differing <= allowed, sorted(f"{a:04X}" for a in differing - allowed))
+        labels = {m.group(2): int(m.group(1), 16) for m in
+                  (re.match(r"^([0-9A-F]{4}) .*\]\s+(FENTRY|FREAD|FWRITE|FEOUT)\s", line) for line in listing.splitlines()) if m}
+        for at, label in hooks.items():  # JMP to the new code, then a NOP
+            self.assertEqual(five[at - 0x8000:at - 0x8000 + 4], bytes([0x7E]) + labels[label].to_bytes(2, "big") + b"\x12")
+        self.assertIn("FEOUT", labels)
+        rows = {name: build_eyes.portrait_rows(bytes.fromhex(data)) for name, data in report["slots"].items()}
+        for body in ("$D0", "$D4"):
+            for eyes in ("$5C", "$E8", "$EC", "$F0"):
+                overlap = sum(rows[body][y][x] and rows[eyes][y][x] for y in range(16) for x in range(16))
+                self.assertEqual(overlap, 0, f"{eyes} overlaps {body}")
+        # step 4's eye drawings with only the right eye (portrait columns 9-15) one pixel left
+        old = {name: build_eyes.portrait_rows(bytes.fromhex(data))
+               for name, data in build_eyes.declared(json.loads((ROOT / "specs/graphics/eyes_04.json").read_text()))[2]["slots"].items()}
+        for eyes in ("$5C", "$E8", "$EC", "$F0"):
+            moved = [[old[eyes][y][x + 1] if x >= 8 and x < 15 else (old[eyes][y][x] if x < 8 else 0) for x in range(16)]
+                     for y in range(16)]
+            self.assertEqual(rows[eyes], moved, eyes)
+
 
 if __name__ == "__main__":
     unittest.main()

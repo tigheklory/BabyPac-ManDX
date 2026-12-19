@@ -76,11 +76,36 @@ local function slot_has_art(p)
   return true
 end
 
+-- EYES_FLICKER (hex, step 5): the end of the display step (FEOUT). The table is sampled
+-- there, once per interrupt: MAME's frame end falls inside the step, in the vertical blank
+-- after the frame was drawn. A ghost whose logical pattern (the shadow, $6242 + 4 * ghost) is
+-- a body must show, on the frame the interrupt starts (counter $6002 + 1), the body without
+-- eyes ($D0 frames 0-3, $D4 frames 4-7 of 8) in its own color on even frames and the eyes for
+-- its direction in white on odd frames, once LOADED ($6261) is set; any other ghost its logical
+-- pattern and color. The
+-- direction checks below then use the logical pattern. Out of a game the table is sampled at
+-- MAME's frame end, as without EYES_FLICKER, so attract logs compare frame for frame.
+local flicker = os.getenv("EYES_FLICKER") and tonumber(os.getenv("EYES_FLICKER"), 16)
+local feyes = {[0x54] = 0x5C, [0x58] = 0x5C, [0xD0] = 0xE8, [0xD4] = 0xE8,
+               [0xD8] = 0xEC, [0xDC] = 0xEC, [0xE0] = 0xF0, [0xE4] = 0xF0}
+if flicker then
+  r.flicker_body_frames, r.flicker_eyes_frames, r.flicker_wrong, r.plain_wrong, r.flicker_samples = 0, 0, 0, 0, 0
+end
+local check
 _G.d_sub = emu.add_machine_frame_notifier(function()
   frame = frame + 1
   if shots[frame] then m.screens[":screen"]:snapshot(string.format("%s.%d.png", out, frame)) end
   if stop > 0 and frame >= stop then m:exit() end
   if frame < 700 then return end
+  if not flicker or ram:read_u8(0x602B) & 0x80 == 0 then check() end
+end)
+if flicker then
+  local cpu = m.devices[":videocpu"]
+  _G.d_flick = ram:install_read_tap(flicker, flicker, "flicker", function()
+    if cpu.state["CURPC"].value == flicker and frame >= 700 and ram:read_u8(0x602B) & 0x80 ~= 0 then r.flicker_samples = r.flicker_samples + 1; check() end
+  end)
+end
+check = function()
   r.frames = r.frames + 1
   if satlog then
     local b = {}
@@ -93,6 +118,31 @@ _G.d_sub = emu.add_machine_frame_notifier(function()
   for i = 0, 3 do
     local y = vram:read_u8(0x1B00 + 4 * i)
     local p, c = vram:read_u8(0x1B02 + 4 * i), vram:read_u8(0x1B03 + 4 * i) & 0x0F
+    if flicker and game then
+      local lp, lc = ram:read_u8(0x6242 + 4 * i), ram:read_u8(0x6243 + 4 * i) & 0x0F
+      local n = (ram:read_u8(0x6002) + 1) & 0xFF
+      local wp, wc = lp, lc
+      if ram:read_u8(0x6261) == 0 then  -- not loaded: original patterns for the borrowed slots
+        wp = ({[0xD0] = 0x54, [0xD8] = 0x54, [0xE0] = 0x54, [0xD4] = 0x58, [0xDC] = 0x58, [0xE4] = 0x58,
+               [0xE8] = 0x5C, [0xEC] = 0x5C, [0xF0] = 0x5C})[lp] or lp
+      end
+      if feyes[lp] and ram:read_u8(0x6261) ~= 0 then  -- LOADED: the slots hold Tighe's patterns
+        if n & 1 == 1 then wp, wc = feyes[lp], 0x0F; r.flicker_eyes_frames = r.flicker_eyes_frames + 1
+        else wp = (n & 4 == 0) and 0xD0 or 0xD4; r.flicker_body_frames = r.flicker_body_frames + 1 end
+      end
+      if p ~= wp or c ~= wc then
+        if feyes[lp] and ram:read_u8(0x6261) ~= 0 then r.flicker_wrong = r.flicker_wrong + 1; note("flicker_wrong")
+        else r.plain_wrong = r.plain_wrong + 1; note("plain_wrong") end
+      end
+      if isslot[p] and not slot_has_art(p) then
+        r.slot_shown_without_art = r.slot_shown_without_art + 1; note("slot_shown_without_art")
+        r.slot_cases = r.slot_cases or {}
+        if #r.slot_cases < 5 then
+          r.slot_cases[#r.slot_cases + 1] = string.format('"frame %d ghost %d shown %02X logical %02X loaded %d"', frame, i, p, lp, ram:read_u8(0x6261))
+        end
+      end
+      p, c = lp, lc
+    end
     local visible = c ~= 0 and (y < 0xC0 or y > 0xE0)
     local mismatch = false
     local here = y * 256 + vram:read_u8(0x1B01 + 4 * i)
@@ -162,7 +212,7 @@ _G.d_sub = emu.add_machine_frame_notifier(function()
     end
     where[i + 1] = here
   end
-end)
+end
 
 local function obj(t)
   local keys = {}

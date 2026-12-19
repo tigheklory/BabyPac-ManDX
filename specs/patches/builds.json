@@ -157,6 +157,21 @@
       "id": "directional-eyes-build-07_2026-12-18_2311",
       "built": "2026-12-18 23:11",
       "description": "Directional eyes step 4: returning eyes look the way they move (Tighe's 4 eye drawings); with step 3's look-ahead; on maze-pack-build-03"
+    },
+    {
+      "id": "directional-eyes-build-08_2026-12-19_1029",
+      "built": "2026-12-19 10:29",
+      "description": "Directional eyes step 5 (experiment): bodies without eyes on even frames, white directional eyes on odd frames; step 4 kept for build 07"
+    },
+    {
+      "id": "directional-eyes-build-09_2026-12-19_1038",
+      "built": "2026-12-19 10:38",
+      "description": "Directional eyes step 5 (experiment): bodies without eyes on even frames, white directional eyes on odd frames; step 4 kept for build 07"
+    },
+    {
+      "id": "directional-eyes-build-10_2026-12-19_1043",
+      "built": "2026-12-19 10:43",
+      "description": "Directional eyes step 5 (experiment): bodies without eyes on even frames, white directional eyes on odd frames; step 4 kept for build 07"
     }
   ]
 }

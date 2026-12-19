@@ -910,3 +910,24 @@ Append-only. Dates use America/New_York.
   that he will test it himself.
 - Tighe played `directional-eyes-build-07_2026-12-18_2311` in MAME: "This is awesome and so much
   better." He plans a cabinet test on 2026-12-19. Not yet tested on the cabinet.
+
+## 2026-12-19 — Directional eyes step 5 (experiment): bodies and eyes on alternate frames
+
+- Tighe (no prompt ID): his no-eyes body frames on even frames, white directional eyes on odd
+  frames, flicker accepted, may revert. He asked for mockups first. They showed the right eye 1
+  pixel too far right; he approved mockup B (moved 1 pixel left) and sharing it with the
+  returning eyes.
+- Runtime observation (build 07, MAME): the ghosts' pattern and color bytes are read back only
+  inside the video interrupt; the main program writes them only in the `$9491` block copy.
+- Built `directional-eyes-build-10_2026-12-19_1043` (`specs/graphics/eyes_05.json`):
+  - hooks on READ, WRITE and the interrupt entry;
+  - a shadow of the ghosts' logical bytes, and a display step in the vertical blank;
+  - the `LOADED` flag set by the table copy.
+- Builds 08 and 09 were superseded after failing validation: borrowed slots shown before the
+  game's table copy loaded them.
+- Validation PASSED:
+  - 85,637 body and 85,624 eyes frames, all as planned; no slot shown without its art;
+  - AI suite 0 mismatches; longest interrupt 9,166 cycles;
+  - attract identical apart from the title Baby's timing (sprites 4-7), from the hooks' extra
+    cycles.
+- Not tested by Tighe yet.

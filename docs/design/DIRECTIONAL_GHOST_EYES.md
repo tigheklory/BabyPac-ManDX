@@ -444,3 +444,88 @@ Not done: Tighe's MAME test of build 07, and no cabinet test.
 
 **Tighe's test of step 4 (2026-12-18):** he played `directional-eyes-build-07` in MAME: "This is
 awesome and so much better." Cabinet test planned for 2026-12-19.
+
+## Step 5 (experiment): bodies and eyes on alternate frames
+
+Request (Tighe, 2026-12-19, no prompt ID): his two new frames `body_no-eyes_frame-1.png` and
+`body_no-eyes_frame-2.png` on the even frames of the 8-frame cycle, the returning eyes on the
+odd frames, aligned in the bodies' eye holes; bodies in their own colors, eyes in white. He
+expects flicker and may revert. Before building he approved mockup B: as drawn, the right eye
+sat 1 pixel too far toward screen-right (3-5 pixels on the body); moved 1 pixel left it fits
+with no overlap in every direction and both frames. The returning eyes share the moved eye.
+
+**Proposal as built** (`specs/graphics/eyes_05.json`; sources `eyes_copy_05.asm`,
+`eyes_returning.asm` unchanged from step 4, `eyes_flicker.asm`):
+
+| Frame of 8 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|---|
+| Shown | body 1 `$D0` | eyes | body 1 | eyes | body 2 `$D4` | eyes | body 2 | eyes |
+
+- Eyes: `$5C` left, `$E8` right, `$EC` down, `$F0` up, color `$0F`. Their direction is step 4's
+  choice (the look-ahead plan, else the current direction).
+- Frightened ghosts, returning eyes and caught scores show as in step 4. Ghosts in the house
+  flicker like the others.
+- Step 4's selector and color routine still choose each ghost's pattern and color. Those are
+  now the logical values; a display step decides what the screen shows.
+
+**Why a shadow** (runtime observation, build 07 in MAME, 20,000 frames of automatic play):
+
+- the ghosts' pattern and color bytes are read back only inside the video interrupt, by step 4's
+  code and by `$A5B2-$A610` (colors), and written inside it through WRITE `$BC66`;
+- the main program writes them only in the 40-byte block copy at `$9491` (screen setup);
+- the interrupt handler has one exit, the `RTI` at `$BBCB`, and its counter `$6002` is
+  incremented once per interrupt at `$A074`.
+
+So:
+
+- **READ `$BC5B` and WRITE `$BC66`** (hooked): during a game the ghosts' pattern and color bytes
+  live in `SHAD` (`$6240-$624F`); the game never sees what is displayed. Out of a game they
+  behave as before.
+- **Display step** at the interrupt's start (hook `$A03D`, in the vertical blank): writes what
+  each ghost shows from `SHAD`. A table byte changed since the step last wrote it (`LAST`,
+  `$6250-$625F`) was written directly, by the block copy, and is adopted. Writing at the end of
+  the interrupt was rejected: the frame is already being drawn then, so a ghost could show
+  half body and half eyes.
+- **One frame later:** the game's pattern and color changes now reach the screen at the next
+  interrupt, one frame later than in step 4.
+- **`LOADED` (`$6261`):** set by the game's table copy, cleared by the attract copy. A game is
+  flagged in progress (`$602B` bit 7) before its first table copy, while the borrowed slots hold
+  title art (runtime observation). Until `LOADED` is set the step shows the original patterns
+  in place of the borrowed slots: bodies `$54`/`$58` of the same wiggle frame, eyes `$5C`.
+- **RAM** `$6240-$6261` is in the area found unused. Disassembly conclusion: the power-on RAM
+  test clears `$6000-$63FF` (`CLR ,X+` at `$E0A1`), so the flags start at 0 on the board too.
+- **Space:** 1,481 bytes at `$D176-$D73E`; 2,129 bytes stay free.
+
+**Builds:**
+
+| Build | Status |
+|---|---|
+| `directional-eyes-build-08_2026-12-19_1029` | Superseded. Failed: at a game start, the borrowed slots showed title art (66 frames) |
+| `directional-eyes-build-09_2026-12-19_1038` | Superseded. Added `LOADED`; still showed step 4's body slots before loading (40 frames) |
+| `directional-eyes-build-10_2026-12-19_1043` | **Current step 5** |
+
+### Validation of `directional-eyes-build-10_2026-12-19_1043`
+
+`python3 tools/mame/validate_eyes_display.py <build> --previous <build 07>`. Runtime
+observations, MAME 0.276, headless: PASSED. In flicker mode the checker samples the table at the
+end of the display step (`FEOUT`): MAME's frame end falls inside the step, after the frame was
+drawn. Each ghost must show exactly what the rules give from its logical values.
+
+| Check | Result |
+|---|---|
+| Flicker frames | 85,637 body and 85,624 eyes frames; 0 shown other than planned |
+| Other ghost frames (frightened, eyes, scores, before loading) | 0 shown other than their logical values |
+| Slot shown without its art | 0 |
+| Moving lag of the eyes' direction | at most 3 frames |
+| Plan uses | 2,091, none bad |
+| AI suite | 0 mismatches; other paths 1,270 (step 4: 1,200); no missed interrupts; longest interrupt 9,166 of 14,915 cycles (step 4: 8,368) |
+| Attract, 600 s, vs step 4 | sprites 0-3 and 8-31 identical in all 35,255 frames. The title Baby's sprites 4-7 differ in 19,991 frames, in timing (below) |
+
+**Attract timing** (runtime observation): the READ and WRITE hooks add a few cycles to every
+sprite-table access, which shifts the title Baby's flight. In a 14,000-frame comparison
+every differing frame differed only in sprites 4-7, and most matched build 07 one to three
+frames earlier or later. Steps 2-4 left attract identical. The screenshots differ only where
+the title Baby is.
+
+Not done: Tighe's MAME and cabinet tests. The flicker's look on a CRT can only be judged on
+the cabinet. To revert, burn build 07 again; its sources are unchanged.

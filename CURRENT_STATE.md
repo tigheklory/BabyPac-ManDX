@@ -120,3 +120,9 @@ completes the directional eyes plan:
 - returning eyes show their direction with Tighe's four drawings.
 It passed every MAME check. Awaiting Tighe's MAME test, then the cabinet. All four chips (U9-U12)
 differ from the cabinet build `namco-ai-build-04`, which remains the cabinet-tested build.
+
+Appended 2026-12-19: Step 5, an experiment at Tighe's request: ghosts alternate every frame between
+his no-eyes bodies and white directional eyes. `directional-eyes-build-10_2026-12-19_1043`
+passed every MAME check. Its attract differs from build 07 only in the title Baby's timing.
+Awaiting Tighe's MAME test. Build 07 stays the non-flicker version; to revert, use it.
+`namco-ai-build-04` remains the cabinet-tested build.

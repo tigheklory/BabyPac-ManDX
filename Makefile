@@ -12,7 +12,8 @@
 	play-namco-diagnostic analyze-namco-trace namco-house-order-rom \
 	maze-2-rom mame-validate-maze-2 namco-maze-2-rom maze-3-rom mame-validate-maze-3 namco-maze-3-rom \
 	record-gameplay eye-artwork sprite-map maze-pack-rom mame-validate-maze-pack \
-	import-eye-artwork eyes-rom mame-validate-eyes eyes-display-rom mame-validate-eyes-display
+	import-eye-artwork eyes-rom mame-validate-eyes eyes-display-rom mame-validate-eyes-display \
+	eyes-flicker-rom
 
 env:
 	./tools/verify-env.sh
@@ -94,6 +95,9 @@ mame-validate-eyes:
 
 eyes-display-rom:
 	python3 tools/graphics/build_eyes.py build --spec specs/graphics/eyes_02.json
+
+eyes-flicker-rom:
+	python3 tools/graphics/build_eyes.py build --spec specs/graphics/eyes_05.json
 
 mame-validate-eyes-display:
 	python3 tools/mame/validate_eyes_display.py $(BUILD)
