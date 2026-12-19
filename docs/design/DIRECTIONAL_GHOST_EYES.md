@@ -382,3 +382,6 @@ from `namco-ai-build-04`. The 0032 limitation "decisions one Namco tile later th
 no longer applies to this build.
 
 Not done: Tighe's MAME test of build 06, and no cabinet test.
+
+**Tighe's test of step 3 (2026-12-18):** he played `directional-eyes-build-06` in MAME: "the eyes
+look good". Not tested on the cabinet.

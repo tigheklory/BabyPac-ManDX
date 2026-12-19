@@ -888,3 +888,5 @@ Append-only. Dates use America/New_York.
   - timing accepts several decision entries;
   - the eyes check verifies plan uses.
 - Not tested by Tighe yet.
+- Tighe tested `directional-eyes-build-06_2026-12-18_2248` in MAME: "the eyes look good". Not
+  tested on the cabinet.
