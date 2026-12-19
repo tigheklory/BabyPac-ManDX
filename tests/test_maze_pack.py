@@ -103,7 +103,7 @@ class EyesDisplay(unittest.TestCase):
                   (re.match(r"^([0-9A-F]{4}) .*\]\s+(EFRAME|NCHECK)\s", line) for line in listing.splitlines()) if m}
         self.assertEqual(three[0xAA81 - 0x8000:0xAA84 - 0x8000], bytes([0xBD]) + labels["EFRAME"].to_bytes(2, "big"))
         self.assertEqual(three[0xAC38 - 0x8000:0xAC3B - 0x8000], bytes([0x7E]) + labels["NCHECK"].to_bytes(2, "big"))
-        self.assertEqual(set(report["decision_entries"]), {"NCHECK", "PTIME"})
+        self.assertEqual(set(report["decision_entries"]), {"NCHECK", "PTIME", "NHIT"})
 
 
 if __name__ == "__main__":
