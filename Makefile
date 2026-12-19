@@ -84,10 +84,7 @@ ghost-artwork:
 mame-validate-ghost-artwork:
 	python3 tools/mame/validate_ghost_artwork.py
 
-import-title-dx-artwork:
-	python3 tools/graphics/prepare_title_dx.py
-
-eye-artwork:
+import-eye-artwork:
 	python3 tools/graphics/build_eyes.py import
 
 eyes-rom:
@@ -116,6 +113,9 @@ mame-validate-maze-pack:
 
 sprite-map:
 	python3 tools/graphics/sprite_map.py $(if $(BUILD),--build $(BUILD)) $(if $(CENSUS),--census $(CENSUS))
+
+title-dx-artwork:
+	python3 tools/graphics/prepare_title_dx.py
 
 eye-artwork:
 	python3 tools/graphics/prepare_eye_artwork.py
