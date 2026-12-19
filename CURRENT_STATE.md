@@ -108,3 +108,8 @@ Appended 2026-12-18: Tighe played `directional-eyes-build-01` in MAME (levels 1-
 each ghost's current direction. It passed every MAME check. Awaiting Tighe's MAME test. Next steps:
 Pac-Man look-ahead (step 3) and the returning eyes (step 4). Tighe will burn chips after the last
 step; `namco-ai-build-04` remains the cabinet-tested build.
+
+Appended 2026-12-18: Tighe approved step 2 in MAME. `directional-eyes-build-06_2026-12-18_2248` adds
+Pac-Man's look-ahead: ghosts choose one tile before a corridor end and their eyes show the planned
+turn. It passed every MAME check. Awaiting Tighe's MAME test. Next: the returning eyes (step 4).
+Chips will be burned after the last step; `namco-ai-build-04` remains the cabinet-tested build.

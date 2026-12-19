@@ -864,3 +864,27 @@ Append-only. Dates use America/New_York.
 - Found: step 1 differs from `maze-pack-build-03` in attract by the title Baby's mouth frame
   timing, in 382 of 35,255 frames. It was missed by the step 1 screenshot check.
 - Not tested by Tighe yet.
+
+## 2026-12-18 — Directional eyes step 3: Pac-Man look-ahead
+
+- Tighe on step 2: "Ok it looks good, move on to the next step."
+- RAM `$6230-$623B` was verified unused, at runtime and from the disassembly. Built a planner
+  (`specs/graphics/eyes_lookahead.asm`):
+  - one tile before a corridor end, a ghost gets the AI's own choice for that end;
+  - `NAMCO` commits the plan on arrival;
+  - the eyes show it.
+- Fixed a step 1 and 2 glitch: the table copy now writes the eye patterns itself
+  (`specs/graphics/eyes_copy.asm`, hook `$9043`).
+- Builds 03-05 are superseded. Build 04 had a real bug: an empty key matched node 0 at a low
+  end, so Binky stuck in the house. It was found through the AI suite's "other" count.
+- Current build: `directional-eyes-build-06_2026-12-18_2248`, validation PASSED.
+  - Plans 1,451/1,451 and commits from plans 1,332/1,332 match the reference.
+  - No missed interrupts; longest interrupt 8,308 cycles.
+  - No slot shown without its art.
+  - Attract differs from step 2 only in the title Baby's mouth-frame timing.
+- Tooling:
+  - AI capture records plans;
+  - the comparison checks plans and plan commits;
+  - timing accepts several decision entries;
+  - the eyes check verifies plan uses.
+- Not tested by Tighe yet.

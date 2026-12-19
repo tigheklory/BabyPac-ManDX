@@ -47,7 +47,8 @@ def ai_suite(build: Path, audit: dict) -> list[str]:
         ai = BUILDS / "namco-ai-build-04_2026-12-17_1525"
         shutil.copyfile(ai / "namco_ai.lst", view / "namco_ai.lst")
         (view / "build_audit.json").write_text(json.dumps(
-            {**audit, "placement": json.loads((ai / "build_audit.json").read_text())["placement"]}))
+            {**audit, "placement": json.loads((ai / "build_audit.json").read_text())["placement"],
+             "decision_entries": audit.get("eyes", {}).get("decision_entries", {})}))
         (view / "mame-roms").symlink_to(build / "mame-roms")
         subprocess.run(["python3", str(ROOT / "tools/ai/validate_namco_build.py"), str(view)],
                        check=False, capture_output=True, timeout=7200)

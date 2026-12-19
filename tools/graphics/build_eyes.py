@@ -16,6 +16,7 @@ from datetime import datetime
 import hashlib
 import json
 from pathlib import Path
+import re
 import shutil
 import sys
 
@@ -156,10 +157,16 @@ def declared(spec: dict) -> tuple[bytes, list[dict], dict, str]:
         if base[at - BASE:at - BASE + size].hex() != hook["original_hex"]:
             raise ArtworkError(f"${at:04X}: the hook bytes are not the expected {hook['original_hex']}")
         fixed.append((at, size, hook))
+    for item in spec.get("expect", []):  # base-build code the new code calls or jumps into
+        at, want = number(item["address"]), item["hex"]
+        if base[at - BASE:at - BASE + len(want) // 2].hex() != want:
+            raise ArtworkError(f"${at:04X} ({item['name']}): the base build does not have {want} there")
     start, end = number(spec["free"]["start"]), number(spec["free"]["end"]) + 1
     if any(value != number(spec["fill"]) for value in base[start - BASE:end - BASE]):
         raise ArtworkError("the free area is not free in the base build")
     slots = patterns(spec, base)
+    if spec.get("contiguous_slots") and list(slots) != list(range(0xD0, 0xD0 + 4 * len(slots), 4)):
+        raise ArtworkError("the copy writes the slots as one run from $D0: they must be $D0, $D4, ... in order")
     table = b"".join(bytes([name]) + data for name, data in slots.items()) + b"\0"
     text = (source_text(spec, start) + "ETAB\n" +
             "".join(f"        fcb   {','.join(f'${b:02X}' for b in table[i:i + 16])}\n"
@@ -202,7 +209,14 @@ def declared(spec: dict) -> tuple[bytes, list[dict], dict, str]:
         for at, size, hook in fixed] + [
         change(start, block, "EYES_LOADER", spec.get("loader_why", "Eye loader and Tighe's eye patterns, in space freed by the maze packing.")),
     ]
-    report = {"loader_and_table": {"start": f"${start:04X}", "end": f"${used_end - 1:04X}", "bytes": used_end - start},
+    entries = {}
+    for label in spec.get("decision_entries", []):  # where the AI suite's decision timing starts
+        found = re.search(rf"^([0-9A-F]{{4}}) .*\]\s+{label}\s", listing, re.M)
+        if not found:
+            raise ArtworkError(f"label {label} not found in the listing")
+        entries[label] = f"${found.group(1)}"
+    report = {**({"decision_entries": entries} if entries else {}),
+              "loader_and_table": {"start": f"${start:04X}", "end": f"${used_end - 1:04X}", "bytes": used_end - start},
               "slots": {f"${name:02X}": data.hex() for name, data in slots.items()},
               "free_after": {"start": f"${used_end:04X}", "end": f"${end - 1:04X}", "bytes": end - used_end}}
     return original, changes, report, listing

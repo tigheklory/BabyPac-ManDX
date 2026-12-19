@@ -56,7 +56,8 @@ def main() -> None:
     args = parser.parse_args()
     build = args.build.resolve()
     audit = json.loads((build / "build_audit.json").read_text())
-    namco = audit["placement"]["NAMCO"].split("$")[1]
+    namco = ",".join([audit["placement"]["NAMCO"].split("$")[1]] +
+                     [v.lstrip("$") for v in audit.get("decision_entries", {}).values()])
     image = compare.rom()
     slots = ref.slots_for_build(build)
     report = {"build": build.name, "slots": {str(g): p for g, p in slots.items()}, "runs": {}}

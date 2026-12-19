@@ -2,9 +2,10 @@
 """Check directional-eyes step 2 in MAME (docs/design/DIRECTIONAL_GHOST_EYES.md).
 
 Runs tools/mame/eyes_display_check.lua, read-only, on:
-- 600 seconds of attract mode on this build and on the previous step's build (step 2's code
-  does not run in attract): the 128-byte sprite table must be identical in every frame and the
-  screenshots pixel-identical. The same comparison with the maze-pack base is reported, not
+- 600 seconds of attract mode on this build and on the previous step's build: in every frame the
+  128-byte sprite table may differ only in sprite 4's pattern byte (the title Baby's mouth frame,
+  whose timing shifts with a few cycles in the table copy), and the screenshots must be
+  pixel-identical. The same comparison with the maze-pack base is reported, not
   required: step 1's loader shifts the title Baby's mouth frame by one frame at times;
 - 60,000 frames of automatic play (the 0026 player): several games, game overs and attract.
 Requires during games: a ghost never shows a borrowed slot that lacks its eye art, a
@@ -35,13 +36,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("build", nargs="?", type=Path)
     parser.add_argument("--skip-ai", action="store_true")
-    parser.add_argument("--previous", type=Path, default=BUILDS / "directional-eyes-build-01_2026-12-18_1139")
+    parser.add_argument("--previous", type=Path, default=BUILDS / "directional-eyes-build-01_2026-12-18_1139",
+                        help="build whose attract must match frame for frame (step 3: use step 2)")
     args = parser.parse_args()
     build = (args.build or sorted(BUILDS.glob("directional-eyes-build-*"))[-1]).resolve()
     audit = json.loads((build / "build_audit.json").read_text())
     base = BUILDS / audit["base_build"]
     slots = audit["eyes"]["slots"]
-    env = {"EYES_SLOTS": ",".join(name.lstrip("$") for name in slots), "EYES_ART": "".join(slots.values())}
+    env = {"EYES_SLOTS": ",".join(name.lstrip("$") for name in slots), "EYES_ART": "".join(slots.values()),
+           "EYES_LOOKAHEAD": "1" if audit["eyes"].get("decision_entries") else "0",
+           **({"EYES_PLAN_HIT": audit["eyes"]["decision_entries"]["NHIT"].lstrip("$")}
+              if "NHIT" in audit["eyes"].get("decision_entries", {}) else {})}
     report = {"build": build.name, "base_build": base.name, "previous_build": args.previous.resolve().name}
     with tempfile.TemporaryDirectory(prefix="eyes-display-") as directory:
         work = Path(directory)
@@ -56,8 +61,18 @@ def main() -> None:
         for other, key in (("attract-previous", "attract_sprite_table"), ("attract-base", "attract_sprite_table_vs_base")):
             theirs = (work / other / "sat.txt").read_text().splitlines()
             differing = [a.split()[0] for a, b in zip(mine, theirs) if a != b]
+            # Which sprite-table bytes differ. A few extra cycles in the table copy shift when the
+            # title Baby's mouth frame (sprite 4's pattern byte) changes; nothing else may differ.
+            fields = {}
+            for a, b in zip(mine, theirs):
+                if a != b:
+                    x, y = bytes.fromhex(a.split()[1]), bytes.fromhex(b.split()[1])
+                    for i in range(128):
+                        if x[i] != y[i]:
+                            name = f"sprite {i // 4} {('Y', 'X', 'pattern', 'color')[i % 4]}"
+                            fields[name] = fields.get(name, 0) + 1
             report[key] = {"compared_with": other, "frames": len(mine), "other_frames": len(theirs),
-                           "frames_differing": len(differing), "first_differing": differing[:5]}
+                           "frames_differing": len(differing), "first_differing": differing[:5], "bytes_differing": fields}
         report["attract_screens_identical"] = {
             str(f): (work / "attract" / f"r.json.{f}.png").read_bytes() == (work / "attract-previous" / f"r.json.{f}.png").read_bytes()
             for f in SHOTS}
@@ -81,17 +96,27 @@ def main() -> None:
     play, attract = report["play"], report["attract"]
     table = report["attract_sprite_table"]
     checks = {
-        "attract_sprite_table_identical": table["frames"] == table["other_frames"] and table["frames_differing"] == 0,
+        "attract_sprite_table_same_but_mouth_timing": table["frames"] == table["other_frames"]
+            and set(table["bytes_differing"]) <= {"sprite 4 pattern"},
         "attract_screens_identical": all(report["attract_screens_identical"].values()),
         "attract_no_ghost_slot": attract["ghost_slot_in_attract"] == 0 and play["ghost_slot_in_attract"] == 0,
         "no_slot_shown_without_art": play["slot_shown_without_art"] == 0,
         "frightened_never_body": play["frightened_with_body"] == 0,
         "only_known_patterns": set(play["patterns"]) <= KNOWN,
         "moving_lag_within_limit": play["longest_moving_mismatch"] <= MOVING_LIMIT,
+        "plan_uses_valid": play.get("plan_uses_bad", 0) == 0 and (play.get("plan_uses", 0) > 0) == ("EYES_PLAN_HIT" in env),
         "directions_seen": all(play["by_group"].get(g, 0) > 0 for g in ("left", "right", "down", "up", "frightened")),
     }
     if "ai_suite" in report:
         checks["ai_suite_no_mismatch"] = report["ai_suite"]["totals"]["mismatch"] == 0
+        # Commits outside the checked paths (setup, house, tunnels, frightened, eyes) should stay
+        # near the previous step's count; a jump means ghosts took a path they should not.
+        previous = ROOT / "artifacts/analysis" / args.previous.resolve().name / "namco_validation.json"
+        if previous.exists():
+            before = json.loads(previous.read_text())["totals"].get("other", 0)
+            now = report["ai_suite"]["totals"].get("other", 0)
+            report["ai_suite"]["other_vs_previous"] = [now, before]
+            checks["ai_suite_other_paths_near_previous"] = now <= 1.5 * before + 50
     report["checks"] = checks
     report["passed"] = all(checks.values())
     out = ROOT / "artifacts/analysis" / build.name

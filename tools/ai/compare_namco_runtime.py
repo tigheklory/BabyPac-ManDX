@@ -31,15 +31,77 @@ def rom() -> bytes:
         return b"".join(package.read(name) for name in spec["baby_pac_man"]["members"])
 
 
+PLAN = struct.calcsize("<IIBBBB") + SNAP
+
+
+def plans(folder: Path) -> list[tuple]:
+    """Look-ahead plan-key writes (directional-eyes step 3): (frame, decisions written before,
+    ghost, key, planned node, planned direction, RAM). Empty for other builds."""
+    path = folder / "plans.bin"
+    data = path.read_bytes() if path.exists() else b""
+    return [struct.unpack_from("<IIBBBB", data, at) + (data[at + 12:at + PLAN],)
+            for at in range(0, len(data) - PLAN + 1, PLAN)]
+
+
+def plan_reference(image: bytes, navigation: dict, ram: bytes, g: int, key: int, slots: dict) -> tuple | None:
+    """The reference decision for a plan: Namco's choice at the corridor end the key names, from
+    the RAM when the plan was made, with the ghost placed at that end."""
+    maze = MAZES.get(ram[0x3C] << 8 | ram[0x3D])
+    if maze is None:
+        return None
+    node, high = key & 0x7F, bool(key & 0x80)
+    start = navigation[maze] - 0x8000 + node * 10
+    record = image[start:start + 10]
+    y, x = ram[0x17 + 4 * g], ram[0x18 + 4 * g]
+    end = record[1] if high else record[0]
+    if node <= 0x2A:
+        x = end
+    else:
+        y = end
+    target = ref.targets(ram, bool(ram[0x27] & 1), slots)[g]
+    return ref.decide(record, 4 if high else 0, y, x, ram[0x15 + 4 * g], target)
+
+
 def decisions(folder: Path, image: bytes, slots: dict[int, str] | None = None) -> dict:
     slots = slots or ref.PERSONALITY
     data = (folder / "decisions.bin").read_bytes()
     navigation = {m: baby_maze.decode(image, m).addresses["navigation"] for m in (1, 2, 3)}
     counts, problems, notes = collections.Counter(), [], collections.Counter()
-    for at in range(0, len(data) - RECORD + 1, RECORD):
+    # Plans: every plan made is checked against the reference; a commit made while its ghost held
+    # a plan for that corridor end must be the plan.
+    planned = plans(folder)
+    for frame, _, g, key, pnode, pdir, ram in planned:
+        if key == 0:
+            continue
+        want = plan_reference(image, navigation, ram, g, key, slots)
+        if want is None:
+            counts["plan without a maze pointer"] += 1
+            continue
+        got = (pnode, pdir)
+        counts[f"plan ghost {g}" + (" match" if got == want else " MISMATCH")] += 1
+        if got != want and len(problems) < 20:
+            problems.append({"plan_frame": frame, "ghost": g, "key": f"{key:02X}", "got": got, "want": want})
+    holding = {g: None for g in range(4)}  # the ghost's latest plan key write, in capture order
+    order = sorted(range(len(planned)), key=lambda i: planned[i][1])
+    next_plan = 0
+    for index, at in enumerate(range(0, len(data) - RECORD + 1, RECORD)):
+        while next_plan < len(order) and planned[order[next_plan]][1] <= index:
+            item = planned[order[next_plan]]
+            holding[item[2]] = item
+            next_plan += 1
         frame, g, node, previous, pc = struct.unpack_from("<IBBBH", data, at)
         ram = data[at + 9:at + RECORD]
         old = ram[0x16 + 4 * g]
+        plan = holding[g]
+        if plan and plan[3] and pc == COMMIT[g] and plan[3] == (old | (0x80 if ram[0x0F] == 4 else 0)) \
+                and not (ram[0x08] & FRIGHT[g] or ram[0x12] & EYES[g]):
+            got = (node, ram[0x15 + 4 * g])
+            same = got == (plan[4], plan[5])
+            counts[f"commit from plan ghost {g}" + (" match" if same else " MISMATCH")] += 1
+            if not same and len(problems) < 20:
+                problems.append({"frame": frame, "ghost": g, "old_node": old, "got": got,
+                                 "plan": (plan[4], plan[5]), "plan_frame": plan[0]})
+            continue
         if pc != COMMIT[g] or node == 0:
             counts["writes outside the commit code (setup, house, tunnels)"] += 1
             continue

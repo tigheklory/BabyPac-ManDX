@@ -1,0 +1,163 @@
+{
+  "spec_id": "directional-eyes-03",
+  "profile": "directional_eyes",
+  "feature_id": "directional_eyes_lookahead",
+  "description": "Step 3 of directional ghost eyes: Pac-Man's look-ahead. One tile before its corridor end a ghost gets the AI's choice for that end, keeps it until arrival, and its eyes show it.",
+  "request": "Tighe, 2026-12-18 (follow-up, no prompt ID; 'Ok it looks good, move on to the next step'); docs/design/DIRECTIONAL_GHOST_EYES.md",
+  "base_pack_spec": "specs/graphics/maze_pack_01.json",
+  "base_build": "maze-pack-build-03_2026-12-18_1134",
+  "base_output_sha256": "57a09bbfaad82d804b854288a7aa772c80db1ddf256e8e16742272695ced7c39",
+  "working_directory": "artifacts/graphics/directional-eyes-artwork",
+  "artwork_directory": "artwork/ghosts/directional-eyes",
+  "free": {
+    "start": "0xD176",
+    "end": "0xDF8F"
+  },
+  "fill": "0xFF",
+  "slots": [
+    {
+      "pattern": "0xD0",
+      "art": "body_right_frame-1.png"
+    },
+    {
+      "pattern": "0xD4",
+      "art": "body_right_frame-2.png"
+    },
+    {
+      "pattern": "0xD8",
+      "art": "body_down_frame-1.png"
+    },
+    {
+      "pattern": "0xDC",
+      "art": "body_down_frame-2.png"
+    },
+    {
+      "pattern": "0xE0",
+      "art": "body_up_frame-1.png"
+    },
+    {
+      "pattern": "0xE4",
+      "art": "body_up_frame-2.png"
+    },
+    {
+      "pattern": "0xE8",
+      "eyes": "right"
+    },
+    {
+      "pattern": "0xEC",
+      "eyes": "down"
+    },
+    {
+      "pattern": "0xF0",
+      "eyes": "up"
+    }
+  ],
+  "unchanged": {
+    "body_left_frame-1.png": "0x54",
+    "body_left_frame-2.png": "0x58",
+    "note": "Moving left keeps the existing frames; the left returning eyes will replace $5C when eyes are displayed (step 3/4)."
+  },
+  "build_prefix": "directional-eyes-build-",
+  "checksum_bytes": {
+    "0x8000": "U9",
+    "0xA000": "U10",
+    "0xC000": "U11",
+    "0xE000": "U12"
+  },
+  "history_note": "Directional eyes step 3: Pac-Man look-ahead (ghosts choose one tile early; eyes show the planned turn); on maze-pack-build-03",
+  "sources": [
+    "specs/graphics/eyes_copy.asm",
+    "specs/graphics/eyes_lookahead.asm"
+  ],
+  "hooks": [
+    {
+      "address": "0x9043",
+      "original_hex": "1a10d7019701",
+      "symbol": "EYES_COPY_HOOK",
+      "note": "SEI / STB <$01 / STA <$01 in the sprite-table copy $9037",
+      "why": "During a game the table copy writes Tighe's patterns into the borrowed slots itself."
+    },
+    {
+      "address": "0xBB25",
+      "original_hex": "a64285",
+      "symbol": "EYES_SELECTOR_HOOK",
+      "note": "start of the 0030 ghost pattern selector $BB25-$BB5E (LDA $02,U / BITA)",
+      "why": "The ghost pattern selector jumps to a version that picks the body by direction."
+    },
+    {
+      "address": "0xFC22",
+      "original_hex": "3406bd",
+      "symbol": "EYES_COLOR_ART_HOOK",
+      "note": "start of the 0030 color and art routine $FC22-$FC3E (PSHS D / JSR)",
+      "why": "The color and art routine jumps to a version that keeps the direction and frame."
+    },
+    {
+      "address": "0xAA81",
+      "original_hex": "bdb995",
+      "symbol": "EYES_FRAME_HOOK",
+      "note": "JSR to the AI's frame routine $B995 (namco-ai-build-04)",
+      "why": "The once-per-frame AI call also runs the look-ahead planner."
+    },
+    {
+      "address": "0xAC38",
+      "original_hex": "34103276",
+      "symbol": "EYES_DECISION_HOOK",
+      "note": "NAMCO's entry: PSHS X / LEAS -10,S",
+      "why": "A ghost arriving at a corridor end it has planned for commits the plan."
+    }
+  ],
+  "loader_why": "Eye loader, Tighe's eye patterns, the look-ahead planner and the direction selector, in space freed by the maze packing.",
+  "expect": [
+    {
+      "name": "NAMCO",
+      "address": "0xAC38",
+      "hex": "34103276e769bdb8ea"
+    },
+    {
+      "name": "TARGET",
+      "address": "0xB8EA",
+      "hex": "b66027"
+    },
+    {
+      "name": "TILEOF",
+      "address": "0xAD8A",
+      "hex": "34024f830018"
+    },
+    {
+      "name": "DIST",
+      "address": "0xB104",
+      "hex": "3404e684"
+    },
+    {
+      "name": "REVDIR",
+      "address": "0xB4B1",
+      "hex": "8530"
+    },
+    {
+      "name": "DIRTAB",
+      "address": "0xB50C",
+      "hex": "10040100400300012005ff00800200ff"
+    },
+    {
+      "name": "GTAB",
+      "address": "0xB189",
+      "hex": "0810042002400180"
+    },
+    {
+      "name": "COMMITS",
+      "address": "0xB56E",
+      "hex": "abd8afceb3d6b7b6"
+    },
+    {
+      "name": "AIFRAME",
+      "address": "0xB995",
+      "hex": "3434"
+    }
+  ],
+  "decision_entries": [
+    "NCHECK",
+    "PTIME",
+    "NHIT"
+  ],
+  "contiguous_slots": true
+}

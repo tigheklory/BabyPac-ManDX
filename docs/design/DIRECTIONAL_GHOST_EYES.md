@@ -265,3 +265,120 @@ Not done: Tighe's MAME play of this build, and no cabinet test.
 - Run the selector every frame, so there is no lag. That costs about 170 cycles per interrupt.
   It would also show directions during periods when the original never updates ghost art.
 - Show each ghost's start direction during READY.
+
+**Tighe's test of step 2 (2026-12-18):** he played `directional-eyes-build-02` in MAME: "it looks
+good". He asked to move on to step 3.
+
+## Step 3: Pac-Man's look-ahead
+
+### What Pac-Man does (disassembly conclusion, from the sprite-map work)
+
+- A ghost's direction for a tile is decided at the tile before it, using the targets of that
+  moment.
+- The ghost's sprite shows that planned direction (`$1BD8-$1C4A`, `$2748-$2768`).
+- The 0032 AI here decided on arrival at a corridor end, one tile later. That was documented
+  as an adaptation.
+
+### How Baby Pac-Man's ghosts reach a corridor end (disassembly conclusion)
+
+- Each ghost's node (`$6016 + 4 × ghost`) indexes a 10-byte corridor record at `[$603C]`. Bytes 0
+  and 1 are the low and high ends of the moving coordinate.
+  - Nodes up to `$2A` run along native X (`$AB88`).
+  - Larger nodes run along native Y (`$AB38`).
+  - `$2B` and `$2C` are the side tunnels.
+- On reaching the low end, the code sets route group `$600F` = 0 (`$AD74`). The high end sets 4
+  (`$AC22`). Either then reaches the ghost's `LDB #ghost / JMP NAMCO` stub, unless the ghost is
+  frightened or returning as eyes.
+- `NAMCO` (`$AC38`) leaves through `CHEND` to the ghost's commit code (`COMMITS`, `$B56E`) with
+  A = node and B = direction.
+
+### RAM for the plans
+
+- **Runtime observation:** `$6230-$63D7` was never read or written after the power-on RAM test,
+  over 60,000 frames of play and 600 s of attract.
+  - The automatic player's own Lua reads of all RAM, once per frame, were discounted: every
+    byte showed exactly that count.
+- **Disassembly conclusion:** the two 128-byte rings at `$6130` and `$61B0` mask their index with
+  `$7F`, so they end at `$622F`. The lowest stack pointer seen was `$63D8`.
+- **Used:** `$6230-$6233` planned direction, `$6234-$6237` planned node, `$6238-$623B` key, one
+  byte of each per ghost.
+  - A key of 0 means no plan; otherwise it is the node, plus `$80` for the high end.
+  - The game never initializes this RAM, so the table copy clears the keys at every in-game
+    screen change.
+
+### Change (`specs/graphics/eyes_03.json`, `eyes_copy.asm`, `eyes_lookahead.asm`)
+
+- **`$AA81` `JSR $B995` (the AI's frame routine) → `JSR EFRAME`.** `EFRAME` runs the AI's frame
+  routine first, so the schedule and reversals happen as before. Then, for each ghost:
+  - **Drop the plan** if the ghost is frightened, returning as eyes, in the house or in a
+    tunnel, or its direction does not run along its corridor's axis.
+  - **Keep the plan** if it is already planned for this corridor end.
+  - **Make a plan** when the ghost is within 8 pixels (one tile) of the end it is heading for.
+    The plan is the AI's own choice for that end:
+    - the same `TARGET`, `TILEOF`, `DIST` and `REVDIR` routines;
+    - a copy of `CHOOSE`/`CHEND` that takes the route group from its frame and returns instead
+      of committing;
+    - the ghost placed at the end's position.
+  - **Drop any older plan** otherwise.
+- **`$AC38` (`NAMCO`'s first two instructions) → `JMP NCHECK`.**
+  - If the ghost holds a nonzero key for this node and end, its plan is committed exactly as
+    `NAMCO` commits, through the same commit code.
+  - Otherwise `NAMCO` runs as before.
+- **`$BB25` and `$FC22`:** step 2's selector and color routine show the plan whenever the key
+  names the ghost's current node, and the current direction otherwise.
+- **`$9043` (`SEI / STB / STA` in the table copy) → `JMP NCOPY`.**
+  - In attract, the same instructions then the original loop; `$9051` is back to its original
+    bytes.
+  - In a game, the copy writes ROM patterns `$00-$CF`, Tighe's `$D0-$F3` from the eye table, then
+    ROM `$F4-$FF`, and clears the keys.
+  - This fixes a step 1 and 2 glitch. The copy keeps IRQ masked for about 2.5 frames while the
+    display keeps drawing. Because step 1 wrote the eyes after it, a ghost showing a borrowed
+    slot could show a title pattern for about a frame at a screen change. Step 3's validation
+    caught one such frame; step 2's run had happened to miss it.
+- **Space:** 1,030 bytes at `$D176-$D57B`; 2,580 bytes stay free at `$D57C-$DF8F`.
+
+### Builds
+
+| Build | Status |
+|---|---|
+| `directional-eyes-build-03_2026-12-18_2233` | Superseded, smoke test only: dropping a plan wrote 0 every frame |
+| `directional-eyes-build-04_2026-12-18_2235` | Superseded. **Bug:** at a low end, node `$00` (Binky's start) gave key `$00`, the "no plan" value, so the arrival check committed an empty plan (node 0, direction 0) and Binky stuck in the house each life. Found from the AI suite's "other" count, 17,553 against 1,255 for step 2 |
+| `directional-eyes-build-05_2026-12-18_2241` | Superseded. Key check fixed (a key must be nonzero); one frame of title art in a slot at a screen change |
+| `directional-eyes-build-06_2026-12-18_2248` | **Current.** Copy writes the eyes itself. PASSED |
+
+Builds 03-05 came from working revisions of the step 3 sources that were not committed. Their
+listings and declared specs are in their build folders.
+
+### Validation of build 06
+
+`python3 tools/mame/validate_eyes_display.py <build> --previous <step 2 build>`. Runtime
+observations, MAME 0.276, headless.
+
+| Check | Result |
+|---|---|
+| Plans checked against the reference | 1,451 of 1,451 match. The reference is `tools/ai/baby_namco.py`, from RAM at the moment the plan was made, with the ghost at the corridor end |
+| Commits made from a plan | 1,332 of 1,332 equal their plan |
+| Commits without a plan | 1, matching the reference at arrival |
+| Arrivals using a plan (eyes check) | 1,769, every one with a nonzero key naming the ghost's node and end |
+| Other commit paths (house, tunnels, frightened, eyes) | 1,200, against step 2's 1,255 |
+| Missed video interrupts | 0 in 9 runs. Longest interrupt 8,308 of 14,915 cycles; longest decision 1,750 |
+| Ghost showing a borrowed slot without its art | 0 |
+| Frightened ghost showing a body | 0 in 42,655 frightened frames |
+| Moving ghost showing a direction other than its plan or travel | at most 4 moving frames (selector every fourth interrupt) |
+| Eyes showing the plan ahead of the turn | 6,355 ghost frames |
+| Attract, 600 s, compared with step 2 | sprite table differs only in sprite 4's pattern byte (the title Baby's mouth frame) in 362 of 35,255 frames, and its path is identical; 8 screenshots identical. Compared with `maze-pack-build-03`: 274 frames, the same byte |
+
+Checks added during this step:
+- every arrival that uses a plan must have a valid key;
+- the count of other commit paths must stay near the previous step's;
+- attract may differ only in the mouth-frame byte.
+
+The AI suite now also records plans (`plans.bin`) and times plan decisions. On builds without
+the planner, nothing is written there.
+
+**Behavior change (by design):** ghosts now decide one tile before a corridor end with the
+targets of that moment, as in Pac-Man, instead of on arrival. Paths therefore differ slightly
+from `namco-ai-build-04`. The 0032 limitation "decisions one Namco tile later than Pac-Man's"
+no longer applies to this build.
+
+Not done: Tighe's MAME test of build 06, and no cabinet test.

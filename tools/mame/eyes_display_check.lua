@@ -20,6 +20,12 @@ end
 local shots = {}
 for f in (os.getenv("EYES_SHOTS") or ""):gmatch("%d+") do shots[tonumber(f)] = true end
 local stop = tonumber(os.getenv("EYES_FRAMES") or "0")
+-- EYES_LOOKAHEAD=1 (step 3): a ghost holding a plan for its corridor ($6238 + ghost, node in
+-- bits 0-6) should show the planned direction ($6230 + ghost) instead of its current one.
+local lookahead = os.getenv("EYES_LOOKAHEAD") == "1"
+-- EYES_PLAN_HIT (hex): the arrival check's "use the plan" instruction. Every use must be of
+-- a nonzero key that names the ghost's node and corridor end.
+local plan_hit = os.getenv("EYES_PLAN_HIT") and tonumber(os.getenv("EYES_PLAN_HIT"), 16)
 local satlog = os.getenv("EYES_SAT_LOG") and assert(io.open(os.getenv("EYES_SAT_LOG"), "w"))
 -- optional EYES_RUN_LOG: one line per mismatch run of 4+ frames, with the state at its start.
 local runlog = os.getenv("EYES_RUN_LOG") and assert(io.open(os.getenv("EYES_RUN_LOG"), "w"))
@@ -34,7 +40,8 @@ local expect = {[0x20] = "left", [0x10] = "right", [0x40] = "down", [0x80] = "up
 local r = {frames = 0, game_frames = 0, ghost_body_frames = 0, body_matches_direction = 0,
            body_mismatch = 0, mismatch_by_direction = {}, mismatch_runs = {}, longest_mismatch = 0,
            moving_mismatch_runs = {}, still_mismatch_runs = {}, longest_moving_mismatch = 0,
-           frightened_frames = 0, frightened_with_body = 0, patterns = {}, by_group = {},
+           frightened_frames = 0, frightened_with_body = 0, showing_plan_ahead = 0,
+           plan_uses = 0, plan_uses_bad = 0, patterns = {}, by_group = {},
            slot_shown_without_art = 0, ghost_slot_in_attract = 0, first = {}}
 -- Within a run of frames whose art disagrees with the direction, "moving" counts only the
 -- frames in which the ghost moved (one or two pixels since the previous frame): the lag a
@@ -43,6 +50,18 @@ local r = {frames = 0, game_frames = 0, ghost_body_frames = 0, body_matches_dire
 local frame, runs, moved, where = 0, {0, 0, 0, 0}, {false, false, false, false}, {}
 local function note(key) if not r.first[key] then r.first[key] = frame end end
 local function bump(t, k) t[k] = (t[k] or 0) + 1 end
+
+if plan_hit then
+  local cpu = m.devices[":videocpu"]
+  _G.d_hit = ram:install_read_tap(plan_hit, plan_hit, "planhit", function()
+    if cpu.state["CURPC"].value ~= plan_hit then return end
+    local g = cpu.state["A"].value
+    local key = ram:read_u8(0x6238 + g)
+    local want = ram:read_u8(0x6016 + 4 * g) | (ram:read_u8(0x600F) ~= 0 and 0x80 or 0)
+    r.plan_uses = r.plan_uses + 1
+    if key == 0 or key ~= want then r.plan_uses_bad = r.plan_uses_bad + 1; r.first.plan_use_bad = r.first.plan_use_bad or frame end
+  end)
+end
 
 local function slot_has_art(p)
   local i = isslot[p]
@@ -87,6 +106,13 @@ _G.d_sub = emu.add_machine_frame_notifier(function()
           r.ghost_body_frames = r.ghost_body_frames + 1
           if frightened and (c == 0x04 or c == 0x0E) then r.frightened_with_body = r.frightened_with_body + 1; note("frightened_with_body") end
           local d = ram:read_u8(0x6015 + 4 * i)
+          if lookahead then
+            local key = ram:read_u8(0x6238 + i)
+            if key ~= 0 and key & 0x7F == ram:read_u8(0x6016 + 4 * i) then
+              if ram:read_u8(0x6230 + i) ~= d then r.showing_plan_ahead = r.showing_plan_ahead + 1 end
+              d = ram:read_u8(0x6230 + i)
+            end
+          end
           local want = expect[d] or "left"
           if g == want then
             r.body_matches_direction = r.body_matches_direction + 1

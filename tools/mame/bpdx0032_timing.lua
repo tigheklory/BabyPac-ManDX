@@ -7,7 +7,9 @@ local machine = manager.machine
 local cpu = machine.devices[":videocpu"]
 local ram = cpu.spaces["program"]
 local clock = 3579545 / 4
-local namco = os.getenv("BPDX_NAMCO_AT") and tonumber(os.getenv("BPDX_NAMCO_AT"), 16)
+-- BPDX_NAMCO_AT: NAMCO's address, or several comma-separated decision entries (look-ahead builds).
+local entries = {}
+for value in (os.getenv("BPDX_NAMCO_AT") or ""):gmatch("[^,]+") do entries[tonumber(value, 16)] = true end
 local commits = {[0xABDD] = true, [0xAFD3] = true, [0xB3DB] = true, [0xB7BB] = true}
 local out = assert(io.open(os.getenv("BPDX_TIMING_OUT"), "w"))
 local irq, decision
@@ -21,11 +23,12 @@ _G.bpdx_t2 = ram:install_write_tap(0x6000, 0x6000, "t2", function()
     end
 end)
 _G.bpdx_t3 = ram:install_write_tap(0x6300, 0x63FF, "t3", function()
-    if namco and cpu.state["CURPC"].value == namco and not decision then decision = now() end
+    if entries[cpu.state["CURPC"].value] and not decision then decision = now() end
 end)
 local function finish()
     if decision then out:write(string.format("D %.0f\n", now() - decision)) decision = nil end
 end
 _G.bpdx_t4 = ram:install_write_tap(0x6015, 0x6024, "t4", finish)
 _G.bpdx_t5 = ram:install_write_tap(0x6009, 0x6009, "t5", finish)
+_G.bpdx_t6 = ram:install_write_tap(0x6238, 0x623B, "t6", finish)  -- a look-ahead plan's key
 dofile(os.getenv("BPDX_NEXT"))
