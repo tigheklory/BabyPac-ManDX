@@ -441,3 +441,6 @@ observations, MAME 0.276, headless: PASSED.
 | AI suite | identical to step 3: plans 1,451/1,451, commits from plans 1,332/1,332, other paths 1,200; no missed interrupts; longest interrupt 8,368 cycles |
 
 Not done: Tighe's MAME test of build 07, and no cabinet test.
+
+**Tighe's test of step 4 (2026-12-18):** he played `directional-eyes-build-07` in MAME: "This is
+awesome and so much better." Cabinet test planned for 2026-12-19.

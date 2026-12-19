@@ -908,3 +908,5 @@ Append-only. Dates use America/New_York.
   - AI suite identical to step 3.
 - Not tested by Tighe yet. Tighe noted that eating ghosts in MAME needs energizers earned and
   that he will test it himself.
+- Tighe played `directional-eyes-build-07_2026-12-18_2311` in MAME: "This is awesome and so much
+  better." He plans a cabinet test on 2026-12-19. Not yet tested on the cabinet.
