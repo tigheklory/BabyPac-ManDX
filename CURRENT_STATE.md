@@ -146,3 +146,8 @@ Appended 2026-12-19: Step 8, an experiment: crowded ghosts' eyes take turns (the
 rotate each frame); bodies are never dropped for eyes.
 `directional-eyes-build-16_2026-12-19_1729` passed every MAME check. Builds 14 (step 6) and 15
 (step 7) are kept. Awaiting Tighe's MAME test.
+
+Appended 2026-12-19: `dx-build-02_2026-12-19_1757`: step 8's eyes, "PAC-MAN DX" title (Tighe's
+DX in the N), and Easy mode (default): eating the fruit frightens the ghosts as an energizer
+does. Passed its MAME checks. The Easy/Pro menu is not built yet (see
+`docs/design/DX_BUILDS.md`). Awaiting Tighe's MAME test.

@@ -202,6 +202,16 @@
       "id": "directional-eyes-build-16_2026-12-19_1729",
       "built": "2026-12-19 17:29",
       "description": "Directional eyes step 8 (experiment): eyes sprites rotate each frame so crowded eyes take turns; bodies never dropped for eyes; step 7 kept for build 15"
+    },
+    {
+      "id": "dx-build-01_2026-12-19_1752",
+      "built": "2026-12-19 17:52",
+      "description": "DX build: step 8 eyes, 'DX' in the N of the title, Easy mode fruit frightens the ghosts (default; no menu yet)"
+    },
+    {
+      "id": "dx-build-02_2026-12-19_1757",
+      "built": "2026-12-19 17:57",
+      "description": "DX build: step 8 eyes, 'DX' in the N of the title, Easy mode fruit frightens the ghosts (default; no menu yet)"
     }
   ]
 }

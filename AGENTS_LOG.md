@@ -992,3 +992,20 @@ Append-only. Dates use America/New_York.
   cut. Where a line had room for some eyes, one ghost's eyes were never cut more than 3 frames
   running. AI suite 0 mismatches.
 - Step 7 is kept for build 15. Not tested by Tighe yet.
+
+## 2026-12-19 — DX build: title "DX" and Easy mode fruit
+
+- Tighe asked for the DX title, the fruit frightening as an Easy mode, and an Easy/Pro menu
+  after start, the menu only if possible with the Vidiot ROMs alone.
+- Built `dx-build-02_2026-12-19_1757` (`specs/graphics/dx_01.json`; `title_dx.asm`,
+  `fruit_fright.asm`) on step 8 (build 16). `dx-build-01` was superseded: its frightening was
+  1 frame short.
+- Title: 14 logo bitmap bytes at `$FE76-$FE9D`. The captured title is pixel-identical to
+  Tighe's picture.
+- Fruit (Easy, `$62D8` = 0, the default): 9 of 9 fruit eaten were followed by an energizer-like
+  frightening, with the same time. Pro: no frightening. The display validator PASSED.
+- Records correction: the frightened time is `$600C`, not `$604C`.
+- Menu: not built. The MPU starts games with `$F1`, and the joystick reaches the Vidiot, but
+  Start does not. How to confirm a choice is for Tighe to decide; MPU tolerance of a delayed
+  start is still to be checked. Details in `docs/design/DX_BUILDS.md`.
+- Not tested by Tighe yet.

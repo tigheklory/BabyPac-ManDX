@@ -212,6 +212,24 @@ local function play()
                 offer(node * 2 + (there > here and 1 or 0), 0)
             end
         end
+    elseif #prey == 0 and _G.want_fruit and u8(0x2A) & 0x08 ~= 0 then
+        -- Optional (BPDX_FRUIT): while the fruit is showing ($602A bit 3), go for it. Its {Y, X}
+        -- is the maze record's word at +$1E, which $AA06-$AA0C compares with Baby's ($6006).
+        local at = ram:read_u16(ram:read_u16(0x603C) + 0x1E)
+        local fy, fx = at >> 8, at & 0xFF
+        for target = 0, 0x56 do
+            if target ~= 1 and target ~= 2 and target ~= 0x2B and target ~= 0x2C and maze.cross[target] then
+                local cross, along = (target <= 0x2A) and fy or fx, (target <= 0x2A) and fx or fy
+                if maze.cross[target] == cross and maze.low[target] <= along and maze.high[target] >= along then
+                    if target == node then
+                        if along ~= here then offer(node * 2 + (along > here and 1 or 0), 0) end
+                    else
+                        offer(target * 2, cost[target * 2] or 9999)
+                        offer(target * 2 + 1, cost[target * 2 + 1] or 9999)
+                    end
+                end
+            end
+        end
     elseif #prey == 0 and u8(0x42) & 0xF0 ~= 0 then
         for bit, spot in pairs(energizers) do
             if u8(0x42) & bit ~= 0 then
@@ -291,6 +309,7 @@ local function play()
 end
 
 _G.want_pinball = true
+_G.want_fruit = os.getenv("BPDX_FRUIT") ~= nil  -- optional: go for the fruit while it shows
 local last_status, pin_frames, sequence = nil, 0, {"d1","d2","d3","d4","d5","ltop","rtop","lin","rin"}
 local function status(text)
     if text ~= last_status then notes:write(frame, " ", text, "\n"); last_status = text end

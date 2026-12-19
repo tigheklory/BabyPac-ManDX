@@ -252,5 +252,26 @@ class EyesDisplay(unittest.TestCase):
         self.assertEqual(uses, [["leax", "$0108,u"]])
 
 
+    def test_dx_build_changes_only_its_hooks_the_logo_and_code(self):
+        import build_eyes
+        import build_ghost_artwork as artwork
+        images = {}
+        for name in ("eyes_08.json", "dx_01.json"):
+            spec = json.loads((ROOT / "specs/graphics" / name).read_text())
+            original, changes, report, listing = build_eyes.declared(spec)
+            images[name] = (artwork.declared_image(spec, original, changes), report)
+        eight, (dx, report) = images["eyes_08.json"][0], images["dx_01.json"]
+        end = max(int(images[n][1]["loader_and_table"]["end"].lstrip("$"), 16) for n in images)
+        logo = {0xFE76: 0xFE, 0xFE77: 0xFE, 0xFE78: 0xFE, 0xFE7E: 0xE8, 0xFE7F: 0xE8, 0xFE80: 0x08, 0xFE8F: 0xFE,
+                0xFE93: 0xFE, 0xFE97: 0xE8, 0xFE98: 0x58, 0xFE99: 0xB8, 0xFE9A: 0x58, 0xFE9B: 0xE8, 0xFE9D: 0x18}
+        allowed = {0x8000, 0xA000, 0xC000, 0xE000} | set(logo) | set(range(0x81CE, 0x81D3)) | set(range(0xA041, 0xA045)) \
+            | set(range(0xD176, end + 1))
+        differing = {0x8000 + i for i, (a, b) in enumerate(zip(eight, dx)) if a != b}
+        self.assertTrue(differing <= allowed, sorted(f"{a:04X}" for a in differing - allowed))
+        self.assertTrue(set(logo) <= differing)
+        for at, value in logo.items():
+            self.assertEqual(dx[at - 0x8000], value)
+
+
 if __name__ == "__main__":
     unittest.main()
