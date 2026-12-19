@@ -828,3 +828,14 @@ Append-only. Dates use America/New_York.
   No ROM is changed.
 - Runtime observation on `directional-eyes-build-01`: levels 2 and 3 gave `$6039` = 02/03 and
   `$603C` = `$802A`/`$802C`; the level 3 screenshot shows maze 3 in play. Not tested by Tighe.
+- Tighe's MAME test of the first version: maze 1 walls with different paths, and a wrong death sound.
+  Runtime observation: the game sets up level 1 when the game starts and draws the maze about 180
+  frames later; the script wrote the level at fixed frame 1030. A game started by hand earlier
+  was already in play on maze 1 when the records changed, so movement used another maze's records
+  (`$603C`). Hypothesis, not yet confirmed by Tighe: the wrong death sound came from the same
+  mixed state. In headless runs the eyes build sent the same sound command values in the same
+  order as namco-ai-build-04 (some writes one frame apart).
+- Fix: the script no longer coins or starts. It sets the level 16 frames after `$602B` bit 7 is
+  set, for every game. Headless check with start at frames 760 and 2560: level written 15 frames
+  after the game's own setup, maze drawn about 165 frames later from the new records, maze 3 and
+  maze 2 shown.
