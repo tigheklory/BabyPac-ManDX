@@ -819,3 +819,12 @@ Append-only. Dates use America/New_York.
   game frames (gaps only during screen-change copies), there were 0 title-with-eyes frames and 0 slot
   displays in game, and VRAM outside the slots always equalled the ROM. AI suite: 1,167 of 1,167
   decisions, 0 missed interrupts, maximum 9,205 cycles, the same as build 04. Not played by Tighe.
+
+## 2026-12-18 — MAME start-on-level helper
+
+- Tighe asked for a MAME cheat to skip mazes; no cheat file is installed. Added
+  `tools/mame/start_on_level.lua` (emulator only): it coins, presses 1 Player Start and, at the
+  same frame as the Prompt 0030/0031 maze checks, writes the level and maze records into game RAM.
+  No ROM is changed.
+- Runtime observation on `directional-eyes-build-01`: levels 2 and 3 gave `$6039` = 02/03 and
+  `$603C` = `$802A`/`$802C`; the level 3 screenshot shows maze 3 in play. Not tested by Tighe.
