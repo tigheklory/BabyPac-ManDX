@@ -102,3 +102,9 @@ Appended 2026-12-18: `maze-pack-build-03_2026-12-18_1134` packs the maze walls o
 and frees 3,610 bytes at `$D176-$DF8F`. It is identical to build 04 in every MAME check (VRAM on all
 levels, replay, timing). Builds 01 and 02 of that series are superseded. Directional ghost eyes come
 next, on top of it. Awaiting Tighe's test; `namco-ai-build-04` remains the cabinet-tested build.
+
+Appended 2026-12-18: Tighe played `directional-eyes-build-01` in MAME (levels 1-3, fine).
+`directional-eyes-build-02_2026-12-18_2103` shows his directional eyes on the ghost bodies, using
+each ghost's current direction. It passed every MAME check. Awaiting Tighe's MAME test. Next steps:
+Pac-Man look-ahead (step 3) and the returning eyes (step 4). Tighe will burn chips after the last
+step; `namco-ai-build-04` remains the cabinet-tested build.

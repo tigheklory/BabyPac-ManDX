@@ -1,0 +1,96 @@
+{
+  "spec_id": "directional-eyes-02",
+  "profile": "directional_eyes",
+  "feature_id": "directional_eyes_current_direction",
+  "description": "Step 2 of directional ghost eyes: ghost bodies look the way each ghost is currently moving, using the patterns loaded by step 1.",
+  "request": "Tighe, 2026-12-18 (follow-up, no prompt ID; 'let's move on to the next step'); docs/design/DIRECTIONAL_GHOST_EYES.md",
+  "base_pack_spec": "specs/graphics/maze_pack_01.json",
+  "base_build": "maze-pack-build-03_2026-12-18_1134",
+  "base_output_sha256": "57a09bbfaad82d804b854288a7aa772c80db1ddf256e8e16742272695ced7c39",
+  "working_directory": "artifacts/graphics/directional-eyes-artwork",
+  "artwork_directory": "artwork/ghosts/directional-eyes",
+  "free": {
+    "start": "0xD176",
+    "end": "0xDF8F"
+  },
+  "fill": "0xFF",
+  "slots": [
+    {
+      "pattern": "0xD0",
+      "art": "body_right_frame-1.png"
+    },
+    {
+      "pattern": "0xD4",
+      "art": "body_right_frame-2.png"
+    },
+    {
+      "pattern": "0xD8",
+      "art": "body_down_frame-1.png"
+    },
+    {
+      "pattern": "0xDC",
+      "art": "body_down_frame-2.png"
+    },
+    {
+      "pattern": "0xE0",
+      "art": "body_up_frame-1.png"
+    },
+    {
+      "pattern": "0xE4",
+      "art": "body_up_frame-2.png"
+    },
+    {
+      "pattern": "0xE8",
+      "eyes": "right"
+    },
+    {
+      "pattern": "0xEC",
+      "eyes": "down"
+    },
+    {
+      "pattern": "0xF0",
+      "eyes": "up"
+    }
+  ],
+  "unchanged": {
+    "body_left_frame-1.png": "0x54",
+    "body_left_frame-2.png": "0x58",
+    "note": "Moving left keeps the existing frames; the left returning eyes will replace $5C when eyes are displayed (step 3/4)."
+  },
+  "build_prefix": "directional-eyes-build-",
+  "checksum_bytes": {
+    "0x8000": "U9",
+    "0xA000": "U10",
+    "0xC000": "U11",
+    "0xE000": "U12"
+  },
+  "history_note": "Directional eyes step 2: ghost bodies look the way they are moving (current direction); on maze-pack-build-03",
+  "sources": [
+    "specs/graphics/eyes_load.asm",
+    "specs/graphics/eyes_display.asm"
+  ],
+  "hooks": [
+    {
+      "address": "0x9051",
+      "original_hex": "1cef35b6",
+      "note": "end of the sprite-table copy $9037: ANDCC #$EF / PULS D,X,Y,PC",
+      "symbol": "EYES_HOOK",
+      "why": "The end of the sprite-table copy jumps to the eye loader."
+    },
+    {
+      "address": "0xBB25",
+      "original_hex": "a64285",
+      "symbol": "EYES_SELECTOR_HOOK",
+      "note": "start of the 0030 ghost pattern selector $BB25-$BB5E (LDA $02,U / BITA)",
+      "why": "The ghost pattern selector jumps to a version that picks the body by direction."
+    },
+    {
+      "address": "0xFC22",
+      "original_hex": "3406bd",
+      "symbol": "EYES_COLOR_ART_HOOK",
+      "note": "start of the 0030 color and art routine $FC22-$FC3E (PSHS D / JSR)",
+      "why": "The color and art routine jumps to a version that keeps the direction and frame."
+    }
+  ],
+  "loader_why": "Eye loader, Tighe's eye patterns and the direction selector, in space freed by the maze packing."
+}

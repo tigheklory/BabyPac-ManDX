@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Check directional-eyes step 2 in MAME (docs/design/DIRECTIONAL_GHOST_EYES.md).
+
+Runs tools/mame/eyes_display_check.lua, read-only, on:
+- 600 seconds of attract mode on this build and on the previous step's build (step 2's code
+  does not run in attract): the 128-byte sprite table must be identical in every frame and the
+  screenshots pixel-identical. The same comparison with the maze-pack base is reported, not
+  required: step 1's loader shifts the title Baby's mouth frame by one frame at times;
+- 60,000 frames of automatic play (the 0026 player): several games, game overs and attract.
+Requires during games: a ghost never shows a borrowed slot that lacks its eye art, a
+frightened ghost never shows a body, ghosts show only known patterns, and while a ghost
+is moving its body never disagrees with its direction for more than 4 frames (the selector
+runs on every fourth video interrupt). Runs where the game holds the ghosts still (READY,
+death) are reported separately. Then runs the Prompt 0032 AI suite on the build.
+Report: artifacts/analysis/<build>/eyes_display_report.json."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import sys
+import tempfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from validate_eyes_load import BUILDS, ROOT, ai_suite, mame  # noqa: E402
+
+SCRIPT = "tools/mame/eyes_display_check.lua"
+SHOTS = [1500, 2100, 4900, 6000, 9000, 14000, 20000, 30000]
+KNOWN = {"0C", "54", "58", "5C", "64", "6C", "78", "80", "F4", "F8", "D0", "D4", "D8", "DC", "E0", "E4"}
+MOVING_LIMIT = 4
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("build", nargs="?", type=Path)
+    parser.add_argument("--skip-ai", action="store_true")
+    parser.add_argument("--previous", type=Path, default=BUILDS / "directional-eyes-build-01_2026-12-18_1139")
+    args = parser.parse_args()
+    build = (args.build or sorted(BUILDS.glob("directional-eyes-build-*"))[-1]).resolve()
+    audit = json.loads((build / "build_audit.json").read_text())
+    base = BUILDS / audit["base_build"]
+    slots = audit["eyes"]["slots"]
+    env = {"EYES_SLOTS": ",".join(name.lstrip("$") for name in slots), "EYES_ART": "".join(slots.values())}
+    report = {"build": build.name, "base_build": base.name, "previous_build": args.previous.resolve().name}
+    with tempfile.TemporaryDirectory(prefix="eyes-display-") as directory:
+        work = Path(directory)
+        for label, roms in (("attract", build / "mame-roms"), ("attract-previous", args.previous.resolve() / "mame-roms"),
+                            ("attract-base", base / "mame-roms")):
+            (work / label).mkdir()
+            mame(roms, work / label, {**env, "EYES_OUT": str(work / label / "r.json"),
+                                      "EYES_SAT_LOG": str(work / label / "sat.txt"),
+                                      "EYES_SHOTS": ",".join(map(str, SHOTS))}, 600, SCRIPT)
+            report[label] = json.loads((work / label / "r.json").read_text())
+        mine = (work / "attract" / "sat.txt").read_text().splitlines()
+        for other, key in (("attract-previous", "attract_sprite_table"), ("attract-base", "attract_sprite_table_vs_base")):
+            theirs = (work / other / "sat.txt").read_text().splitlines()
+            differing = [a.split()[0] for a, b in zip(mine, theirs) if a != b]
+            report[key] = {"compared_with": other, "frames": len(mine), "other_frames": len(theirs),
+                           "frames_differing": len(differing), "first_differing": differing[:5]}
+        report["attract_screens_identical"] = {
+            str(f): (work / "attract" / f"r.json.{f}.png").read_bytes() == (work / "attract-previous" / f"r.json.{f}.png").read_bytes()
+            for f in SHOTS}
+        report["attract_screens_identical_vs_base"] = {
+            str(f): (work / "attract" / f"r.json.{f}.png").read_bytes() == (work / "attract-base" / f"r.json.{f}.png").read_bytes()
+            for f in SHOTS}
+        (work / "play" / "player").mkdir(parents=True)
+        mame(build / "mame-roms", work / "play", {**env, "EYES_OUT": str(work / "play" / "r.json"),
+             "EYES_RUN_LOG": str(work / "play" / "runs.txt"),
+             "CENSUS_PLAYER": str(ROOT / "tools/mame/bpdx0026_ghost_colors.lua"),
+             "BPDX_CAPTURE_DIR": str(work / "play" / "player"), "BPDX_FRAMES": "60000"}, None, SCRIPT)
+        report["play"] = json.loads((work / "play" / "r.json").read_text())
+        report["play_long_runs"] = (work / "play" / "runs.txt").read_text().splitlines()
+    if not args.skip_ai:
+        found = ai_suite(build, audit)
+        report["ai_suite_report"] = found
+        for name in found:
+            data = json.loads((ROOT / name).read_text())
+            if "totals" in data:
+                report["ai_suite"] = {"totals": data["totals"], "cycles": data["cycles"]}
+    play, attract = report["play"], report["attract"]
+    table = report["attract_sprite_table"]
+    checks = {
+        "attract_sprite_table_identical": table["frames"] == table["other_frames"] and table["frames_differing"] == 0,
+        "attract_screens_identical": all(report["attract_screens_identical"].values()),
+        "attract_no_ghost_slot": attract["ghost_slot_in_attract"] == 0 and play["ghost_slot_in_attract"] == 0,
+        "no_slot_shown_without_art": play["slot_shown_without_art"] == 0,
+        "frightened_never_body": play["frightened_with_body"] == 0,
+        "only_known_patterns": set(play["patterns"]) <= KNOWN,
+        "moving_lag_within_limit": play["longest_moving_mismatch"] <= MOVING_LIMIT,
+        "directions_seen": all(play["by_group"].get(g, 0) > 0 for g in ("left", "right", "down", "up", "frightened")),
+    }
+    if "ai_suite" in report:
+        checks["ai_suite_no_mismatch"] = report["ai_suite"]["totals"]["mismatch"] == 0
+    report["checks"] = checks
+    report["passed"] = all(checks.values())
+    out = ROOT / "artifacts/analysis" / build.name
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "eyes_display_report.json").write_text(json.dumps(report, indent=2) + "\n")
+    print(json.dumps(report, indent=2))
+    print("PASSED" if report["passed"] else "FAILED", "-", out / "eyes_display_report.json")
+    raise SystemExit(0 if report["passed"] else 1)
+
+
+if __name__ == "__main__":
+    main()

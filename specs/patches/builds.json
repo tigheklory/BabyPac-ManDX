@@ -127,6 +127,11 @@
       "id": "directional-eyes-build-01_2026-12-18_1139",
       "built": "2026-12-18 11:39",
       "description": "Directional eyes step 1: Tighe's eye art loaded into borrowed slots during games, not displayed; on maze-pack-build-03"
+    },
+    {
+      "id": "directional-eyes-build-02_2026-12-18_2103",
+      "built": "2026-12-18 21:03",
+      "description": "Directional eyes step 2: ghost bodies look the way they are moving (current direction); on maze-pack-build-03"
     }
   ]
 }

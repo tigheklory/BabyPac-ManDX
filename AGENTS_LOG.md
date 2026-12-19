@@ -839,3 +839,28 @@ Append-only. Dates use America/New_York.
   set, for every game. Headless check with start at frames 760 and 2560: level written 15 frames
   after the game's own setup, maze drawn about 165 frames later from the new records, maze 3 and
   maze 2 shown.
+
+## 2026-12-18 — Directional eyes step 2: current direction
+
+- Tighe played `directional-eyes-build-01` in MAME from level 1 to level 3: "everything seemed
+  fine". He asked to move on to the next step.
+- Runtime observations:
+  - Direction mapping on the installed screen, from a screenshot against the sprite table:
+    `$20` left, `$10` right, `$40` down, `$80` up.
+  - Every ghost pattern writer was traced over 60,000 frames of play.
+- Built `directional-eyes-build-02_2026-12-18_2103` (`specs/graphics/eyes_02.json`,
+  `specs/graphics/eyes_display.asm`):
+  - `$BB25` jumps to a direction-aware copy of the 0030 selector.
+  - `$FC22` jumps to a color and art routine that keeps the direction and frame.
+  - `build_eyes.py` now takes several sources and hooks; step 1 still rebuilds unchanged.
+- New checks: `tools/mame/eyes_display_check.lua` and `validate_eyes_display.py`
+  (`make mame-validate-eyes-display`). Result: PASSED.
+  - Attract is frame-identical to step 1.
+  - No slot was shown without its art, and no frightened ghost showed a body.
+  - A moving ghost showed an old direction for at most 3 frames.
+  - AI suite: 1,167 of 1,167 decisions matched.
+  - Two earlier runs failed only because of checker errors; details are in
+    `docs/design/DIRECTIONAL_GHOST_EYES.md`.
+- Found: step 1 differs from `maze-pack-build-03` in attract by the title Baby's mouth frame
+  timing, in 382 of 35,255 frames. It was missed by the step 1 screenshot check.
+- Not tested by Tighe yet.

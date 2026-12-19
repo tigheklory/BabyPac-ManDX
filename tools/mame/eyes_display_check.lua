@@ -1,0 +1,144 @@
+-- Read-only check for directional ghost eyes step 2 (docs/design/DIRECTIONAL_GHOST_EYES.md).
+-- Environment: EYES_OUT (report file), EYES_SLOTS / EYES_ART (as eyes_load_check.lua),
+-- optional EYES_SAT_LOG (write one line per frame from 700 on: the 128-byte sprite table
+-- as hex, for frame-by-frame comparison between builds), optional EYES_SHOTS (frames for
+-- screenshots, saved as EYES_OUT.<frame>.png), optional CENSUS_PLAYER (the 0026 automatic
+-- player, with BPDX_CAPTURE_DIR and BPDX_FRAMES), optional EYES_FRAMES (stop after this frame).
+local out = assert(os.getenv("EYES_OUT"))
+local player = os.getenv("CENSUS_PLAYER")
+if player then dofile(player) end
+local m = manager.machine
+local ram = m.devices[":videocpu"].spaces["program"]
+local vram = m.devices[":crtc"].spaces["vram"]
+local slots, art, isslot = {}, {}, {}
+for name in os.getenv("EYES_SLOTS"):gmatch("[^,]+") do slots[#slots + 1] = tonumber(name, 16); isslot[tonumber(name, 16)] = #slots end
+local hex = os.getenv("EYES_ART")
+for i = 1, #slots do
+  art[i] = {}
+  for k = 0, 31 do art[i][k] = tonumber(hex:sub((i - 1) * 64 + k * 2 + 1, (i - 1) * 64 + k * 2 + 2), 16) end
+end
+local shots = {}
+for f in (os.getenv("EYES_SHOTS") or ""):gmatch("%d+") do shots[tonumber(f)] = true end
+local stop = tonumber(os.getenv("EYES_FRAMES") or "0")
+local satlog = os.getenv("EYES_SAT_LOG") and assert(io.open(os.getenv("EYES_SAT_LOG"), "w"))
+-- optional EYES_RUN_LOG: one line per mismatch run of 4+ frames, with the state at its start.
+local runlog = os.getenv("EYES_RUN_LOG") and assert(io.open(os.getenv("EYES_RUN_LOG"), "w"))
+local runstate = {}
+
+-- Body groups by pattern; expected group by direction ($20 left, $10 right, $40 down, $80 up).
+local group = {[0x54] = "left", [0x58] = "left", [0xD0] = "right", [0xD4] = "right",
+               [0xD8] = "down", [0xDC] = "down", [0xE0] = "up", [0xE4] = "up",
+               [0xF4] = "frightened", [0xF8] = "frightened"}
+local expect = {[0x20] = "left", [0x10] = "right", [0x40] = "down", [0x80] = "up"}
+
+local r = {frames = 0, game_frames = 0, ghost_body_frames = 0, body_matches_direction = 0,
+           body_mismatch = 0, mismatch_by_direction = {}, mismatch_runs = {}, longest_mismatch = 0,
+           moving_mismatch_runs = {}, still_mismatch_runs = {}, longest_moving_mismatch = 0,
+           frightened_frames = 0, frightened_with_body = 0, patterns = {}, by_group = {},
+           slot_shown_without_art = 0, ghost_slot_in_attract = 0, first = {}}
+-- Within a run of frames whose art disagrees with the direction, "moving" counts only the
+-- frames in which the ghost moved (one or two pixels since the previous frame): the lag a
+-- player can see. Frames without movement are the game holding the ghosts still (READY,
+-- death). A run with no movement is "still".
+local frame, runs, moved, where = 0, {0, 0, 0, 0}, {false, false, false, false}, {}
+local function note(key) if not r.first[key] then r.first[key] = frame end end
+local function bump(t, k) t[k] = (t[k] or 0) + 1 end
+
+local function slot_has_art(p)
+  local i = isslot[p]
+  local base = 0x3800 + p * 8
+  for k = 0, 31 do if vram:read_u8(base + k) ~= art[i][k] then return false end end
+  return true
+end
+
+_G.d_sub = emu.add_machine_frame_notifier(function()
+  frame = frame + 1
+  if shots[frame] then m.screens[":screen"]:snapshot(string.format("%s.%d.png", out, frame)) end
+  if stop > 0 and frame >= stop then m:exit() end
+  if frame < 700 then return end
+  r.frames = r.frames + 1
+  if satlog then
+    local b = {}
+    for a = 0x1B00, 0x1B7F do b[#b + 1] = string.format("%02X", vram:read_u8(a)) end
+    satlog:write(frame, " ", table.concat(b), "\n")
+  end
+  local game = ram:read_u8(0x602B) & 0x80 ~= 0
+  if game then r.game_frames = r.game_frames + 1 end
+  local fright = ram:read_u8(0x6008)
+  for i = 0, 3 do
+    local y = vram:read_u8(0x1B00 + 4 * i)
+    local p, c = vram:read_u8(0x1B02 + 4 * i), vram:read_u8(0x1B03 + 4 * i) & 0x0F
+    local visible = c ~= 0 and (y < 0xC0 or y > 0xE0)
+    local mismatch = false
+    local here = y * 256 + vram:read_u8(0x1B01 + 4 * i)
+    if visible then
+      if isslot[p] and not slot_has_art(p) then
+        if game then r.slot_shown_without_art = r.slot_shown_without_art + 1; note("slot_shown_without_art")
+        else r.ghost_slot_in_attract = r.ghost_slot_in_attract + 1; note("ghost_slot_in_attract") end
+      end
+      if game then
+        bump(r.patterns, string.format("%02X", p))
+        local g = group[p]
+        if g then bump(r.by_group, g) end
+        local frightened = fright & (0x08 >> i) ~= 0
+        if g == "frightened" then
+          r.frightened_frames = r.frightened_frames + 1
+        elseif g then
+          r.ghost_body_frames = r.ghost_body_frames + 1
+          if frightened and (c == 0x04 or c == 0x0E) then r.frightened_with_body = r.frightened_with_body + 1; note("frightened_with_body") end
+          local d = ram:read_u8(0x6015 + 4 * i)
+          local want = expect[d] or "left"
+          if g == want then
+            r.body_matches_direction = r.body_matches_direction + 1
+          else
+            r.body_mismatch = r.body_mismatch + 1
+            bump(r.mismatch_by_direction, string.format("dir %02X shown %s", d, g))
+            mismatch = true
+          end
+        end
+      end
+    end
+    if mismatch then
+      if runs[i + 1] == 0 and runlog then
+        runstate[i + 1] = string.format("ghost %d start %d dir %02X pat %02X color %02X 6008 %02X 6012 %02X 602A %02X 6002 %02X y %02X x %02X",
+          i, frame, ram:read_u8(0x6015 + 4 * i), p, c, ram:read_u8(0x6008), ram:read_u8(0x6012), ram:read_u8(0x602A), ram:read_u8(0x6002), y, vram:read_u8(0x1B01 + 4 * i))
+      end
+      -- compared with the previous frame, so a one-frame run is classified too
+      if runs[i + 1] == 0 then moved[i + 1] = false end
+      -- one or two pixels on one axis is movement; a reset to the start position is not
+      local before = where[i + 1]
+      if before and before ~= here and math.abs(before // 256 - y) <= 2 and math.abs(before % 256 - here % 256) <= 2 then
+        moved[i + 1] = (moved[i + 1] or 0) + 1
+      end
+      runs[i + 1] = runs[i + 1] + 1
+    elseif runs[i + 1] > 0 then
+      bump(r.mismatch_runs, tostring(runs[i + 1]))
+      bump(moved[i + 1] and r.moving_mismatch_runs or r.still_mismatch_runs, tostring(moved[i + 1] or runs[i + 1]))
+      if moved[i + 1] and moved[i + 1] > r.longest_moving_mismatch then r.longest_moving_mismatch = moved[i + 1]; r.first.longest_moving_mismatch_end = frame end
+      if runlog and runs[i + 1] >= 4 then runlog:write(runstate[i + 1], " length ", runs[i + 1], " moving ", moved[i + 1] or 0, "\n") end
+      if runs[i + 1] > r.longest_mismatch then r.longest_mismatch = runs[i + 1]; r.first.longest_mismatch_end = frame end
+      runs[i + 1] = 0
+    end
+    where[i + 1] = here
+  end
+end)
+
+local function obj(t)
+  local keys = {}
+  for k in pairs(t) do keys[#keys + 1] = k end
+  table.sort(keys)
+  local parts = {}
+  for _, k in ipairs(keys) do
+    local v = t[k]
+    parts[#parts + 1] = string.format('"%s":%s', k, type(v) == "table" and obj(v) or tostring(v))
+  end
+  return "{" .. table.concat(parts, ",") .. "}"
+end
+
+_G.d_stop = emu.add_machine_stop_notifier(function()
+  if satlog then satlog:close() end
+  if runlog then runlog:close() end
+  local f = assert(io.open(out, "w"))
+  f:write(obj(r), "\n")
+  f:close()
+end)

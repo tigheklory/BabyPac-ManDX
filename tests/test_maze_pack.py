@@ -60,5 +60,27 @@ class EyeArtConversion(unittest.TestCase):
         self.assertEqual(report["loader_and_table"]["start"], "$D176")
 
 
+class EyesDisplay(unittest.TestCase):
+    def test_step_2_changes_only_hooks_code_and_checksums(self):
+        import build_eyes
+        import build_ghost_artwork as artwork
+        images = {}
+        for name in ("eyes_01.json", "eyes_02.json"):
+            spec = json.loads((ROOT / "specs/graphics" / name).read_text())
+            original, changes, report, listing = build_eyes.declared(spec)
+            images[name] = (artwork.declared_image(spec, original, changes), report, listing)
+        one, two = images["eyes_01.json"][0], images["eyes_02.json"][0]
+        report, listing = images["eyes_02.json"][1:]
+        end = int(report["loader_and_table"]["end"].lstrip("$"), 16)
+        allowed = {0xA000, 0xC000, 0xE000} | set(range(0xBB25, 0xBB28)) | set(range(0xFC22, 0xFC25)) | set(range(0xD176, end + 1))
+        differing = {0x8000 + i for i, (a, b) in enumerate(zip(one, two)) if a != b}
+        self.assertTrue(differing and differing <= allowed, sorted(f"{a:04X}" for a in differing - allowed))
+        import re
+        labels = {m.group(2): int(m.group(1), 16) for m in
+                  (re.match(r"^([0-9A-F]{4}) .*\]\s+(ESEL|ECOL)\s", line) for line in listing.splitlines()) if m}
+        self.assertEqual(two[0xBB25 - 0x8000:0xBB28 - 0x8000], bytes([0x7E]) + labels["ESEL"].to_bytes(2, "big"))
+        self.assertEqual(two[0xFC22 - 0x8000:0xFC25 - 0x8000], bytes([0x7E]) + labels["ECOL"].to_bytes(2, "big"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -26,15 +26,34 @@ BUILDS = ROOT / "artifacts/semantic/experiments"
 SHOTS = [1500, 2100, 4900, 6000, 9000, 14000, 20000, 30000]
 
 
-def mame(roms: Path, work: Path, env: dict, seconds: int | None) -> None:
+def mame(roms: Path, work: Path, env: dict, seconds: int | None,
+         script: str = "tools/mame/eyes_load_check.lua") -> None:
     environment = {k: v for k, v in os.environ.items() if k not in {"DISPLAY", "WAYLAND_DISPLAY"}}
     environment.update(SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", **env)
     command = ["mame", "babypac", "-rompath", str(roms), "-video", "none", "-sound", "none", "-nothrottle",
                "-skip_gameinfo", "-homepath", str(work), "-cfg_directory", str(work), "-nvram_directory",
-               str(work / "nvram"), "-autoboot_script", str(ROOT / "tools/mame/eyes_load_check.lua")]
+               str(work / "nvram"), "-autoboot_script", str(ROOT / script)]
     if seconds:
         command[command.index("-autoboot_script"):command.index("-autoboot_script")] = ["-seconds_to_run", str(seconds)]
     subprocess.run(command, cwd=work, env=environment, check=True, capture_output=True, timeout=3600)
+
+
+def ai_suite(build: Path, audit: dict) -> list[str]:
+    """Run the Prompt 0032 AI suite on an eyes build; returns its report files."""
+    # The AI suite reads the AI placement and listing, which are the base AI build's.
+    with tempfile.TemporaryDirectory(prefix="eyes-ai-") as directory:
+        view = Path(directory) / build.name
+        view.mkdir()
+        ai = BUILDS / "namco-ai-build-04_2026-12-17_1525"
+        shutil.copyfile(ai / "namco_ai.lst", view / "namco_ai.lst")
+        (view / "build_audit.json").write_text(json.dumps(
+            {**audit, "placement": json.loads((ai / "build_audit.json").read_text())["placement"]}))
+        (view / "mame-roms").symlink_to(build / "mame-roms")
+        subprocess.run(["python3", str(ROOT / "tools/ai/validate_namco_build.py"), str(view)],
+                       check=False, capture_output=True, timeout=7200)
+        ai_report = ROOT / "artifacts/analysis" / build.name
+        found = sorted(ai_report.glob("*namco*json")) if ai_report.exists() else []
+        return [str(p.relative_to(ROOT)) for p in found]
 
 
 def main() -> None:
@@ -65,20 +84,7 @@ def main() -> None:
              "BPDX_CAPTURE_DIR": str(work / "play" / "player"), "BPDX_FRAMES": "60000"}, None)
         report["play"] = json.loads((work / "play" / "r.json").read_text())
     if not args.skip_ai:
-        # The AI suite reads the AI placement and listing, which are the base AI build's.
-        with tempfile.TemporaryDirectory(prefix="eyes-ai-") as directory:
-            view = Path(directory) / build.name
-            view.mkdir()
-            ai = BUILDS / "namco-ai-build-04_2026-12-17_1525"
-            shutil.copyfile(ai / "namco_ai.lst", view / "namco_ai.lst")
-            (view / "build_audit.json").write_text(json.dumps(
-                {**audit, "placement": json.loads((ai / "build_audit.json").read_text())["placement"]}))
-            (view / "mame-roms").symlink_to(build / "mame-roms")
-            subprocess.run(["python3", str(ROOT / "tools/ai/validate_namco_build.py"), str(view)],
-                           check=False, capture_output=True, timeout=7200)
-            ai_report = ROOT / "artifacts/analysis" / build.name
-            found = sorted(ai_report.glob("*namco*json")) if ai_report.exists() else []
-            report["ai_suite_report"] = [str(p.relative_to(ROOT)) for p in found]
+        report["ai_suite_report"] = ai_suite(build, audit)
     play, attract = report["play"], report["attract"]
     report["passed"] = (all(r["title_shown_with_eyes"] == 0 and r["slot_displayed_in_game"] == 0 and r["table_mismatch"] == 0
                             for r in (play, attract))

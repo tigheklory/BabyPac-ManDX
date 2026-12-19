@@ -122,50 +122,85 @@ def patterns(spec: dict, rom: bytes) -> dict[int, bytes]:
     return result
 
 
+def hooks(spec: dict) -> list[dict]:
+    """Fixed-address patches: step 1 names one "hook", later steps a list of "hooks"."""
+    return spec.get("hooks") or [spec["hook"]]
+
+
+def source_text(spec: dict, start: int) -> str:
+    """Assembler text from the spec's sources. A ";; hook" section goes at the first hook,
+    ";; hook $XXXX" at that address, and every ";; code" section in the free area."""
+    fixed, code = [], []
+    for name in spec.get("sources") or [spec["source"]]:
+        section = None
+        for line in (ROOT / name).read_text().splitlines(keepends=True):
+            if line.startswith(";; hook"):
+                address = line[len(";; hook"):].strip().lstrip("$")
+                at = int(address, 16) if address else number(hooks(spec)[0]["address"])
+                section = [f"        org   ${at:04X}\n"]
+                fixed.append(section)
+            elif line.startswith(";; code"):
+                section = code
+            elif section is None:
+                fixed.append([line])
+            else:
+                section.append(line)
+    return "".join("".join(part) for part in fixed) + f"        org   ${start:04X}\n" + "".join(code)
+
+
 def declared(spec: dict) -> tuple[bytes, list[dict], dict, str]:
     original, changes, _, base = base_image(spec)
-    hook = number(spec["hook"]["address"])
-    if base[hook - BASE:hook - BASE + 4].hex() != spec["hook"]["original_hex"]:
-        raise ArtworkError("the hook bytes are not the expected end of the table copy")
+    fixed = []
+    for hook in hooks(spec):
+        at, size = number(hook["address"]), len(hook["original_hex"]) // 2
+        if base[at - BASE:at - BASE + size].hex() != hook["original_hex"]:
+            raise ArtworkError(f"${at:04X}: the hook bytes are not the expected {hook['original_hex']}")
+        fixed.append((at, size, hook))
     start, end = number(spec["free"]["start"]), number(spec["free"]["end"]) + 1
     if any(value != number(spec["fill"]) for value in base[start - BASE:end - BASE]):
         raise ArtworkError("the free area is not free in the base build")
     slots = patterns(spec, base)
     table = b"".join(bytes([name]) + data for name, data in slots.items()) + b"\0"
-    source = (ROOT / spec["source"]).read_text()
-    head, rest = source.split(";; hook\n")
-    hook_text, code_text = rest.split(";; code\n")
-    text = (head + f"        org   ${hook:04X}\n" + hook_text + f"        org   ${start:04X}\n" + code_text +
-            "ETAB\n" + "".join(f"        fcb   {','.join(f'${b:02X}' for b in table[i:i + 16])}\n"
-                               for i in range(0, len(table), 16)))
+    text = (source_text(spec, start) + "ETAB\n" +
+            "".join(f"        fcb   {','.join(f'${b:02X}' for b in table[i:i + 16])}\n"
+                    for i in range(0, len(table), 16)))
     data, listing = ai.assemble("        opt   c\n" + text)
-    if any(not (start <= a < end or hook <= a < hook + 4) for a in data):
-        raise ArtworkError("assembled bytes outside the hook and the free area")
+    if any(not (start <= a < end or any(at <= a < at + size for at, size, _ in fixed)) for a in data):
+        raise ArtworkError("assembled bytes outside the hooks and the free area")
     used_end = max(a for a in data if start <= a < end) + 1
-    hook_bytes = bytes(data.get(a, number(spec["fill"])) for a in range(hook, hook + 4))
     block = bytes(data[a] for a in range(start, used_end))
 
     def change(at: int, value: bytes, symbol: str, why: str) -> dict:
         return pack_mazes.replacement(spec, original, at, value, symbol, why) | {"id": f"eyes_{at:04x}"}
 
-    # The packing declared the whole old bitmap area, free part included, as one change; keep
-    # its bytes on both sides of the block used here.
-    split = []
-    for item in changes:
-        s, e = number(item["original"]["start"]), number(item["original"]["end_exclusive"])
-        if s < used_end and e > start:
-            value = bytes.fromhex(item["source"]["hex"])
-            if any(value[a - s] != number(spec["fill"]) for a in range(start, used_end)):
-                raise ArtworkError(f"${s:04X}: the area used here is not free in the base change")
-            if s < start:
-                split.append(change(s, value[:start - s], item["semantic_symbol"], item["rationale"]) | {"id": item["id"]})
-            if e > used_end:
-                split.append(change(used_end, value[used_end - s:], item["semantic_symbol"] + "_FREE", item["rationale"]))
-        else:
-            split.append(item)
+    def carve(items: list[dict], lo: int, hi: int, free: bool, suffix: str) -> list[dict]:
+        """Take [lo, hi) out of the base changes, keeping their bytes on both sides. The
+        packing declared the whole old bitmap area, free part included, as one change, and
+        the hooks land inside earlier changes (the 0030 selector and color routine)."""
+        result = []
+        for item in items:
+            s, e = number(item["original"]["start"]), number(item["original"]["end_exclusive"])
+            if s < hi and e > lo:
+                value = bytes.fromhex(item["source"]["hex"])
+                if free and any(value[a - s] != number(spec["fill"]) for a in range(max(s, lo), min(e, hi))):
+                    raise ArtworkError(f"${s:04X}: the area used here is not free in the base change")
+                if s < lo:
+                    result.append(change(s, value[:lo - s], item["semantic_symbol"], item["rationale"]) | {"id": item["id"]})
+                if e > hi:
+                    result.append(change(hi, value[hi - s:], item["semantic_symbol"] + suffix, item["rationale"]))
+            else:
+                result.append(item)
+        return result
+
+    split = carve(changes, start, used_end, True, "_FREE")
+    for at, size, _ in fixed:
+        split = carve(split, at, at + size, False, "_REST")
     changes = split + [
-        change(hook, hook_bytes, "EYES_HOOK", "The end of the sprite-table copy jumps to the eye loader."),
-        change(start, block, "EYES_LOADER", "Eye loader and Tighe's eye patterns, in space freed by the maze packing."),
+        change(at, bytes(data.get(a, number(spec["fill"])) for a in range(at, at + size)),
+               hook.get("symbol", "EYES_HOOK"),
+               hook.get("why", "The end of the sprite-table copy jumps to the eye loader."))
+        for at, size, hook in fixed] + [
+        change(start, block, "EYES_LOADER", spec.get("loader_why", "Eye loader and Tighe's eye patterns, in space freed by the maze packing.")),
     ]
     report = {"loader_and_table": {"start": f"${start:04X}", "end": f"${used_end - 1:04X}", "bytes": used_end - start},
               "slots": {f"${name:02X}": data.hex() for name, data in slots.items()},

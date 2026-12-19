@@ -155,3 +155,113 @@ These figures are identical to `namco-ai-build-04`.
 **Not done:** a replay against the base. The loader adds about 5,000 cycles of work at each
 in-game screen change, so a frame-exact replay is not expected. Tighe has not played this
 build, and there is no cabinet test. There is nothing visible to test yet.
+
+**Tighe's test (2026-12-18):** he played `directional-eyes-build-01` in MAME from level 1 to
+level 3 and reported that everything seemed fine. His first report of "maze 1 with different
+paths" and a wrong death sound came from the first version of `tools/mame/start_on_level.lua`,
+which changed the level at a fixed frame after his game had already started (see
+`AGENTS_LOG.md`). Not tested on the cabinet; Tighe will burn chips after the last step.
+
+## Step 2: eyes from the current direction
+
+### Direction encoding on the installed screen
+
+**Runtime observation** (MAME screenshot against the sprite table, frame 1500 of a game):
+- screen x ≈ 190 − native Y and screen y ≈ native X + 13, which is MAME's `rotate="90"`.
+- So, in the ghost records (`$6015 + 4 × ghost`, byte 0):
+
+  | Value | Native | Installed screen | Body |
+  |---|---|---|---|
+  | `$20` | Y increases | left | `$54`/`$58` (original) |
+  | `$10` | Y decreases | right | `$D0`/`$D4` |
+  | `$40` | X increases | down | `$D8`/`$DC` |
+  | `$80` | X decreases | up | `$E0`/`$E4` |
+
+- A ghost waiting in the pen showed `$00`; anything other than `$10`/`$40`/`$80` keeps the
+  left-facing art.
+
+### Who writes ghost patterns
+
+**Runtime observation:** every write to the four ghost pattern bytes during 60,000 frames of
+automatic play, with the caller taken from the stack:
+
+| Writer | Patterns | Role |
+|---|---|---|
+| Selector `$BB25` (0030) | `$54`/`$58`, `$F4`/`$F8` | every fourth video interrupt |
+| Color and art routine `$FC22` (0030) | `$54`/`$58`, `$F4`/`$F8` | energizer, end of fright, pen |
+| `$AD40`, `$B0BA`, `$B4C2`, `$B8A2` | `$54` | pen code; always followed by a `$FC22` call |
+| `$949B` | `$54`/`$58`, `$0C` | the sprite template copy at the start of each life |
+| `$A51D` | `$5C` | returning eyes |
+| `$AE3A`, `$B218`, `$B600`, `$BA81` | `$64`, `$6C`, `$78`, `$80` | caught scores |
+
+**Disassembly conclusion:** nothing branches into `$BB26-$BB5E` or `$FC23-$FC3E`; `$BB25` is
+entered by falling through from `$BB23`, and every exit goes to `$BB5F`.
+
+### Change (`specs/graphics/eyes_display.asm`, `specs/graphics/eyes_02.json`, `make eyes-display-rom`)
+
+- `$BB25` becomes `JMP ESEL`. `ESEL` is the 0030 selector with the same ticks, the same skips
+  (scores, eyes, pen) and the same frightened art. The only change is that a body ghost gets the
+  pattern for its direction, plus the same frame offset (0 or 4).
+- `$FC22` becomes `JMP ECOL`. `ECOL` writes the color as before. It then keeps the frame shown
+  and picks frightened art for color `$04`, or otherwise the body for the ghost's direction. Any
+  pattern that is not a body or frightened frame gets exactly the 0030 treatment. Without this,
+  the old `AND #$5F` would have turned `$D0` into Baby Pac-Man's `$50`.
+- The step 1 loader is unchanged. The returning eyes still use `$5C`; they are step 4.
+- The pen code's direct `$54` writes and the start-of-life template are left alone. Both are
+  followed by a selector or `$FC22` pass.
+- The selector still runs on every fourth interrupt. So a moving ghost can show its old
+  direction for up to 3 frames after a turn, about 50 ms.
+
+### Step 2 built: `directional-eyes-build-02_2026-12-18_2103`
+
+- **Base:** `maze-pack-build-03`; step 1's loader is included unchanged. Hashes are in
+  `BUILD_HISTORY.md`.
+- **Compared with step 1, only these bytes differ:**
+  - the two hooks, `$BB25-$BB27` and `$FC22-$FC24`;
+  - the code area `$D176-$D37D`, where the eye table moved after the new code;
+  - the U10, U11 and U12 checksum bytes.
+  - U9 is identical to step 1.
+- **Space:** loader, art and selector take 520 bytes at `$D176-$D37D`. 3,090 bytes stay free at
+  `$D37E-$DF8F`.
+- **Unit test:** `tests/test_maze_pack.py` `EyesDisplay`.
+
+**Validation** (`make mame-validate-eyes-display`; runtime observations, MAME 0.276, headless):
+
+| Check | Result |
+|---|---|
+| Attract, 600 s, sprite table every frame vs step 1 | 35,255 of 35,255 frames identical; 8 screenshots identical |
+| Ghost showing a borrowed slot without its art | 0 (attract and play) |
+| Frightened ghost showing a body | 0 in 42,566 frightened frames |
+| Patterns shown by ghosts | only known ones; no `$50`, `$40`, `$44` or other strays |
+| Body frames by direction | left 19,138, down 13,234, up 10,476, right 9,266 |
+| Moving ghost showing an old direction | at most 3 moving frames; 645 turns, 210 of 1, 194 of 2, 241 of 3 |
+| AI suite | 1,167 of 1,167 decisions, 0 missed interrupts, longest interrupt 9,213 cycles (step 1: 9,205) |
+
+Notes from the play run (60,000 frames, 55,024 in games):
+- **Still ghosts.** Agreement over all body frames is 42,269 of 52,114. Most of the rest are
+  still ghosts:
+  - At READY the four ghosts stand at their start positions with the original left art, and
+    the selector does not run. Ghost 0's direction byte is already `$80` (up). This happens
+    once per life, about 125 frames each.
+  - A ghost that turned within the 3 frames before Baby was caught keeps its previous
+    direction during the death freeze (3 cases, 52-53 frames). The ghost moved one pixel on the
+    first of those frames and stood still for the rest, so it showed the old direction while
+    moving on 1 frame.
+- **Checker corrections, made during this work.**
+  - Lag first counted every mismatch frame, then every frame after the first move. Both
+    counted these still periods, so the first two runs reported a false failure.
+  - The checker now counts only frames in which the ghost moved.
+- **Correction to step 1's record.**
+  - Step 1 was screenshot-identical in attract, but not frame-identical. Compared with
+    `maze-pack-build-03`, the title Baby's mouth frame (`$DC`/`$E0`, sprite 4) changes one frame
+    earlier or later in 382 of 35,255 attract frames. Its path is the same.
+  - Cause (hypothesis): the loader adds a few cycles to every table copy, which shifts
+    main-loop timing.
+  - Step 2 adds nothing to attract.
+
+Not done: Tighe's MAME play of this build, and no cabinet test.
+
+**Options for later, not built:**
+- Run the selector every frame, so there is no lag. That costs about 170 cycles per interrupt.
+  It would also show directions during periods when the original never updates ghost art.
+- Show each ghost's start direction during READY.
