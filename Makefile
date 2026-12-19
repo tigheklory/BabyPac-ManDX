@@ -13,7 +13,7 @@
 	maze-2-rom mame-validate-maze-2 namco-maze-2-rom maze-3-rom mame-validate-maze-3 namco-maze-3-rom \
 	record-gameplay eye-artwork sprite-map maze-pack-rom mame-validate-maze-pack \
 	import-eye-artwork eyes-rom mame-validate-eyes eyes-display-rom mame-validate-eyes-display \
-	eyes-flicker-rom eyes-sprites-rom
+	eyes-flicker-rom eyes-sprites-rom title-dx-artwork
 
 env:
 	./tools/verify-env.sh
@@ -84,7 +84,10 @@ ghost-artwork:
 mame-validate-ghost-artwork:
 	python3 tools/mame/validate_ghost_artwork.py
 
-import-eye-artwork:
+import-title-dx-artwork:
+	python3 tools/graphics/prepare_title_dx.py
+
+eye-artwork:
 	python3 tools/graphics/build_eyes.py import
 
 eyes-rom:
