@@ -529,3 +529,79 @@ the title Baby is.
 
 Not done: Tighe's MAME and cabinet tests. The flicker's look on a CRT can only be judged on
 the cabinet. To revert, burn build 07 again; its sources are unchanged.
+
+## Step 6 (experiment): eyes as separate sprites
+
+Request (Tighe, 2026-12-19, no prompt ID): keep the flicker version (build 10, not yet seen on a
+CRT; "stroby" on his 240 Hz computer monitor) and try separate sprites for the eyes, with
+priority Pac-Man, ghost bodies, fruit, eyes. Told that the sprite number is both the drawing
+priority and the order in which sprites drop past four on a line (TMS9928A data sheet), he
+accepted Baby after the ghost bodies, so the game's own sprite numbers stay.
+
+**Sprite order as built** (`specs/graphics/eyes_06.json`; sources `eyes_copy_05.asm`,
+`eyes_returning.asm`, `eyes_sprites.asm`):
+
+| Sprite | Shows |
+|---|---|
+| 0-3 | ghost bodies: Tighe's bodies without eyes (`$D0`/`$D4`, same wiggle frame) in their own colors; frightened, returning eyes and scores as in step 4 |
+| 4 | Baby |
+| 5-8 | fruit |
+| 9-12 | the eyes of ghosts 0-3 (white, the direction step 4 chooses), at the body's position; none for a ghost without a body or with color 0 |
+| 13 | end of the table |
+
+**Runtime observations** (build 07 in MAME, 30,000 frames of automatic play):
+- **Sprites used in a game:** the program writes only sprites 0-9: through WRITE, the 40-byte
+  block copy at `$9491` (sprite 9 is always the end of the table), and the fruit's colors
+  directly at `$81ED`, `$824E` and `$8259`.
+- **Read back:** it reads back sprites 0-5.
+- **End of the table:** it sometimes ends the table at sprite 4 or 5.
+- **Collision flag:** never read. The chip's status is read only at the interrupt's start, where
+  the value is discarded, and in the power-on wait.
+
+**Design:**
+- **Shadow:** step 5's shadow, widened to sprites 0-13 during a game.
+- **Display step:** in the vertical blank it adopts direct writes, builds the table and writes
+  all 56 bytes in one run. Every sprite reaches the screen one frame later than in step 4, all
+  together.
+- **End of the table:** where the game puts it at sprites 0-8, those sprites go below the screen
+  (Y = `$C0`) instead, so the eyes stay visible.
+- **Invisible sprites:** so does any of sprites 4-8 with color 0 (verified fact: the chip counts
+  transparent sprites toward four on a line). The fruit waits invisibly on the maze screen, and
+  in build 11 it hid every eye in its strip.
+- **Register U:** the display step does not use it. Disassembly conclusion: the FIRQ handler
+  (`$A01F-$A03C`) stores through `,U` and assumes U = `$6000`. Runtime observation, build 12: it
+  wrote into the step's buffer and moved a ghost for a frame. Steps 2-5 only read through U.
+- **Space:** 1,606 bytes at `$D176-$D7BB`; 2,004 bytes stay free.
+
+**Builds:**
+
+| Build | Status |
+|---|---|
+| `directional-eyes-build-11_2026-12-19_1136` | Superseded: invisible fruit sprites counted against the eyes |
+| `directional-eyes-build-12_2026-12-19_1137` | Superseded: the FIRQ handler wrote into the display step's buffer (`U`) |
+| `directional-eyes-build-13_2026-12-19_1140` | **Current step 6** |
+
+### Validation of `directional-eyes-build-13_2026-12-19_1140`
+
+`python3 tools/mame/validate_eyes_display.py <build> --previous <build 10>`. Runtime
+observations, MAME 0.276, headless: PASSED.
+
+| Check | Result |
+|---|---|
+| Sprites 0-13 vs the rules, every game frame (sampled at the display step's end) | 0 of 58,885 wrong |
+| Eyes sprites shown | 24,033 sprite-frames; 3,185 lost some lines (28,477 lines in all) to four sprites before them on a line |
+| Slot shown without its art; frightened ghost showing a body | 0; 0 |
+| Moving lag of the direction; plan uses | at most 3 frames; 886, none bad |
+| AI suite | 0 mismatches; other paths 1,182; no missed interrupts; longest interrupt 10,232 of 14,915 cycles |
+| Attract, 600 s, vs step 5 | 164 of 35,255 frames differ, only in the title Baby's mouth frame |
+
+**Display-step length** (runtime observation, 18,896 game interrupts): from the interrupt's entry
+to the step's end it usually takes 3,000-3,750 cycles. The longest, 4,728, was a game's first
+frame, which also reads the whole table.
+
+The blanking time after the interrupt is about 3,990 cycles: 70 non-display lines of 57 cycles
+(disassembly-free calculation from the TMS9928A line counts; not measured). The margin is
+therefore small. Overrunning it would affect only the first lines drawn, a strip at one screen
+edge, for that frame.
+
+Not done: Tighe's MAME and cabinet tests.

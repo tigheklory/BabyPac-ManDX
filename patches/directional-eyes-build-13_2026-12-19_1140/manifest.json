@@ -1,0 +1,97 @@
+{
+  "build": "directional-eyes-build-13_2026-12-19_1140",
+  "built": "2026-12-19 11:40",
+  "description": "Directional eyes step 6 (experiment): eyes as separate sprites 9-12 over bodies without eyes; order bodies, Baby, fruit, eyes; step 5 kept for build 10",
+  "format": "BPS (byuu). Every input and result is also checked by SHA-256.",
+  "original_set": [
+    {
+      "socket": "MPU U2",
+      "filename": "891-u2.732",
+      "size": 4096,
+      "sha256": "18208e4c9a72bd24d5922bb3f7cf1d7330eadb76da9d05b48b66423e1ecae954"
+    },
+    {
+      "socket": "MPU U6",
+      "filename": "891-u6.732",
+      "size": 4096,
+      "sha256": "878a53d418a33d998c75d921c2ca8ab938bd0bb1715743838de0890854df7ac2"
+    },
+    {
+      "socket": "Vidiot U9",
+      "filename": "891-16-u09.764",
+      "size": 8192,
+      "sha256": "b80e79a5661d4cef39d6956d216b47646814a79d0e1aff111033681b91cc9810"
+    },
+    {
+      "socket": "Vidiot U10",
+      "filename": "891-11-u10.764",
+      "size": 8192,
+      "sha256": "ec0986073df17adcb9a38a77a9d5e7a8294def9b0144adaa14942335a145e379"
+    },
+    {
+      "socket": "Vidiot U11",
+      "filename": "891-05-u11.764",
+      "size": 8192,
+      "sha256": "dbf6327e882b3c764225c09fa4ab1f5a783ab7cda87da0eba0f2be8e3d0a9852"
+    },
+    {
+      "socket": "Vidiot U12",
+      "filename": "891-06-u12.764",
+      "size": 8192,
+      "sha256": "3addad9cbcdc90534633bb4c18bd84795d370b4b5451166d448037f0663e04dc"
+    },
+    {
+      "socket": "Vidiot U29",
+      "filename": "891-12-u29.764",
+      "size": 8192,
+      "sha256": "8cc9631dfd97bae0f83dedc64a2b9d68cbc81e121b97ef1ae42de27545602f2d"
+    }
+  ],
+  "patched": [
+    {
+      "socket": "Vidiot U9",
+      "filename": "891-16-u09.764",
+      "patch": "891-16-u09.764.bps",
+      "eprom": "8 KiB (2764 type, as the original)",
+      "original_sha256": "b80e79a5661d4cef39d6956d216b47646814a79d0e1aff111033681b91cc9810",
+      "patched_sha256": "bf2d700a4582c54012cbd5c7fbd2e279949d84a14e5508d49e7e9f93ef2d24dc",
+      "patch_sha256": "c3693724ebf0f00e541bf353b2794a4bb9e8e4810cb9de9bb2066d834ab314cd",
+      "bytes_changed": 146
+    },
+    {
+      "socket": "Vidiot U10",
+      "filename": "891-11-u10.764",
+      "patch": "891-11-u10.764.bps",
+      "eprom": "8 KiB (2764 type, as the original)",
+      "original_sha256": "ec0986073df17adcb9a38a77a9d5e7a8294def9b0144adaa14942335a145e379",
+      "patched_sha256": "bddbc18994c0acb589adc3e4790f7d6df4c7030601d798bf36d9141df465c8c4",
+      "patch_sha256": "1cf6f255f9a5604ca6124722cdaf2582d8513ca77c570eba84e1a92586b4dbcd",
+      "bytes_changed": 888
+    },
+    {
+      "socket": "Vidiot U11",
+      "filename": "891-05-u11.764",
+      "patch": "891-05-u11.764.bps",
+      "eprom": "8 KiB (2764 type, as the original)",
+      "original_sha256": "dbf6327e882b3c764225c09fa4ab1f5a783ab7cda87da0eba0f2be8e3d0a9852",
+      "patched_sha256": "4fdd615b9679d3a754941acd7c72c323f806bdcd3c4bb7479712d7f5317ffb55",
+      "patch_sha256": "e91e3c2d5c7891cc0a418a9d07499b21a89d8f593c0028469f2f5a236a2348ec",
+      "bytes_changed": 7384
+    },
+    {
+      "socket": "Vidiot U12",
+      "filename": "891-06-u12.764",
+      "patch": "891-06-u12.764.bps",
+      "eprom": "8 KiB (2764 type, as the original)",
+      "original_sha256": "3addad9cbcdc90534633bb4c18bd84795d370b4b5451166d448037f0663e04dc",
+      "patched_sha256": "9eb7f6bcf1d4430aecb4033e89ca9fe90d682d978a0ecb0856f1381ec6eeaf93",
+      "patch_sha256": "6d522bd69663fd273fd987bec3ec1e7b8b56623db2b81f915d3a6354529a0ed1",
+      "bytes_changed": 138
+    }
+  ],
+  "unchanged": [
+    "891-u2.732",
+    "891-u6.732",
+    "891-12-u29.764"
+  ]
+}

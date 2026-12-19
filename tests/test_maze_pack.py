@@ -161,6 +161,32 @@ class EyesDisplay(unittest.TestCase):
                      for y in range(16)]
             self.assertEqual(rows[eyes], moved, eyes)
 
+    def test_step_6_changes_only_code_and_never_uses_register_u(self):
+        import re
+        import build_eyes
+        import build_ghost_artwork as artwork
+        images = {}
+        for name in ("eyes_05.json", "eyes_06.json"):
+            spec = json.loads((ROOT / "specs/graphics" / name).read_text())
+            original, changes, report, listing = build_eyes.declared(spec)
+            images[name] = (artwork.declared_image(spec, original, changes), report, listing)
+        five, (six, report, listing) = images["eyes_05.json"][0], images["eyes_06.json"]
+        end = int(report["loader_and_table"]["end"].lstrip("$"), 16)
+        hooks = {0xA03D: "FENTRY", 0xBC5B: "FREAD", 0xBC66: "FWRITE"}
+        allowed = {0x8000, 0xA000, 0xC000, 0xE000} | {a for at in hooks for a in range(at, at + 4)} | set(range(0xD176, end + 1))
+        differing = {0x8000 + i for i, (a, b) in enumerate(zip(five, six)) if a != b}
+        self.assertTrue(differing <= allowed, sorted(f"{a:04X}" for a in differing - allowed))
+        labels = {m.group(2): int(m.group(1), 16) for m in
+                  (re.match(r"^([0-9A-F]{4}) .*\]\s+(FENTRY|FREAD|FWRITE|FEOUT|COMPOSE)\s", line) for line in listing.splitlines()) if m}
+        for at, label in hooks.items():
+            self.assertEqual(six[at - 0x8000:at - 0x8000 + 4], bytes([0x7E]) + labels[label].to_bytes(2, "big") + b"\x12")
+        self.assertIn("COMPOSE", labels)
+        # The FIRQ handler ($A01F-$A03C) stores through ,U and assumes U = $6000.
+        code = [line.split("*")[0] for line in (ROOT / "specs/graphics/eyes_sprites.asm").read_text().splitlines()
+                if line.startswith(" ") or (line and line[0].isalpha() and " EQU " not in line)]
+        uses = [line for line in code if re.search(r"\b(ldu|leau|stu|pulu|pshu)\b|,u\b|\bu,|,[a-z]*u\b", line.lower().split(";")[0])]
+        self.assertEqual(uses, [])
+
 
 if __name__ == "__main__":
     unittest.main()

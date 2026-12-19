@@ -126,3 +126,8 @@ his no-eyes bodies and white directional eyes. `directional-eyes-build-10_2026-1
 passed every MAME check. Its attract differs from build 07 only in the title Baby's timing.
 Awaiting Tighe's MAME test. Build 07 stays the non-flicker version; to revert, use it.
 `namco-ai-build-04` remains the cabinet-tested build.
+
+Appended 2026-12-19: Step 6, an experiment: the eyes are separate sprites (bodies 0-3, Baby 4,
+fruit 5-8, eyes 9-12), with no flicker. `directional-eyes-build-13_2026-12-19_1140` passed every
+MAME check. Eyes drop out where four sprites share a line (about 13% of eyes-sprite frames in
+automatic play). Awaiting Tighe's MAME test. Build 10 (flicker) and build 07 remain for comparison.

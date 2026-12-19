@@ -91,6 +91,94 @@ local feyes = {[0x54] = 0x5C, [0x58] = 0x5C, [0xD0] = 0xE8, [0xD4] = 0xE8,
 if flicker then
   r.flicker_body_frames, r.flicker_eyes_frames, r.flicker_wrong, r.plain_wrong, r.flicker_samples = 0, 0, 0, 0, 0
 end
+-- EYES_SPRITES (hex, step 6): the end of the display step (FEOUT) of the eyes-sprite build.
+-- While its shadow is in use ($6260), the table's sprites 0-13 must be exactly what the rules
+-- give from the shadow ($6262, 56 bytes) and the mode ($62D2), as eyes_sprites.asm states them.
+-- Also counted: eyes sprites shown, and those losing lines to four sprites before them on a
+-- line (box lines, as the chip counts; invisible sprites count too).
+local sprites = os.getenv("EYES_SPRITES") and tonumber(os.getenv("EYES_SPRITES"), 16)
+local ftab = {[0x54] = {0x5C, 0xD0}, [0x58] = {0x5C, 0xD4}, [0xD0] = {0xE8, 0xD0}, [0xD4] = {0xE8, 0xD4},
+              [0xD8] = {0xEC, 0xD0}, [0xDC] = {0xEC, 0xD4}, [0xE0] = {0xF0, 0xD0}, [0xE4] = {0xF0, 0xD4}}
+local stab = {[0xD0] = 0x54, [0xD8] = 0x54, [0xE0] = 0x54, [0xD4] = 0x58, [0xDC] = 0x58, [0xE4] = 0x58,
+              [0xE8] = 0x5C, [0xEC] = 0x5C, [0xF0] = 0x5C}
+if sprites then
+  r.sprites_samples, r.sprites_wrong, r.eyes_sprites_shown, r.eyes_sprites_cut, r.eyes_lines_cut = 0, 0, 0, 0, 0
+  r.sprites_wrong_bytes = {}
+  r.flicker_samples = 0
+  flicker = sprites  -- sampled at the display step's end, like step 5
+end
+local function compose()
+  local shad, last = {}, {}
+  for k = 0, 55 do shad[k] = ram:read_u8(0x6262 + k); last[k] = shad[k] end
+  local mode = ram:read_u8(0x62D2)
+  if mode == 0 then return last, shad end
+  for k = 0, 8 do
+    if shad[4 * k] == 0xD0 then for j = k, 8 do last[4 * j] = 0xC0 end; break end
+  end
+  for j = 4, 8 do if shad[4 * j + 3] & 0x0F == 0 then last[4 * j] = 0xC0 end end
+  for g = 0, 3 do
+    local o, lp = 4 * g, shad[4 * g + 2]
+    if mode & 0x80 ~= 0 then
+      if ftab[lp] and shad[o + 3] & 0x0F ~= 0 then
+        last[o + 2] = ftab[lp][2]
+        last[0x24 + o], last[0x25 + o], last[0x26 + o], last[0x27 + o] = last[o], last[o + 1], ftab[lp][1], 0x0F
+      else last[0x24 + o] = 0xC0 end
+    else
+      if stab[lp] then last[o + 2] = stab[lp] end
+      last[0x24 + o] = 0xC0
+    end
+  end
+  last[0x34] = 0xD0
+  return last, shad
+end
+local function lines_of(y) if y > 0xE0 then y = y - 256 end; return y + 1, y + 16 end
+local function sprite_check()
+  r.sprites_samples = r.sprites_samples + 1
+  local want = compose()
+  local bad = false
+  for k = 0, 55 do
+    if vram:read_u8(0x1B00 + k) ~= want[k] then
+      bad = true
+      local key = string.format("sprite %d byte %d", k // 4, k % 4); r.sprites_wrong_bytes[key] = (r.sprites_wrong_bytes[key] or 0) + 1
+      r.sprites_wrong_cases = r.sprites_wrong_cases or {}
+      if #r.sprites_wrong_cases < 6 then
+        local y = {}
+        for i = 0, 13 do y[#y + 1] = string.format("%02X", vram:read_u8(0x1B00 + 4 * i)) end
+        local sy = {}
+        for i = 0, 9 do sy[#sy + 1] = string.format("%02X%02X", ram:read_u8(0x6262 + 4 * i), ram:read_u8(0x6265 + 4 * i)) end
+        local ly = {}
+        for i = 0, 13 do ly[#ly + 1] = string.format("%02X", ram:read_u8(0x629A + 4 * i)) end
+        r.sprites_wrong_cases[#r.sprites_wrong_cases + 1] = string.format('"frame %d %s shown %02X wanted %02X mode %02X table Y %s step buffer Y %s shadow Y+color %s"',
+          frame, key, vram:read_u8(0x1B00 + k), want[k], ram:read_u8(0x62D2), table.concat(y, " "), table.concat(ly, " "), table.concat(sy, " "))
+      end
+    end
+  end
+  if bad then r.sprites_wrong = r.sprites_wrong + 1; note("sprites_wrong") end
+  local ys = {}
+  for i = 0, 31 do
+    local y = vram:read_u8(0x1B00 + 4 * i)
+    if y == 0xD0 then break end
+    ys[#ys + 1] = y
+  end
+  for e = 9, 12 do
+    local y = ys[e + 1]
+    if y and not (y >= 0xC0 and y <= 0xE0) then
+      r.eyes_sprites_shown = r.eyes_sprites_shown + 1
+      local a, b = lines_of(y)
+      local cut = 0
+      for line = math.max(a, 0), math.min(b, 191) do
+        local before = 0
+        for i = 1, e do
+          local c, d = lines_of(ys[i]); if line >= c and line <= d then before = before + 1 end
+        end
+        if before >= 4 then cut = cut + 1 end
+      end
+      if cut > 0 then r.eyes_sprites_cut = r.eyes_sprites_cut + 1; r.eyes_lines_cut = r.eyes_lines_cut + cut end
+      local p = vram:read_u8(0x1B02 + 4 * e)
+      if isslot[p] and not slot_has_art(p) then r.slot_shown_without_art = r.slot_shown_without_art + 1; note("slot_shown_without_art") end
+    end
+  end
+end
 local check
 _G.d_sub = emu.add_machine_frame_notifier(function()
   frame = frame + 1
@@ -118,7 +206,11 @@ check = function()
   for i = 0, 3 do
     local y = vram:read_u8(0x1B00 + 4 * i)
     local p, c = vram:read_u8(0x1B02 + 4 * i), vram:read_u8(0x1B03 + 4 * i) & 0x0F
-    if flicker and game then
+    if sprites and game then
+      if i == 0 then sprite_check() end
+      if isslot[p] and not slot_has_art(p) then r.slot_shown_without_art = r.slot_shown_without_art + 1; note("slot_shown_without_art") end
+      p, c = ram:read_u8(0x6264 + 4 * i), ram:read_u8(0x6265 + 4 * i) & 0x0F
+    elseif flicker and game then
       local lp, lc = ram:read_u8(0x6242 + 4 * i), ram:read_u8(0x6243 + 4 * i) & 0x0F
       local n = (ram:read_u8(0x6002) + 1) & 0xFF
       local wp, wc = lp, lc

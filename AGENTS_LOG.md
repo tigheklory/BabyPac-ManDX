@@ -931,3 +931,23 @@ Append-only. Dates use America/New_York.
   - attract identical apart from the title Baby's timing (sprites 4-7), from the hooks' extra
     cycles.
 - Not tested by Tighe yet.
+
+## 2026-12-19 — Directional eyes step 6 (experiment): eyes as separate sprites
+
+- Tighe keeps build 10 (flicker; "stroby" on his 240 Hz monitor, not yet seen on a CRT). Next
+  experiment: separate eye sprites. He accepted Baby after the ghost bodies, so the order is
+  bodies 0-3, Baby 4, fruit 5-8, eyes 9-12.
+- Built `directional-eyes-build-13_2026-12-19_1140` (`specs/graphics/eyes_06.json`,
+  `eyes_sprites.asm`): sprites 0-13 shadowed during games; the display step in the vertical
+  blank writes the table with an eyes sprite per body.
+- Superseded during development:
+  - build 11: invisible fruit sprites still counted toward four on a line;
+  - build 12: the FIRQ handler stores through `,U` and corrupted the step's buffer, so the step
+    no longer uses U.
+- Validation PASSED:
+  - 0 wrong of 58,885 game frames;
+  - 13% of eyes-sprite frames lose some lines to four sprites on a line;
+  - AI suite 0 mismatches; longest interrupt 10,232 cycles.
+- The display step usually ends 3,000-3,750 cycles after the interrupt, against about 3,990 of
+  blanking: a small margin.
+- Not tested by Tighe yet.

@@ -18,6 +18,9 @@ display step, and each ghost must show exactly what the flicker rules give from 
 logical pattern and color (eyes_display_check.lua, EYES_FLICKER). Its hooks add cycles to
 every sprite-table access, so in attract only the title Baby's sprites (4-7) may differ from
 the previous step, in timing; the screenshots are reported, not required to match.
+Step 6 (a listing with COMPOSE): sampled at the same point; sprites 0-13 must be exactly what
+the eyes-sprite rules give from the shadow; eyes sprites losing lines to four sprites before
+them on a line are counted, not limited.
 Report: artifacts/analysis/<build>/eyes_display_report.json."""
 
 from __future__ import annotations
@@ -57,15 +60,17 @@ def main() -> None:
     # Step 5: the checker samples the sprite table at the end of the display step (FEOUT).
     found = re.search(r"^([0-9A-F]{4}) .*\]\s+FEOUT\s", (build / "eyes.lst").read_text(), re.M) \
         if (build / "eyes.lst").exists() else None
+    # Step 6 (its listing has COMPOSE): the same sampling point, with the eyes-sprite rules.
+    sprites = found and re.search(r"\]\s+COMPOSE\s", (build / "eyes.lst").read_text(), re.M)
     if found:
-        env["EYES_FLICKER"] = found.group(1)
+        env["EYES_SPRITES" if sprites else "EYES_FLICKER"] = found.group(1)
     report = {"build": build.name, "base_build": base.name, "previous_build": args.previous.resolve().name}
     with tempfile.TemporaryDirectory(prefix="eyes-display-") as directory:
         work = Path(directory)
         for label, roms in (("attract", build / "mame-roms"), ("attract-previous", args.previous.resolve() / "mame-roms"),
                             ("attract-base", base / "mame-roms")):
             (work / label).mkdir()
-            own = {k: v for k, v in env.items() if k != "EYES_FLICKER" or label == "attract"}
+            own = {k: v for k, v in env.items() if k not in ("EYES_FLICKER", "EYES_SPRITES") or label == "attract"}
             mame(roms, work / label, {**own, "EYES_OUT": str(work / label / "r.json"),
                                       "EYES_SAT_LOG": str(work / label / "sat.txt"),
                                       "EYES_SHOTS": ",".join(map(str, SHOTS))}, 600, SCRIPT)
@@ -112,7 +117,7 @@ def main() -> None:
         **({"attract_sprite_table_same_but_mouth_timing": table["frames"] == table["other_frames"]
             and set(table["bytes_differing"]) <= {"sprite 4 pattern"},
             "attract_screens_identical": all(report["attract_screens_identical"].values())}
-           if "EYES_FLICKER" not in env else
+           if "EYES_FLICKER" not in env and "EYES_SPRITES" not in env else
            # Step 5's READ/WRITE hooks add a few cycles to every call, which shifts the title
            # Baby's flight (sprites 4-7) by up to a few frames; everything else must match.
            {"attract_sprite_table_same_but_title_baby_timing": table["frames"] == table["other_frames"]
@@ -128,6 +133,8 @@ def main() -> None:
            if "$5C" in slots else {}),
         **({"flicker_shown_as_planned": play["flicker_wrong"] == 0 and play["plain_wrong"] == 0
             and play["flicker_body_frames"] > 0 and play["flicker_eyes_frames"] > 0} if "EYES_FLICKER" in env else {}),
+        **({"sprites_shown_as_planned": play["sprites_wrong"] == 0 and play["eyes_sprites_shown"] > 0}
+           if "EYES_SPRITES" in env else {}),
     }
     if "ai_suite" in report:
         checks["ai_suite_no_mismatch"] = report["ai_suite"]["totals"]["mismatch"] == 0
