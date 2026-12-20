@@ -170,3 +170,7 @@ MAME checks. Awaiting Tighe's test.
 Appended 2026-12-20: `dx-build-09_2026-12-20_1343` is the current DX build: dx-build-07 plus
 VIDEO ONLY (escapes always closed, four energizers each maze) on a three-option menu (Pro
 default, Up/Down, Right confirms). Passed its MAME checks. Awaiting Tighe's test.
+
+Appended 2026-12-20: `dx-build-10_2026-12-20_1407` is the current DX build: dx-build-09 with
+Video only's energizers held until the maze is drawn and, in Video only, the fruit following
+the level. Passed its MAME checks. Awaiting Tighe's test.

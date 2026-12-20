@@ -305,3 +305,41 @@ write trace of `$602C` and `$6042`):
   reused the number 08 for 1341.
 - Not tested: two players (each player's energizers in Video only), Easy's fruit check on
   this build, Tighe's MAME and cabinet tests.
+
+## VIDEO ONLY: energizers wait for the maze; fruit follows the level (`dx-build-10_2026-12-20_1407`)
+
+**Requests (Tighe, 2026-12-20, no prompt ID), after playing dx-build-09:**
+- "in video only mode the enegrizers flash on the Player 1 USE JOYSTICK TO PLAY MAZE. That
+  doesn't happen when playing the other modes." (with screenshots)
+- "in the Video only mode that the fruit level advance with each level if possible. So Level 1
+  is Cherry, and 2nd maze is Strawberry etc." Only in Video only, and only if the Vidiot ROMs
+  alone suffice.
+
+**Cause of the flashing:** every life starts at `$8836`, before the PLAYER 1 screen, and the blink
+(`$BB5F-$BB6E`, every 16 frames) colours the energizer cells of whatever screen is shown from
+`$6042`. Easy and Pro have `$6042` = 0 there; dx-build-09 had set Video only's energizers at
+`$8836`.
+
+**The fruit index** (disassembly conclusions): `$603A`, 0 = no fruit (`$81BA`), 1-8 the fruits
+(tables indexed by index × 4 at `$81D8`, `$823C`), capped at 8 (`$86D3`). It is loaded from the
+player's record at every life start (`$94E9-$9504`) and advanced by the MPU's `$C5` command
+(`$86CF-$86D9`), sent at each maze start (runtime: 0 → 1 at the first maze) and for the
+pinball side lanes ("ADVANCE FRUITS & TUNNEL BY LIGHTING SIDE LANES").
+
+**Change** (`video_only2.asm` replaces `video_only.asm`; spec `dx_06.json`, `make dx-video2-rom`):
+- Video only's energizers are kept in VSAVE (`$62DE`) and put into `$6042` at `$93C8`, right
+  after the maze walls are drawn; `$6042` is 0 until then, as in the other modes. A lost life
+  still keeps the energizers not yet eaten; a new game and a new maze still get all four.
+- In Video only both fruit stores (`$9501` after the record load, `$86D9` for `$C5`) give the
+  level, capped at 8. Easy and Pro run the original instructions.
+
+**Validation (MAME 0.276):**
+- **PLAYER 1 screen:** in 247 captures (every 10 frames, 16,000 frames of automatic Video only
+  play) no energizer cell was lit; `$6042` stayed 0 from each life start to its maze draw.
+- **Lost life:** `$99` saved at the death, `$99` put in at the next maze draw.
+- **Fruit** (test-only level start, automatic player): level 1 index 1 (the cherry), level 2
+  index 2 (patterns `$98`/`$9C`), level 5 index 5 (`$B0`), level 8 index 8 (`$C8`), level 9
+  index 8. No fruit appeared in the level 3 run.
+- **Eyes display validator** against dx-build-09: PASSED, attract identical, AI suite 0
+  mismatches, interrupt max 9,628 cycles. Unit tests OK.
+- Not tested: two players; Tighe's tests.

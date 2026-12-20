@@ -1069,3 +1069,13 @@ Append-only. Dates use America/New_York.
   mistake; patches and history row kept) and `dx-build-08_2026-12-20_1341` (number reused by
   the builder; level 2 opened the escapes).
 - Not tested: two players; Tighe's tests.
+
+## 2026-12-20 — DX build: VIDEO ONLY energizer timing and fruit by level
+
+- Tighe saw Video only's energizers blink on the PLAYER 1 screen and asked for the fruit to
+  follow the level in Video only (Vidiot ROMs only).
+- Built `dx-build-10_2026-12-20_1407` (`dx_06.json`, `video_only2.asm`): energizers wait until
+  the maze walls are drawn; the fruit index is the level (capped at 8) at the record load and
+  the MPU's fruit command, in Video only.
+- MAME: no energizer on any captured PLAYER 1 screen; fruit index = level for levels 1, 2, 5,
+  8 and 8 for level 9. Eyes display validator PASSED; unit tests OK. Not tested by Tighe yet.

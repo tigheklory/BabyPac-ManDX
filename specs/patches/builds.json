@@ -252,6 +252,11 @@
       "id": "dx-build-09_2026-12-20_1343",
       "built": "2026-12-20 13:43",
       "description": "DX build: VIDEO ONLY mode (escapes closed, four energizers each maze) and a three-option menu (Pro default, Right confirms)"
+    },
+    {
+      "id": "dx-build-10_2026-12-20_1407",
+      "built": "2026-12-20 14:07",
+      "description": "DX build: VIDEO ONLY energizers wait for the maze draw; VIDEO ONLY fruit follows the level"
     }
   ]
 }
