@@ -411,3 +411,33 @@ draw (`$93C8`), but at the life start (`$8836`) it is still the previous player'
   mismatches, interrupt max 9,628 cycles. Unit tests OK.
 - Not tested: Tighe's MAME and cabinet tests, including whether the real MPU waits through the
   menu on a two-player start as it does on a one-player start.
+
+## LEVEL leftovers cleaned up (`dx-build-14_2026-12-20_1450`)
+
+**Found while capturing the updated collage (2026-12-20), runtime observation:** "EL" and the
+level number stayed on the PLAYER 1 screen after a death, and on the attract screens after
+game over. Those screens do not clear the top lines, and `$9180` (called at each life start,
+`$886F`, and at game over and power-on, `$87B3`) writes 1UP and 2UP in black; 2UP at `$0400`
+covers LEV.
+
+**Change** (`video_only5.asm` replaces `video_only4.asm`; spec `dx_09.json`, `make dx-rc-rom`):
+LEVEL is redrawn from the `$889D` hook, which runs after `$9180` on the life-start screen. A new
+`$87B3` hook runs `$9180` and then, if LEVEL was shown this game (LSHOWN `$62EA`), blanks
+LEVEL and the number. LEVEL stays on the pinball and initials screens of a one-player game.
+
+**Validation (MAME 0.276):**
+- One player, Video only, three deaths and game over: the PLAYER 1 screen after each death
+  shows LEVEL and the number; the attract screens after game over show no remnant.
+- Two players: 2UP and player 2's score as before; no LEVEL.
+- Unit tests OK.
+- **Eyes display validator against dx-build-13: FAILED on one check,
+  `attract_sprite_table_same_but_title_baby_timing`.** All other checks passed (AI suite 0
+  mismatches, 0 wrong sprite tables, interrupt max 9,272 cycles). Cause, traced: power-on
+  passes the game-over path (`$879C-$87B3`) at frame 572, so the new hook adds a few cycles
+  there. The MPU handshake byte `$6000` then differs for one frame (582), the interrupt phase
+  shifts slightly (`$6002` at a frame boundary, frame 1,197), and the per-interrupt random byte
+  `$6031` follows. Attract screen changes and MPU commands happen on the same frames as
+  dx-build-13 through frame 16,000, and the 8 screenshot points are identical; the title
+  Baby's flight phase and a few screen-change frames differ.
+- The build was committed in the repository as "Release Candidate 1.1 (Build #14)" (`3da546f`,
+  2026-12-20 14:58), before this validation finished. Tighe's test results are not recorded here.

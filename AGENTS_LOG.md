@@ -1097,3 +1097,14 @@ Append-only. Dates use America/New_York.
   menu runs for `$F1` and `$F2`; Video only keeps each player's carried-over energizers.
 - MAME: two-player Pro and Video only as intended; one-player behaviour unchanged. Eyes display
   validator PASSED; unit tests OK. Not tested by Tighe yet.
+
+## 2026-12-20 — Release-candidate collage; LEVEL leftovers
+
+- Tighe asked for an updated collage showing all features: `artifacts/pacman_dx_collage_rc.png`
+  (local only, 3 × 3 at 4×, nearest neighbour, 2720 × 3488), captured from dx-build-14.
+- While capturing, found "EL" left at the top right on the PLAYER 1 screen after a death and on
+  attract after game over. Built `dx-build-14_2026-12-20_1450` (`dx_09.json`,
+  `video_only5.asm`). MAME screens correct; unit tests OK; the eyes display validator fails only
+  the attract timing check (the new game-over hook also runs at power-on; traced). The build
+  was committed in the repository as "Release Candidate 1.1 (Build #14)" (`3da546f`); Andy's
+  records were committed after it.
