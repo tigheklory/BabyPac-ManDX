@@ -1,0 +1,478 @@
+{
+  "spec_id": "dx-07",
+  "profile": "directional_eyes",
+  "feature_id": "dx_level_display",
+  "description": "dx-build-10 with VIDEO ONLY MODE in place of USE ESCAPES TO PLAY PIN in Video only, and the level number (1-255) at the top right of the maze in one-player games.",
+  "request": "Tighe, 2026-12-20 (no prompt ID): in Video only the line 'USE ESCAPES TO PLAY PIN' should say 'VIDEO ONLY MODE'; and the upper right black space should show the level number while playing a maze, up to level 255.",
+  "base_pack_spec": "specs/graphics/maze_pack_01.json",
+  "base_build": "maze-pack-build-03_2026-12-18_1134",
+  "base_output_sha256": "57a09bbfaad82d804b854288a7aa772c80db1ddf256e8e16742272695ced7c39",
+  "working_directory": "artifacts/graphics/directional-eyes-artwork",
+  "artwork_directory": "artwork/ghosts/directional-eyes",
+  "free": {
+    "start": "0xD176",
+    "end": "0xDF8F"
+  },
+  "fill": "0xFF",
+  "slots": [
+    {
+      "pattern": "0xD0",
+      "art": "body_no-eyes_frame-1.png",
+      "why": "ghost bodies, wiggle frame 1"
+    },
+    {
+      "pattern": "0xD4",
+      "art": "body_no-eyes_frame-2.png",
+      "why": "ghost bodies, wiggle frame 2"
+    },
+    {
+      "pattern": "0xD8",
+      "art": "body_down_frame-1.png",
+      "why": "logical pattern only (step 4's selector); never displayed in a game"
+    },
+    {
+      "pattern": "0xDC",
+      "art": "body_down_frame-2.png",
+      "why": "logical pattern only (step 4's selector); never displayed in a game"
+    },
+    {
+      "pattern": "0xE0",
+      "art": "body_up_frame-1.png",
+      "why": "logical pattern only (step 4's selector); never displayed in a game"
+    },
+    {
+      "pattern": "0xE4",
+      "art": "body_up_frame-2.png",
+      "why": "logical pattern only (step 4's selector); never displayed in a game"
+    },
+    {
+      "pattern": "0xE8",
+      "eyes": "right",
+      "move_right_eye": -1,
+      "move_why": "Tighe approved mockup B, 2026-12-19: the right eye fits the no-eyes bodies' hole 1 pixel to screen-left."
+    },
+    {
+      "pattern": "0xEC",
+      "eyes": "down",
+      "move_right_eye": -1,
+      "move_why": "Tighe approved mockup B, 2026-12-19: the right eye fits the no-eyes bodies' hole 1 pixel to screen-left."
+    },
+    {
+      "pattern": "0xF0",
+      "eyes": "up",
+      "move_right_eye": -1,
+      "move_why": "Tighe approved mockup B, 2026-12-19: the right eye fits the no-eyes bodies' hole 1 pixel to screen-left."
+    }
+  ],
+  "unchanged": {
+    "body_left_frame-1.png": "0x54",
+    "body_left_frame-2.png": "0x58",
+    "note": "$54/$58 stay the logical left bodies; in a game every body is displayed as $D0/$D4 or as eyes. The left eyes replace $5C during games (step 4)."
+  },
+  "build_prefix": "dx-build-",
+  "checksum_bytes": {
+    "0x8000": "U9",
+    "0xA000": "U10",
+    "0xC000": "U11",
+    "0xE000": "U12"
+  },
+  "history_note": "DX build: VIDEO ONLY MODE line in Video only; level number at the top right (1-255)",
+  "sources": [
+    "specs/graphics/eyes_copy_05.asm",
+    "specs/graphics/eyes_returning.asm",
+    "specs/graphics/eyes_rotate.asm",
+    "specs/graphics/title_dx.asm",
+    "specs/graphics/fruit_fright.asm",
+    "specs/graphics/difficulty_menu3.asm",
+    "specs/graphics/ghost_names.asm",
+    "specs/graphics/energizer_hide_fix.asm",
+    "specs/graphics/video_only3.asm"
+  ],
+  "hooks": [
+    {
+      "address": "0x9043",
+      "original_hex": "1a10d7019701",
+      "symbol": "EYES_COPY_HOOK",
+      "note": "SEI / STB <$01 / STA <$01 in the sprite-table copy $9037",
+      "why": "During a game the table copy writes Tighe's patterns into the borrowed slots itself."
+    },
+    {
+      "address": "0xBB25",
+      "original_hex": "a64285",
+      "symbol": "EYES_SELECTOR_HOOK",
+      "note": "start of the 0030 ghost pattern selector $BB25-$BB5E (LDA $02,U / BITA)",
+      "why": "The ghost pattern selector jumps to a version that picks the body by direction."
+    },
+    {
+      "address": "0xFC22",
+      "original_hex": "3406bd",
+      "symbol": "EYES_COLOR_ART_HOOK",
+      "note": "start of the 0030 color and art routine $FC22-$FC3E (PSHS D / JSR)",
+      "why": "The color and art routine jumps to a version that keeps the direction and frame."
+    },
+    {
+      "address": "0xAA81",
+      "original_hex": "bdb995",
+      "symbol": "EYES_FRAME_HOOK",
+      "note": "JSR to the AI's frame routine $B995 (namco-ai-build-04)",
+      "why": "The once-per-frame AI call also runs the look-ahead planner."
+    },
+    {
+      "address": "0xAC38",
+      "original_hex": "34103276",
+      "symbol": "EYES_DECISION_HOOK",
+      "note": "NAMCO's entry: PSHS X / LEAS -10,S",
+      "why": "A ghost arriving at a corridor end it has planned for commits the plan."
+    },
+    {
+      "address": "0xA03D",
+      "original_hex": "960186c2",
+      "symbol": "EYES_IRQ_ENTRY_HOOK",
+      "note": "video interrupt handler's first instructions: LDA <$01 / LDA #$C2",
+      "why": "At the start of each interrupt, in the vertical blank, the display step writes sprites 0-13 from the shadow: bodies, Baby, fruit and the eyes sprites."
+    },
+    {
+      "address": "0xBC5B",
+      "original_hex": "9701861b",
+      "symbol": "EYES_READ_HOOK",
+      "note": "READ: STA <$01 / LDA #$1B",
+      "why": "In a game the game reads sprites 0-13 from the shadow, not the displayed table."
+    },
+    {
+      "address": "0xBC66",
+      "original_hex": "d701c65b",
+      "symbol": "EYES_WRITE_HOOK",
+      "note": "WRITE: STB <$01 / LDB #$5B",
+      "why": "In a game the game's writes to sprites 0-13 go to the shadow; the display step shows them."
+    },
+    {
+      "address": "0x948F",
+      "original_hex": "d701970130c90108",
+      "symbol": "EYES_BLOCK_COPY_HOOK",
+      "note": "the 40-byte sprite-table copy: STB <$01 / STA <$01 / LEAX $0108,U",
+      "why": "In a game the copy goes to the shadow, because the displayed table may be in the swap order."
+    },
+    {
+      "address": "0x9821",
+      "original_hex": "d7019701",
+      "symbol": "EYES_SPRITE0_WRITE_HOOK",
+      "note": "the 4-byte write of sprite 0 from $98F9: STB <$01 / STA <$01",
+      "why": "In a game the write goes to the shadow, because the displayed table may be in the swap order."
+    },
+    {
+      "address": "0xFE76",
+      "original_hex": "ffffffffffff0000f8f8f8f8f8f800081f1f1f1f1f1f0000ffffffffffff3f7ff8f8f8f8f8f8f8f8",
+      "symbol": "DX_TITLE_LOGO",
+      "note": "title logo bitmap bytes read by $E31F (LDA ,Y+)",
+      "why": "Tighe's 'DX' cut out of the N of PAC-MAN: 14 of these 40 bytes change."
+    },
+    {
+      "address": "0x81CE",
+      "original_hex": "c4f3e7c82a",
+      "symbol": "DX_FRUIT_EATEN_HOOK",
+      "note": "fruit eaten: ANDB #$F3 / STB $2A,U",
+      "why": "In Easy mode, eating the fruit asks the next interrupt to frighten the ghosts."
+    },
+    {
+      "address": "0xA041",
+      "original_hex": "97018681",
+      "symbol": "DX_IRQ_AFTER_DISPLAY_HOOK",
+      "note": "interrupt handler after the display step: STA <$01 / LDA #$81",
+      "why": "Frightens the ghosts, as an energizer does, after a fruit eaten in Easy mode."
+    },
+    {
+      "address": "0x8690",
+      "original_hex": "87f6",
+      "symbol": "DX_MENU_HOOK",
+      "note": "command $F1's entry in the dispatch table $865A",
+      "why": "The difficulty menu runs when a game begins, then the game's own start at $87F6."
+    },
+    {
+      "address": "0x82DE",
+      "original_hex": "835f",
+      "symbol": "DX_ATTRACT_TABLE_HOOK",
+      "note": "LDX #$835F: the attract screen routine table",
+      "why": "A six-entry table adds the names screen after the yo-yo screen."
+    },
+    {
+      "address": "0x82E4",
+      "original_hex": "04",
+      "symbol": "DX_ATTRACT_COUNT_HOOK",
+      "note": "CMPA #4: the last attract screen index",
+      "why": "Six screens: the last index is 5."
+    },
+    {
+      "address": "0x82F1",
+      "original_hex": "bd90ac",
+      "symbol": "DX_ATTRACT_POST_HOOK",
+      "note": "JSR $90AC after each attract screen routine",
+      "why": "After the pattern copy, the names screen writes the in-game ghost patterns and its sprites."
+    },
+    {
+      "address": "0x890C",
+      "original_hex": "04",
+      "symbol": "DX_CREDIT_PAGE_TEST_HOOK",
+      "note": "CMPA #4 in the credit jump to the first pinball page",
+      "why": "That page is now index 4, shown while $6039 is 5."
+    },
+    {
+      "address": "0x8910",
+      "original_hex": "03",
+      "symbol": "DX_CREDIT_PAGE_HOOK",
+      "note": "LDA #3 in the credit jump to the first pinball page",
+      "why": "That page is now index 4."
+    },
+    {
+      "address": "0x935C",
+      "original_hex": "86103402bda01c35024826f6",
+      "symbol": "DX_ENERGIZER_HIDE_HOOK",
+      "note": "maze start: LDA #$10 / PSHS A / JSR $A01C / PULS A / ASLA / BNE (hide all four energizers)",
+      "why": "The hides run with the interrupt masked, so an interrupt cannot redirect their VDP writes."
+    },
+    {
+      "address": "0x8715",
+      "original_hex": "a7c82c",
+      "symbol": "DX_VIDEO_ESCAPE_HOOK",
+      "note": "STA $2C,U in the MPU escape-route command ($86FC-$8720)",
+      "why": "In Video only the escape bits are cleared, so the doors stay closed."
+    },
+    {
+      "address": "0x8836",
+      "original_hex": "6fc842",
+      "symbol": "DX_VIDEO_GAME_ENERGIZER_HOOK",
+      "note": "CLR $42,U when a game starts",
+      "why": "In Video only the first maze starts with all four energizers."
+    },
+    {
+      "address": "0x92D1",
+      "original_hex": "a7c842",
+      "symbol": "DX_VIDEO_MAZE_ENERGIZER_HOOK",
+      "note": "STA $42,U in the next-maze setup",
+      "why": "In Video only each new maze starts with all four energizers."
+    },
+    {
+      "address": "0x9075",
+      "original_hex": "6fc842",
+      "symbol": "DX_VIDEO_DEATH_ENERGIZER_HOOK",
+      "note": "CLR $42,U when a life is lost",
+      "why": "In Video only the remaining energizers stay with the maze, as in Pac-Man."
+    },
+    {
+      "address": "0x92B8",
+      "original_hex": "a7c82c",
+      "symbol": "DX_VIDEO_NEXT_MAZE_ESCAPE_HOOK",
+      "note": "STA $2C,U after ORA #$23 in the next-maze setup",
+      "why": "In Video only a new maze does not open the escape routes."
+    },
+    {
+      "address": "0x93C8",
+      "original_hex": "a6c82c",
+      "symbol": "DX_VIDEO_MAZE_DRAW_HOOK",
+      "note": "LDA $2C,U after the maze walls are drawn",
+      "why": "In Video only the waiting energizers are put in here, so they do not blink on the PLAYER 1 screen."
+    },
+    {
+      "address": "0x9501",
+      "original_hex": "a7c83b",
+      "symbol": "DX_VIDEO_RECORD_FRUIT_HOOK",
+      "note": "STA $3B,U, the last store of the player record load $94E9-$9504",
+      "why": "In Video only the fruit index follows the level."
+    },
+    {
+      "address": "0x86D9",
+      "original_hex": "a7c83a",
+      "symbol": "DX_VIDEO_FRUIT_COMMAND_HOOK",
+      "note": "STA $3A,U in the MPU fruit-advance command ($C5)",
+      "why": "In Video only the fruit index follows the level, not the MPU's advances."
+    },
+    {
+      "address": "0x889D",
+      "original_hex": "108e8e1d",
+      "symbol": "DX_VIDEO_ONLY_LINE_HOOK",
+      "note": "LDY #$8E1D (USE ESCAPES TO PLAY PIN) on the life-start screen",
+      "why": "In Video only the line says VIDEO ONLY MODE."
+    }
+  ],
+  "loader_why": "Tighe's eye patterns, the table-copy writer, the look-ahead planner and the direction selector, the per-frame display step with the eyes sprites, in space freed by the maze packing.",
+  "expect": [
+    {
+      "name": "NAMCO",
+      "address": "0xAC38",
+      "hex": "34103276e769bdb8ea"
+    },
+    {
+      "name": "TARGET",
+      "address": "0xB8EA",
+      "hex": "b66027"
+    },
+    {
+      "name": "TILEOF",
+      "address": "0xAD8A",
+      "hex": "34024f830018"
+    },
+    {
+      "name": "DIST",
+      "address": "0xB104",
+      "hex": "3404e684"
+    },
+    {
+      "name": "REVDIR",
+      "address": "0xB4B1",
+      "hex": "8530"
+    },
+    {
+      "name": "DIRTAB",
+      "address": "0xB50C",
+      "hex": "10040100400300012005ff00800200ff"
+    },
+    {
+      "name": "GTAB",
+      "address": "0xB189",
+      "hex": "0810042002400180"
+    },
+    {
+      "name": "COMMITS",
+      "address": "0xB56E",
+      "hex": "abd8afceb3d6b7b6"
+    },
+    {
+      "name": "AIFRAME",
+      "address": "0xB995",
+      "hex": "3434"
+    },
+    {
+      "name": "READ_REST",
+      "address": "0xBC5F",
+      "hex": "970112129600"
+    },
+    {
+      "name": "WRITE_REST",
+      "address": "0xBC6A",
+      "hex": "d701970039"
+    },
+    {
+      "name": "IRQ_REST",
+      "address": "0xA041",
+      "hex": "97018681"
+    },
+    {
+      "name": "IRQ_COUNT",
+      "address": "0xA074",
+      "hex": "6c42"
+    },
+    {
+      "name": "BLOCK_COPY_REST",
+      "address": "0x9497",
+      "hex": "c628a68097005a26f91cef"
+    },
+    {
+      "name": "SPRITE0_WRITE_REST",
+      "address": "0x9825",
+      "hex": "c604a68097005a26f91cef"
+    },
+    {
+      "name": "FRUIT_REST",
+      "address": "0x81D3",
+      "hex": "861abd84fb"
+    },
+    {
+      "name": "ENERGIZER_FRIGHT",
+      "address": "0xBBF5",
+      "hex": "6fc813a6488a8fa748a6c8398104"
+    },
+    {
+      "name": "GAME_START",
+      "address": "0x87F6",
+      "hex": "bd9195"
+    },
+    {
+      "name": "TEXT",
+      "address": "0x8CEF",
+      "hex": "e6a04d"
+    },
+    {
+      "name": "LIVES_PICTURE",
+      "address": "0x8ECC",
+      "hex": "01010042e7ffffff7e3c"
+    },
+    {
+      "name": "ATTRACT_TABLE",
+      "address": "0x835F",
+      "hex": "83eb8369847a844b844b"
+    },
+    {
+      "name": "PINBALL_PAGES",
+      "address": "0x844B",
+      "hex": "34028dd735028108"
+    },
+    {
+      "name": "SCREEN_FRAME",
+      "address": "0x8426",
+      "hex": "8680a7c82a"
+    },
+    {
+      "name": "ATTRACT_DISPATCH",
+      "address": "0x82DD",
+      "hex": "8e835fa6c839810423044fa7c83948ad96a7c834bd90ac"
+    },
+    {
+      "name": "CREDIT_PAGE",
+      "address": "0x8908",
+      "hex": "a6c839810427538603a7c8396fc834"
+    },
+    {
+      "name": "MAZE_WALLS",
+      "address": "0x9368",
+      "hex": "162ca5"
+    },
+    {
+      "name": "ENERGIZER_HIDE",
+      "address": "0xBEE8",
+      "hex": "c61134048ebf16"
+    },
+    {
+      "name": "ESCAPE_COMMAND",
+      "address": "0x8705",
+      "hex": "a6c82c8404aae01f8953c403260284fba7c82c"
+    },
+    {
+      "name": "ENERGIZER_COMMAND",
+      "address": "0x8729",
+      "hex": "c6884d2704544a26fceac842e7c842"
+    },
+    {
+      "name": "RECORD_LOAD",
+      "address": "0x94E9",
+      "hex": "8defaea1afc83ca6a0a7c83ea6a0a7c83aa6a0a7c839a6a0a7c83b39"
+    },
+    {
+      "name": "FRUIT_COMMAND",
+      "address": "0x86CF",
+      "hex": "a6c83a4c810823028608a7c83a6fc83639"
+    },
+    {
+      "name": "ESCAPES_LINE",
+      "address": "0x889A",
+      "hex": "8e17e0108e8e1d8607bd8cef"
+    }
+  ],
+  "decision_entries": [
+    "NCHECK",
+    "PTIME",
+    "NHIT"
+  ],
+  "contiguous_slots": true,
+  "labeled": [
+    {
+      "pattern": "0x5C",
+      "eyes": "left",
+      "label": "ELEFT",
+      "move_right_eye": -1,
+      "move_why": "Tighe approved mockup B, 2026-12-19: the right eye fits the no-eyes bodies' hole 1 pixel to screen-left."
+    }
+  ],
+  "extra_art": [
+    "body_no-eyes_frame-1.png",
+    "body_no-eyes_frame-2.png"
+  ]
+}

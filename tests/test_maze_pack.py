@@ -383,5 +383,23 @@ class EyesDisplay(unittest.TestCase):
         for at in jsrs:
             self.assertEqual(six[at - 0x8000], 0xBD, f"{at:04X} is a JSR")
 
+    def test_level_build_changes_only_its_hooks_and_code(self):
+        import build_eyes
+        import build_ghost_artwork as artwork
+        images = {}
+        for name in ("dx_06.json", "dx_07.json"):
+            spec = json.loads((ROOT / "specs/graphics" / name).read_text())
+            original, changes, report, listing = build_eyes.declared(spec)
+            images[name] = (artwork.declared_image(spec, original, changes), report, listing)
+        six, (seven, report, listing) = images["dx_06.json"][0], images["dx_07.json"]
+        end = max(int(images[n][1]["loader_and_table"]["end"].lstrip("$"), 16) for n in images)
+        jsrs = (0x8715, 0x92B8, 0x8836, 0x92D1, 0x9075, 0x93C8, 0x9501, 0x86D9)
+        allowed = {0x8000, 0xA000, 0xC000, 0xE000, 0x8690, 0x8691, 0x82DE, 0x82DF, 0x82F2, 0x82F3, 0x935D, 0x935E} \
+            | {a + k for a in jsrs for k in (1, 2)} | set(range(0x889D, 0x88A1)) | set(range(0xD176, end + 1))
+        differing = {0x8000 + i for i, (a, b) in enumerate(zip(six, seven)) if a != b}
+        self.assertTrue(differing <= allowed, sorted(f"{a:04X}" for a in differing - allowed))
+        self.assertEqual(seven[0x889D - 0x8000], 0xBD)
+        self.assertEqual(seven[0x88A0 - 0x8000], 0x12)  # NOP after the JSR
+
 if __name__ == "__main__":
     unittest.main()
