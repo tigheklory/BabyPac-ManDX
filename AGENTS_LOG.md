@@ -1030,3 +1030,18 @@ Append-only. Dates use America/New_York.
   unit tests PASSED. The fruit check no longer counts a ghost eaten in the same frame as an
   energizer.
 - Not tested by Tighe yet.
+
+## 2026-12-20 — DX build: ghost names attract screen
+
+- Tighe asked for a Pac-Man-style ghost names attract screen (names and high score, 2 × 2 grid
+  for the sprite limit); after the mockup he added Baby with BABY below, and confirmed the
+  in-game sprites.
+- Built `dx-build-06_2026-12-20_1231` (`specs/graphics/dx_03.json`, `ghost_names.asm`): a
+  six-entry attract table puts the names screen after the yo-yo screen; the credit jump still
+  shows the first pinball page. 210 bytes of free space used.
+- MAME: screen as the mockup, about 10 s, steady; earlier screens identical to dx-build-05;
+  credit behaviour as before. Eyes display validator: all gameplay checks pass; the attract
+  frame-for-frame check fails from the names screen on, by design. Corrected the checker's
+  sprites 0-3 slot check to count only on-screen sprites. Unit tests OK.
+- The validator's overall result is FAILED on the attract check only. Tighe, 2026-12-20: "The
+  game playes fie for me.  build accepted." (where he played it was not stated)

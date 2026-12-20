@@ -339,7 +339,9 @@ check = function()
     local p, c = vram:read_u8(0x1B02 + 4 * i), vram:read_u8(0x1B03 + 4 * i) & 0x0F
     if sprites and game then
       if i == 0 then sprite_check() end
-      if isslot[p] and not slot_has_art(p) then r.slot_shown_without_art = r.slot_shown_without_art + 1; note("slot_shown_without_art") end
+      -- only a sprite on screen: the names attract screen (dx-build-06) leaves its patterns in
+      -- sprites 0-3, parked at Y $CF, until the game's first table copy loads the slots
+      if isslot[p] and not slot_has_art(p) and not (y >= 0xC0 and y <= 0xE0) then r.slot_shown_without_art = r.slot_shown_without_art + 1; note("slot_shown_without_art") end
       p, c = ram:read_u8(0x6264 + 4 * i), ram:read_u8(0x6265 + 4 * i) & 0x0F
     elseif flicker and game then
       local lp, lc = ram:read_u8(0x6242 + 4 * i), ram:read_u8(0x6243 + 4 * i) & 0x0F

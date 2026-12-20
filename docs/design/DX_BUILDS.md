@@ -151,3 +151,68 @@ you press up he moves up to the easy option and down he moves down to the pro op
 **Checker correction.** In one of the 35 energizers, ghost 2 was eaten in the same frame (its
 eyes flag went on). The check had counted it as "not frightened". It now leaves out ghosts that
 became eyes during the frame.
+
+## Ghost names attract screen (`dx-build-06_2026-12-20_1231`)
+
+**Request (Tighe, 2026-12-19/20, no prompt ID):** an extra attract screen with the ghost names,
+modeled on Pac-Man's but with his names, only the names and the high score, the ghosts in a
+2 × 2 grid to stay within the sprite limit, in the existing attract cycle. After the mockup
+(`artifacts/ghost_names_mockup.png`, local only): "add baby centered below the ghosts and above
+the credit and game over lines with 'BABY' under baby." Tighe confirmed the real screen uses
+the in-game ghost sprites.
+
+**How the attract cycle works (disassembly conclusion):**
+- `$82DD-$82F4` picks the screen when the time `$6034` runs out. `$6039` (0-4, above 4 means 0)
+  indexes the routine table `$835F`: top eight `$83EB`, title `$8369`, yo-yo `$847A`, and the
+  pinball pages `$844B` twice. A routine increments `$6039` and returns the screen time in A
+  (`$4B` for the static screens). Then `JSR $90AC` copies the sprite patterns and resets the
+  name table.
+- `$844B` shows the second pinball page only when A (index × 2) is 8.
+- A credit while no game runs (`$8908-$8911`) jumps to the first pinball page: `$6039` = 3,
+  unless it is 4 (that page is showing).
+- `$8426` draws every screen's frame (HIGH SCORE, score, CREDIT/GAME OVER, copyright) and parks
+  sprites 0-8 at Y `$CF`.
+- `$82F7` (the yo-yo animation) runs while `$6039 & 3` is 3, and `$82B4` (title animation
+  state) while it is 1. With the new values the yo-yo animation runs on the same screen as
+  before. `$82B4`'s test now also matches the first pinball page instead of the second; on
+  both, the title's animation state is 0 (the title routine leaves it at 0 when it finishes), so it
+  does nothing there.
+- Outside a game the table copy gives slots `$D0-$F0` the title art (eyes_copy_05.asm), so the
+  in-game ghost patterns must be written after the copy that follows the names routine.
+
+**Change (`specs/graphics/ghost_names.asm`, spec `dx_03.json`, `make dx-names-rom`):**
+- New order: top eight, title, yo-yo, **names**, pinball page 1, pinball page 2.
+- Hooks: `$82DE` (table pointer → a six-entry table), `$82E4` (last index 4 → 5), `$82F1`
+  (`JSR $90AC` → `JSR NPOST`, which calls `$90AC` first), `$890C`/`$8910` (credit jump: test 5,
+  set 4, so a credit still shows the first pinball page). Two stubs give `$844B` the A values
+  it had for its two pages.
+- The names routine calls `$8426`, then draws BINKY (8), PIPPY (13), DINKY (7), SLY (10) and
+  BABY (10) with the game's text routine `$8CEF`, and returns `$4B` like the other screens.
+- NPOST, on the names screen only, writes ETAB (the in-game patterns `$D0-$F0`) to VRAM and
+  then sprites 0-8: eyes `$E8` (looking right, white) as sprites 0-3 over bodies `$D0` as 4-7,
+  and Baby `$0C` (color `$0A`) as 8. Each column holds two ghosts, 4 sprites per display line.
+- U is never changed (the fast interrupt needs `$6000`). 210 bytes of free space used; 1,179
+  bytes remain.
+
+**Validation (MAME 0.276, runtime observations):**
+- **Screen:** matches the mockup with the in-game sprites, Baby and BABY centred below.
+- **Timing:** 600 attract frames (about 10 s) on the names screen, the same as the other static
+  screens. Every capture of it (every 10 frames) is identical, so nothing rewrites its patterns
+  or sprites meanwhile.
+- **Other screens:** frames 600-2470 (top eight, title, yo-yo) are identical to dx-build-05.
+  Later screens are identical after the 610-frame shift, apart from the yo-yo's swing, whose
+  phase follows the frame counter, and screen-change frames.
+- **Credit:** a coin during the top eight, the names screen or the first pinball page shows the
+  first pinball page, as before.
+- **Eyes display validator** (`--previous dx-build-05`): every gameplay check passed (0 wrong
+  sprite tables of 52,874, fruit shown, AI suite 0 mismatches, interrupt max 8,665 cycles). The
+  report says FAILED because of one attract check: the sprite table must match the previous
+  build frame for frame. It does up to frame 2,472, where the names screen starts; from there
+  it differs by design.
+- **Checker correction.** The first run also counted 104 play frames of "slot shown without
+  art". All were the first 15 frames of later games: sprites 0-3 still held the names screen's
+  `$E8`, parked at Y `$CF`, before the game's first table copy loaded the slots (runtime
+  observation, sprite table logged each frame). The check for sprites 0-3 now counts only
+  sprites on screen, like the eyes-sprite check; it then found none.
+
+Not tested: Tighe's MAME and cabinet tests.

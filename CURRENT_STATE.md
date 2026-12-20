@@ -158,3 +158,7 @@ Easy). Passed its MAME checks. Awaiting Tighe's MAME and cabinet tests.
 
 Appended 2026-12-19: `dx-build-05_2026-12-19_1821` is the current DX build: the menu's Baby marker
 starts between EASY and PRO and moves to the choice. Awaiting Tighe's MAME test.
+
+Appended 2026-12-20: `dx-build-06_2026-12-20_1231` adds a ghost names attract screen (Binky,
+Pippy, Dinky, Sly in a 2 × 2 grid, Baby below) after the yo-yo screen. Gameplay checks pass;
+the attract comparison differs by design. Awaiting Tighe's MAME test.

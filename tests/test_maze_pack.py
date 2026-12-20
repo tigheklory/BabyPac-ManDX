@@ -290,6 +290,35 @@ class EyesDisplay(unittest.TestCase):
         menu = int(re.search(r"^([0-9A-F]{4}) .*\]\s+MENU\s", listing, re.M).group(1), 16)
         self.assertEqual(two[0x8690 - 0x8000:0x8692 - 0x8000], menu.to_bytes(2, "big"))
 
+    def test_names_build_changes_only_the_attract_hooks_and_code(self):
+        import re
+        import build_eyes
+        import build_ghost_artwork as artwork
+        images = {}
+        for name in ("dx_02.json", "dx_03.json"):
+            spec = json.loads((ROOT / "specs/graphics" / name).read_text())
+            original, changes, report, listing = build_eyes.declared(spec)
+            images[name] = (artwork.declared_image(spec, original, changes), report, listing)
+        two, (three, report, listing) = images["dx_02.json"][0], images["dx_03.json"]
+        end = max(int(images[n][1]["loader_and_table"]["end"].lstrip("$"), 16) for n in images)
+        hooks = {0x82DE, 0x82DF, 0x82E4, 0x82F2, 0x82F3, 0x890C, 0x8910}
+        allowed = {0x8000, 0xA000, 0xC000, 0xE000} | hooks | set(range(0xD176, end + 1))
+        differing = {0x8000 + i for i, (a, b) in enumerate(zip(two, three)) if a != b}
+        self.assertTrue(differing <= allowed, sorted(f"{a:04X}" for a in differing - allowed))
+
+        def at(label):
+            return int(re.search(rf"^([0-9A-F]{{4}}) .*:\d+(?: \[\d+\])?\s+{label}\s", listing, re.M).group(1), 16)
+
+        rom = lambda a, n: three[a - 0x8000:a - 0x8000 + n]
+        self.assertEqual(rom(0x82DD, 3), bytes([0x8E]) + at("NTABLE").to_bytes(2, "big"))
+        self.assertEqual(rom(0x82E3, 2), bytes([0x81, 5]))
+        self.assertEqual(rom(0x82F1, 3), bytes([0xBD]) + at("NPOST").to_bytes(2, "big"))
+        self.assertEqual(rom(0x890B, 2), bytes([0x81, 5]))
+        self.assertEqual(rom(0x890F, 2), bytes([0x86, 4]))
+        table = rom(at("NTABLE"), 12)
+        self.assertEqual([int.from_bytes(table[i:i + 2], "big") for i in range(0, 12, 2)],
+                         [0x83EB, 0x8369, 0x847A, at("NAMES"), at("NPIN1"), at("NPIN2")])
+
 
 if __name__ == "__main__":
     unittest.main()

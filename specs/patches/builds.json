@@ -227,6 +227,11 @@
       "id": "dx-build-05_2026-12-19_1821",
       "built": "2026-12-19 18:21",
       "description": "DX build: difficulty menu after Start (Up = Easy, Down = Pro, timeout Easy), with the DX title and Easy mode fruit"
+    },
+    {
+      "id": "dx-build-06_2026-12-20_1231",
+      "built": "2026-12-20 12:31",
+      "description": "DX build: ghost names attract screen (Binky, Pippy, Dinky, Sly, Baby) after the yo-yo screen"
     }
   ]
 }
