@@ -249,3 +249,59 @@ most about 600 cycles; the maze draw itself masks it for 3,376 cycles per band.
 - Eyes display validator against dx-build-06: PASSED, including the attract sprite table
   identical frame for frame; AI suite 0 mismatches; interrupt max 8,665 cycles.
 - Unit tests OK. Not tested by Tighe yet.
+
+## VIDEO ONLY mode and a three-option menu (`dx-build-09_2026-12-20_1343`)
+
+**Request (Tighe, 2026-12-20, no prompt ID):** a third mode, "VIDEO ONLY", "which keeps the gates
+to the pinball closed all the time and all 4 energizers are populated when each maze starts
+just like pac-man does. The Eazy and Pro modes should not me changed. The selection should be
+EASY / PRO / VIDEO ONLY with Pro the default setting pressing up or down selects with the same
+count down and pressing right locks in the choice."
+
+**Interpretation:** the "gates to the pinball" are the maze's escape routes (the doors at the
+bottom of the maze). Nothing on the playfield changes; the MPU's ROMs and commands are as before.
+In VIDEO ONLY the fruit does not frighten the ghosts (only Easy does).
+
+**How the game handles escapes and energizers** (disassembly conclusions; runtime: a MAME
+write trace of `$602C` and `$6042`):
+- `$602C` bits 0/1: right/left escape open. The maze draw erases a door only when its bit is
+  set (`$93C8-$93D9`); Baby leaves through an escape only when its bit is set (`$A7AD`,
+  `$A7D1`).
+- The MPU opens them with a command (`$86FC-$8720`, stored at `$8715`) at each maze start
+  (`$0B`) and closes them after a pinball return (`$08`). The next-maze setup opens both when
+  neither is open (`$92AF-$92B8`).
+- `$6042`: bits 4-7 energizers shown, 0-3 still to be eaten. They are earned only in pinball
+  (MPU command, `$8725-$8735`). A lost life clears them (`$9075`); every life starts through
+  `$8836` (which clears them again); a new maze restores the saved value (`$92D1`).
+- After the last life, `$9803-$9808` (an MPU command) goes to initials entry in every mode.
+
+**Change** (`video_only.asm`, `difficulty_menu3.asm`, spec `dx_05.json`, `make dx-video-rom`):
+- Menu: EASY, PRO, VIDEO ONLY in one column (x 56, cell rows 104/136/168), heading above. The
+  Baby marker starts at PRO. Each new Up or Down press moves it one option; Right, or the end
+  of the 600-frame countdown (from when the menu appears), starts the game with the option
+  shown, after showing it for 30 frames. A stick held from before the menu does nothing.
+- DIFF (`$62D8`): 0 Easy, 1 Pro, 2 Video only.
+- Video only: the escape bits are cleared before they are stored at `$8715` and `$92B8`.
+  All four energizers at the game's first life (`$8836`, with the menu's flag VFRESH `$62DD`)
+  and at each new maze (`$92D1`). A lost life does not clear them (`$9075`), so the maze keeps
+  the ones not yet eaten, as in Pac-Man. Easy and Pro run the original instructions.
+
+**Validation (MAME 0.276):**
+- **Menu:** no input → Pro; Up → Easy; Down → Video only; Down then Right → Video only at
+  once (193 frames after `$F1` instead of 652); Up twice stays at Easy; Down three times stops
+  at Video only; Down held from before the menu does nothing. Screenshots as intended.
+- **Video only, automatic player, 60,000 frames (5 games):** the doors stayed drawn and the
+  escape bits were never set (only by the power-on RAM test); Baby never entered pinball. Each
+  game's first life and level 2 started with `$FF`; after each lost life the remaining
+  energizers stayed. Each game ended with initials entry, as in Pro.
+- **Eyes display validator** against dx-build-07 (its automatic player now plays Pro, the new
+  default): PASSED, attract identical frame for frame, AI suite 0 mismatches, interrupt max
+  9,628 cycles (8,665 in the Easy runs; build 16, Pro-equivalent, had 9,643).
+- **A first build without the `$92B8` mask** let the new maze on level 2 open the escapes, and
+  Baby escaped into pinball. Fixed before this build.
+- **Build numbers:** `dx-build-08_2026-12-20_1338` (refilled energizers after a lost life) and
+  `dx-build-08_2026-12-20_1341` (without the `$92B8` mask) are superseded. Andy deleted the
+  1338 output directory by mistake; its patches and history row remain, and the builder then
+  reused the number 08 for 1341.
+- Not tested: two players (each player's energizers in Video only), Easy's fruit check on
+  this build, Tighe's MAME and cabinet tests.

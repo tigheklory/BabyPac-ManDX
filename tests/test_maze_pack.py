@@ -339,5 +339,31 @@ class EyesDisplay(unittest.TestCase):
         code = four[hide - 0x8000:hide - 0x8000 + 4]
         self.assertEqual(code, bytes.fromhex("34011a10"))  # PSHS CC / ORCC #$10
 
+    def test_video_only_build_changes_only_its_hooks_and_code(self):
+        import build_eyes
+        import build_ghost_artwork as artwork
+        images = {}
+        for name in ("dx_04.json", "dx_05.json"):
+            spec = json.loads((ROOT / "specs/graphics" / name).read_text())
+            original, changes, report, listing = build_eyes.declared(spec)
+            images[name] = (artwork.declared_image(spec, original, changes), report, listing)
+        four, (five, report, listing) = images["dx_04.json"][0], images["dx_05.json"]
+        end = max(int(images[n][1]["loader_and_table"]["end"].lstrip("$"), 16) for n in images)
+        hooks = set()
+        for at in (0x8715, 0x8836, 0x92D1, 0x9075, 0x92B8):
+            hooks |= set(range(at, at + 3))
+        # earlier hooks whose targets moved with the code: NTABLE, NPOST, NHIDE
+        moved = {0x82DE: "NTABLE", 0x82F2: "NPOST", 0x935D: "NHIDE"}
+        allowed = {0x8000, 0xA000, 0xC000, 0xE000, 0x8690, 0x8691} | hooks | set(range(0xD176, end + 1)) \
+            | {a + k for a in moved for k in (0, 1)}
+        differing = {0x8000 + i for i, (a, b) in enumerate(zip(four, five)) if a != b}
+        self.assertTrue(differing <= allowed, sorted(f"{a:04X}" for a in differing - allowed))
+        import re
+        for at, label in moved.items():
+            target = int(re.search(rf"^([0-9A-F]{{4}}) .*:\d+(?: \[\d+\])?\s+{label}\s", listing, re.M).group(1), 16)
+            self.assertEqual(five[at - 0x8000:at - 0x8000 + 2], target.to_bytes(2, "big"))
+        for at in (0x8715, 0x8836, 0x92D1, 0x9075, 0x92B8):
+            self.assertEqual(five[at - 0x8000], 0xBD, f"{at:04X} is a JSR")
+
 if __name__ == "__main__":
     unittest.main()

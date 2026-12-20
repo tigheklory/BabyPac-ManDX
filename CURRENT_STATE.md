@@ -166,3 +166,7 @@ the attract comparison differs by design. Awaiting Tighe's MAME test.
 Appended 2026-12-20: `dx-build-07_2026-12-20_1332` = dx-build-06 plus the maze-start energizer
 hide with the interrupt masked (Tighe's stray energizer marks; the race is Bally's). Passed its
 MAME checks. Awaiting Tighe's test.
+
+Appended 2026-12-20: `dx-build-09_2026-12-20_1343` is the current DX build: dx-build-07 plus
+VIDEO ONLY (escapes always closed, four energizers each maze) on a three-option menu (Pro
+default, Up/Down, Right confirms). Passed its MAME checks. Awaiting Tighe's test.

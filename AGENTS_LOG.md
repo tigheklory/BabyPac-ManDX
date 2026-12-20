@@ -1056,3 +1056,16 @@ Append-only. Dates use America/New_York.
 - Built `dx-build-07_2026-12-20_1332` (`dx_04.json`, `energizer_hide_fix.asm`): the four hides
   with the interrupt masked. Eyes display validator PASSED against dx-build-06; unit tests OK.
 - Not tested by Tighe yet.
+
+## 2026-12-20 — DX build: VIDEO ONLY mode
+
+- Tighe asked for VIDEO ONLY (escapes always closed, four energizers each maze as in Pac-Man)
+  and a menu EASY / PRO / VIDEO ONLY, Pro default, Up/Down select, Right confirms.
+- Built `dx-build-09_2026-12-20_1343` (`dx_05.json`, `video_only.asm`, `difficulty_menu3.asm`).
+  Only the Vidiot ROMs change; Easy and Pro run the original instructions at the new hooks.
+- MAME: every menu path as intended; 60,000 frames of Video only never opened an escape; the
+  energizers start full and survive a lost life. Eyes display validator PASSED; unit tests OK.
+- Two superseded builds: `dx-build-08_2026-12-20_1338` (Andy deleted its output directory by
+  mistake; patches and history row kept) and `dx-build-08_2026-12-20_1341` (number reused by
+  the builder; level 2 opened the escapes).
+- Not tested: two players; Tighe's tests.
