@@ -232,6 +232,11 @@
       "id": "dx-build-06_2026-12-20_1231",
       "built": "2026-12-20 12:31",
       "description": "DX build: ghost names attract screen (Binky, Pippy, Dinky, Sly, Baby) after the yo-yo screen"
+    },
+    {
+      "id": "dx-build-07_2026-12-20_1332",
+      "built": "2026-12-20 13:32",
+      "description": "DX build: maze-start energizer hide with the interrupt masked (no stray energizer marks)"
     }
   ]
 }

@@ -162,3 +162,7 @@ starts between EASY and PRO and moves to the choice. Awaiting Tighe's MAME test.
 Appended 2026-12-20: `dx-build-06_2026-12-20_1231` adds a ghost names attract screen (Binky,
 Pippy, Dinky, Sly in a 2 × 2 grid, Baby below) after the yo-yo screen. Gameplay checks pass;
 the attract comparison differs by design. Awaiting Tighe's MAME test.
+
+Appended 2026-12-20: `dx-build-07_2026-12-20_1332` = dx-build-06 plus the maze-start energizer
+hide with the interrupt masked (Tighe's stray energizer marks; the race is Bally's). Passed its
+MAME checks. Awaiting Tighe's test.

@@ -320,5 +320,24 @@ class EyesDisplay(unittest.TestCase):
                          [0x83EB, 0x8369, 0x847A, at("NAMES"), at("NPIN1"), at("NPIN2")])
 
 
+    def test_energizer_fix_changes_only_the_hide_loop_and_code(self):
+        import build_eyes
+        import build_ghost_artwork as artwork
+        images = {}
+        for name in ("dx_03.json", "dx_04.json"):
+            spec = json.loads((ROOT / "specs/graphics" / name).read_text())
+            original, changes, report, listing = build_eyes.declared(spec)
+            images[name] = (artwork.declared_image(spec, original, changes), report, listing)
+        three, (four, report, listing) = images["dx_03.json"][0], images["dx_04.json"]
+        end = max(int(images[n][1]["loader_and_table"]["end"].lstrip("$"), 16) for n in images)
+        allowed = {0x8000, 0xA000, 0xC000, 0xE000} | set(range(0x935C, 0x9368)) | set(range(0xD176, end + 1))
+        differing = {0x8000 + i for i, (a, b) in enumerate(zip(three, four)) if a != b}
+        self.assertTrue(differing <= allowed, sorted(f"{a:04X}" for a in differing - allowed))
+        import re
+        hide = int(re.search(r"^([0-9A-F]{4}) .*:\d+(?: \[\d+\])?\s+NHIDE\s", listing, re.M).group(1), 16)
+        self.assertEqual(four[0x935C - 0x8000:0x935F - 0x8000], bytes([0x7E]) + hide.to_bytes(2, "big"))
+        code = four[hide - 0x8000:hide - 0x8000 + 4]
+        self.assertEqual(code, bytes.fromhex("34011a10"))  # PSHS CC / ORCC #$10
+
 if __name__ == "__main__":
     unittest.main()

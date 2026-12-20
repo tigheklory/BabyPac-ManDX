@@ -1045,3 +1045,14 @@ Append-only. Dates use America/New_York.
   sprites 0-3 slot check to count only on-screen sprites. Unit tests OK.
 - The validator's overall result is FAILED on the attract check only. Tighe, 2026-12-20: "The
   game playes fie for me.  build accepted." (where he played it was not stated)
+
+## 2026-12-20 — DX build: stray energizer marks fixed
+
+- Tighe reported small energizer-like marks on the maze (upper and lower right), in MAME and on
+  the cabinet. Traced to Bally's maze-start energizer hide (`$935C`), which writes the VDP with
+  the interrupt enabled; an interrupt between its address writes leaves the cell in the maze
+  colour, showing the maze bitmap's inverted energizer bits. Reproduced with a test-only status
+  read. The original ROMs have the same race.
+- Built `dx-build-07_2026-12-20_1332` (`dx_04.json`, `energizer_hide_fix.asm`): the four hides
+  with the interrupt masked. Eyes display validator PASSED against dx-build-06; unit tests OK.
+- Not tested by Tighe yet.

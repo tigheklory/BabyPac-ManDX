@@ -216,3 +216,36 @@ the in-game ghost sprites.
   sprites on screen, like the eyes-sprite check; it then found none.
 
 Not tested: Tighe's MAME and cabinet tests.
+
+## Stray energizer marks (`dx-build-07_2026-12-20_1332`)
+
+**Report (Tighe, 2026-12-20):** "a portion of the enegizer slot graphics might end up on the
+maze", at the upper right and lower right energizer locations, in MAME and on real hardware.
+His screenshot showed light yellow pixels at screen x 198-199, y 92-93 and 98-99.
+
+**Cause (runtime observations unless marked):**
+- Each energizer cell holds Bally's inverted energizer: the maze bitmap gives the cell `$C3`,
+  `$81` (and zeros) on the lines the energizer uses. Colour `$1F` shows it (clear bits white),
+  `$11` hides it. Those bytes are the same in the original ROMs.
+- The maze draw first gives those lines the maze colour (`$B1` in maze 1; Bally's maze has
+  `$F1`), which shows the set bits as small corner marks. Tighe's pixels are exactly those bits
+  in colour `$B`. They match the inner corners of the pinball screen's energizer boxes, which is
+  why they looked like box graphics.
+- Right after the colours, `$935C-$9367` hides all four energizers through `$A01C` (`$BEE8`)
+  with the interrupt enabled (disassembly conclusion). `$BEEA` sets the VDP address with two
+  control-port writes, then writes the colours. In 12,000 frames every other caller (the
+  blink, an eaten energizer) ran with the interrupt masked; only these four calls did not.
+- The video interrupt reads the VDP status and writes VDP registers. A test-only status read
+  between the two address writes of the first hide left exactly Tighe's marks at the upper
+  right energizer. An interrupt landing there is rare, so the marks appear only sometimes.
+- The race is in Bally's code; the original ROMs have it too (white marks there).
+
+**Fix (`specs/graphics/energizer_hide_fix.asm`, spec `dx_04.json`, `make dx-fix-rom`):** the same
+four calls with the interrupt masked (`$935C` → a 15-byte routine). The interrupt waits at
+most about 600 cycles; the maze draw itself masks it for 3,376 cycles per band.
+
+**Validation (MAME 0.276):**
+- All 16 maze-start hides in 12,000 frames ran with the interrupt masked.
+- Eyes display validator against dx-build-06: PASSED, including the attract sprite table
+  identical frame for frame; AI suite 0 mismatches; interrupt max 8,665 cycles.
+- Unit tests OK. Not tested by Tighe yet.
