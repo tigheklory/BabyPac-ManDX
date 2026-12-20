@@ -272,6 +272,11 @@
       "id": "dx-build-13_2026-12-20_1439",
       "built": "2026-12-20 14:39",
       "description": "DX build: the difficulty menu for two-player games too; Video only energizers per player"
+    },
+    {
+      "id": "dx-build-14_2026-12-20_1450",
+      "built": "2026-12-20 14:50",
+      "description": "DX build: LEVEL redrawn on the life-start screen and blanked at game over (no EL remnant)"
     }
   ]
 }
