@@ -378,3 +378,36 @@ candidate once this is done.
   mismatches, interrupt max 9,628 cycles. Unit tests OK.
 - Not tested: two players (no level shown by design); reaching level 255 in play; Tighe's
   MAME and cabinet tests.
+
+## The difficulty menu for two-player games (`dx-build-13_2026-12-20_1439`)
+
+**Request (Tighe, 2026-12-20, no prompt ID):** two-player games always started in Easy (the menu
+did not run, and DIFF kept its last value: 0 after power-on). He chose a selectable mode, one
+setting for the whole session: "Let's go selectable".
+
+**Evidence (runtime observations, MAME, original ROMs and dx-build-12):** two coins and 2 Players
+Start make the MPU send one `$F2`; the dispatch entry `$8692` sends it to `$880E`, which calls
+`$87F6` and marks a two-player game (`$602B` bit 1). The follow-up commands come as for `$F1`.
+In a two-player game `$602B` bit 0 is the playing player at a death (`$9075`) and at the maze
+draw (`$93C8`), but at the life start (`$8836`) it is still the previous player's: it changes at
+`$8848`.
+
+**Change** (`difficulty_menu4.asm`, `video_only4.asm`; spec `dx_08.json`, `make dx-2p-rom`):
+- `$8692` points at the menu too. The menu remembers which start called it (MSTART `$62E8`)
+  and goes on to `$87F6` or `$880E`.
+- Video only keeps the carried-over energizers per player (VSAV0 `$62E6`, VSAV1 `$62E7`): a
+  new game fills both; a lost life saves into the dying player's; a new maze fills the playing
+  player's; the maze draw puts the playing player's into `$6042`.
+
+**Validation (MAME 0.276):**
+- **Two players, no input:** the menu showed; Pro; the MPU's queued commands followed in the
+  original order; the players alternated as in the original.
+- **Two players, Down:** Video only; escapes closed for both players; VIDEO ONLY MODE shown;
+  player 1 died with `$99` and got `$99` back; player 2 started with `$FF`, ate them all and
+  kept 0 while player 1 kept `$99`. No LEVEL in two-player games (2UP is there).
+- **One player:** menu paths as before (no input Pro, Up Easy, Down Video only, Down + Right at
+  once, a held stick ignored); Video only carries the energizers over a death as before.
+- Eyes display validator against dx-build-12: PASSED, attract identical, AI suite 0
+  mismatches, interrupt max 9,628 cycles. Unit tests OK.
+- Not tested: Tighe's MAME and cabinet tests, including whether the real MPU waits through the
+  menu on a two-player start as it does on a one-player start.

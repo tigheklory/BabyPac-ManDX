@@ -179,3 +179,7 @@ Appended 2026-12-20: `dx-build-12_2026-12-20_1420` is the current DX build and T
 release candidate: dx-build-10 plus VIDEO ONLY MODE on Video only's life-start screen and the
 level number (1-255) at the maze's top right in one-player games. Passed its MAME checks.
 Awaiting Tighe's test.
+
+Appended 2026-12-20: `dx-build-13_2026-12-20_1439` is the current DX build (release candidate):
+dx-build-12 plus the difficulty menu for two-player games (one setting per session) and Video
+only energizers kept per player. Passed its MAME checks. Awaiting Tighe's test.

@@ -1088,3 +1088,12 @@ Append-only. Dates use America/New_York.
   (layout). Own level counter, 1-255 held, shown in one-player games in every mode.
 - MAME screenshots as intended (1, 2 in play, 9, 10, 99, 100, 255). Eyes display validator
   PASSED; unit tests OK. Not tested by Tighe yet.
+
+## 2026-12-20 — DX build: menu for two-player games
+
+- Tighe chose a selectable mode for two-player games (one setting per session).
+- Found the two-player start: one `$F2` command (entry `$8692` → `$880E`). Built
+  `dx-build-13_2026-12-20_1439` (`dx_08.json`, `difficulty_menu4.asm`, `video_only4.asm`): the
+  menu runs for `$F1` and `$F2`; Video only keeps each player's carried-over energizers.
+- MAME: two-player Pro and Video only as intended; one-player behaviour unchanged. Eyes display
+  validator PASSED; unit tests OK. Not tested by Tighe yet.
