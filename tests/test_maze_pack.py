@@ -401,5 +401,28 @@ class EyesDisplay(unittest.TestCase):
         self.assertEqual(seven[0x889D - 0x8000], 0xBD)
         self.assertEqual(seven[0x88A0 - 0x8000], 0x12)  # NOP after the JSR
 
+    def test_two_player_menu_build_points_both_starts_at_the_menu(self):
+        import re
+        import build_eyes
+        import build_ghost_artwork as artwork
+        images = {}
+        for name in ("dx_07.json", "dx_08.json"):
+            spec = json.loads((ROOT / "specs/graphics" / name).read_text())
+            original, changes, report, listing = build_eyes.declared(spec)
+            images[name] = (artwork.declared_image(spec, original, changes), report, listing)
+        seven, (eight, report, listing) = images["dx_07.json"][0], images["dx_08.json"]
+        end = max(int(images[n][1]["loader_and_table"]["end"].lstrip("$"), 16) for n in images)
+        jsrs = (0x8715, 0x92B8, 0x8836, 0x92D1, 0x9075, 0x93C8, 0x9501, 0x86D9, 0x889D)
+        allowed = {0x8000, 0xA000, 0xC000, 0xE000, 0x8690, 0x8691, 0x8692, 0x8693, 0x82DE, 0x82DF, 0x82F2, 0x82F3,
+                   0x935D, 0x935E} | {a + k for a in jsrs for k in (1, 2)} | set(range(0xD176, end + 1))
+        differing = {0x8000 + i for i, (a, b) in enumerate(zip(seven, eight)) if a != b}
+        self.assertTrue(differing <= allowed, sorted(f"{a:04X}" for a in differing - allowed))
+
+        def at(label):
+            return int(re.search(rf"^([0-9A-F]{{4}}) .*:\d+(?: \[\d+\])?\s+{label}\s", listing, re.M).group(1), 16)
+
+        self.assertEqual(eight[0x8690 - 0x8000:0x8692 - 0x8000], at("MENU1").to_bytes(2, "big"))
+        self.assertEqual(eight[0x8692 - 0x8000:0x8694 - 0x8000], at("MENU2").to_bytes(2, "big"))
+
 if __name__ == "__main__":
     unittest.main()

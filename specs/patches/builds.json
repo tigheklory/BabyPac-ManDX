@@ -267,6 +267,11 @@
       "id": "dx-build-12_2026-12-20_1420",
       "built": "2026-12-20 14:20",
       "description": "DX build: VIDEO ONLY MODE line in Video only; level number at the top right (1-255)"
+    },
+    {
+      "id": "dx-build-13_2026-12-20_1439",
+      "built": "2026-12-20 14:39",
+      "description": "DX build: the difficulty menu for two-player games too; Video only energizers per player"
     }
   ]
 }
