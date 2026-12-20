@@ -174,3 +174,8 @@ default, Up/Down, Right confirms). Passed its MAME checks. Awaiting Tighe's test
 Appended 2026-12-20: `dx-build-10_2026-12-20_1407` is the current DX build: dx-build-09 with
 Video only's energizers held until the maze is drawn and, in Video only, the fruit following
 the level. Passed its MAME checks. Awaiting Tighe's test.
+
+Appended 2026-12-20: `dx-build-12_2026-12-20_1420` is the current DX build and Tighe's intended
+release candidate: dx-build-10 plus VIDEO ONLY MODE on Video only's life-start screen and the
+level number (1-255) at the maze's top right in one-player games. Passed its MAME checks.
+Awaiting Tighe's test.

@@ -1079,3 +1079,12 @@ Append-only. Dates use America/New_York.
   the MPU's fruit command, in Video only.
 - MAME: no energizer on any captured PLAYER 1 screen; fruit index = level for levels 1, 2, 5,
   8 and 8 for level 9. Eyes display validator PASSED; unit tests OK. Not tested by Tighe yet.
+
+## 2026-12-20 — DX build: VIDEO ONLY MODE line and level number
+
+- Tighe: Video only should say VIDEO ONLY MODE instead of USE ESCAPES TO PLAY PIN, and the
+  maze's top right should show the level up to 255. He sees this as the release candidate.
+- Built `dx-build-12_2026-12-20_1420` (`dx_07.json`, `video_only3.asm`); `dx-build-11` superseded
+  (layout). Own level counter, 1-255 held, shown in one-player games in every mode.
+- MAME screenshots as intended (1, 2 in play, 9, 10, 99, 100, 255). Eyes display validator
+  PASSED; unit tests OK. Not tested by Tighe yet.

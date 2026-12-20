@@ -343,3 +343,38 @@ pinball side lanes ("ADVANCE FRUITS & TUNNEL BY LIGHTING SIDE LANES").
 - **Eyes display validator** against dx-build-09: PASSED, attract identical, AI suite 0
   mismatches, interrupt max 9,628 cycles. Unit tests OK.
 - Not tested: two players; Tighe's tests.
+
+## VIDEO ONLY MODE line and the level number (`dx-build-12_2026-12-20_1420`)
+
+**Requests (Tighe, 2026-12-20, no prompt ID), after playing dx-build-10:** "on the video only mode
+we should not have 'USE ESCAPES TO PLAY PIN' it should instead say 'VIDEO ONLY MODE'"; and "It
+would be cool if the upper right when playing a maze said the level number where there is
+black space make sure it can handle up to Level 255". He considers the DX build a release
+candidate once this is done.
+
+**Evidence (disassembly conclusions):**
+- The life-start screen draws USE ESCAPES TO PLAY PIN at `$889A-$88A3` (X `$17E0`, Y `$8E1D`,
+  color 7).
+- The game's level `$6039` runs 1-16, then 13-16 again (`$92A0-$92AA`), so it cannot show 255.
+- In two-player games the top right holds 2UP (`$9189`: `$0400`) and player 2's score;
+  `$602B` bit 1 marks a two-player game (`$880E`).
+
+**Change** (`video_only3.asm` replaces `video_only2.asm`; spec `dx_07.json`,
+`make dx-level-rom`):
+- Video only: `$889D` points the line at VIDEO ONLY MODE (`$13E0`, x 32-151, the original
+  line's centre), same color. Easy and Pro keep USE ESCAPES TO PLAY PIN.
+- Every mode, one-player games: LEVELN (`$62E0`) is 1 when a game starts and +1 at each new
+  maze, held at 255. The maze draw (`$93C8`) shows LEVEL (color 6) at x 152-191 on the top line
+  (`$0400`, where 2UP goes) and the number in white below it, right-aligned (`$0210`), without
+  leading zeros.
+- `dx-build-11_2026-12-20_1419` is superseded: it put LEVEL at x 144, where it read as one
+  phrase with HIGH SCORE.
+
+**Validation (MAME 0.276):**
+- Screenshots: VIDEO ONLY MODE on the Video only life-start screen, USE ESCAPES TO PLAY PIN
+  in Pro; LEVEL 1 on the first maze; a real level 2 after the automatic player cleared maze 1;
+  9, 10, 99, 100 and 255 (test-only RAM write before the maze draw) all right-aligned.
+- Eyes display validator against dx-build-10: PASSED, attract identical, AI suite 0
+  mismatches, interrupt max 9,628 cycles. Unit tests OK.
+- Not tested: two players (no level shown by design); reaching level 255 in play; Tighe's
+  MAME and cabinet tests.
