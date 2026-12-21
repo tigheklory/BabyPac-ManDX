@@ -1114,3 +1114,5 @@ Append-only. Dates use America/New_York.
 - Tighe accepted `dx-build-14_2026-12-20_1450` (`3da546f`, "Release Candidate 1.1 (Build #14)")
   as the release, with the known attract timing difference. Recorded in `DX_BUILDS.md` and
   `CURRENT_STATE.md`. No code or ROM change.
+- Annotated tag `v1.0` created on `3da546f` ("Baby Pac-Man DX 1.0", with the four output ROM
+  hashes from the build manifest). Local only until Tighe pushes it.
