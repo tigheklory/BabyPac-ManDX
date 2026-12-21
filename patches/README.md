@@ -127,7 +127,12 @@ the warning.
 
 ### EPROM programmer software
 
-- **Any programmer:** use the software that came with it.
+- **GQ-4x4 (used for the cabinet-tested chips):**
+  - Software: GQUSBprg, from [mcumall.com](https://www.mcumall.com/). It runs on Windows.
+  - Device setting: choose **MBM2764** for Fujitsu MBM27C64 chips. The generic 27C64 setting
+    failed on those chips.
+  - Load the file, Write, then Verify.
+- **Any other programmer:** use the software that came with it.
 - **TL866 / T48 (XGecu) programmers:**
   - Windows: Xgpro, from [xgecu.com](http://www.xgecu.com/en/).
   - Mac and Linux: the free [minipro](https://gitlab.com/DavidGriffith/minipro).
