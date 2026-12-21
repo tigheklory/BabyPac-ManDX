@@ -1,5 +1,9 @@
 # Baby Pac-Man DX
 
+> **Want to play it?** Baby Pac-Man DX 1.0 is released. See
+> [patches/README.md](patches/README.md) for which patch to use and how to make the ROMs on
+> Windows, Mac or Linux.
+
 Baby Pac-Man DX is a native ROM enhancement project for Bally Midway's 1982
 Baby Pac-Man video/pinball hybrid. The production target is the original Bally
 MPU, Vidiot board, MC6809, TMS9928A, MC6803 sound system, CRT, controls, and

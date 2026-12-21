@@ -1130,3 +1130,13 @@ Append-only. Dates use America/New_York.
 - Physical observation: Tighe ran `dx-build-14_2026-12-20_1450` (v1.0) on his Baby Pac-Man
   cabinet: "it runs great!" Recorded in `DX_BUILDS.md`, `CURRENT_STATE.md` and the
   2026-12-20 handover summary.
+
+## 2026-12-20 — Release instructions for the patches folder
+
+- Tighe: the latest patch is not clear to someone browsing `patches/` on GitHub. Rewrote
+  `patches/README.md` as a short guide: use `dx-build-14_2026-12-20_1450` for DX 1.0 (and why
+  `directional-eyes-build-16` is not newer), what to download for Windows, Mac and Linux, the
+  three steps, MAME, EPROMs and sockets, hashes, and other BPS patchers. The older builds' notes
+  are kept at the end. `README.md` links to it.
+- Runtime check: `apply_patch.py dx-build-14_2026-12-20_1450 roms/babypac.zip` reproduced all
+  four v1.0 hashes. The Windows and Mac commands, Rom Patcher JS and Flips were not tested.
