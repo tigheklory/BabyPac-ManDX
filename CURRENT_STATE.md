@@ -190,3 +190,6 @@ Its validation and the collage `artifacts/pacman_dx_collage_rc.png` are in `docs
 
 Appended 2026-12-20: Tighe accepted `dx-build-14_2026-12-20_1450` ("Release Candidate 1.1
 (Build #14)", `3da546f`) as the release. It is the current DX build.
+
+Appended 2026-12-20: Tighe ran `dx-build-14_2026-12-20_1450` (v1.0) on his cabinet: "it runs
+great!" It is now the cabinet-tested build.

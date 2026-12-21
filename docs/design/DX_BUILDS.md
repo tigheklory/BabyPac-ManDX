@@ -445,3 +445,6 @@ LEVEL and the number. LEVEL stays on the pinball and initials screens of a one-p
 **Release (2026-12-20):** Tighe accepted `dx-build-14_2026-12-20_1450` as the release, including
 the attract timing difference above. This record does not state which of his tests (MAME or
 cabinet) the acceptance followed.
+
+**Cabinet test (2026-12-20), physical observation:** Tighe ran `dx-build-14_2026-12-20_1450` on
+his Baby Pac-Man cabinet: "it runs great!" The details of what he played were not stated.

@@ -1124,3 +1124,9 @@ Append-only. Dates use America/New_York.
   directional eyes steps 1-8, DX builds 02-14, the v1.0 release and tag, and the TMS-RGB /
   PICO9918 / monitor research) as a self-contained handover for another assistant. It carries
   no prompt ID.
+
+## 2026-12-20 — dx-build-14 cabinet test (Tighe)
+
+- Physical observation: Tighe ran `dx-build-14_2026-12-20_1450` (v1.0) on his Baby Pac-Man
+  cabinet: "it runs great!" Recorded in `DX_BUILDS.md`, `CURRENT_STATE.md` and the
+  2026-12-20 handover summary.
