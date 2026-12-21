@@ -1116,3 +1116,11 @@ Append-only. Dates use America/New_York.
   `CURRENT_STATE.md`. No code or ROM change.
 - Annotated tag `v1.0` created on `3da546f` ("Baby Pac-Man DX 1.0", with the four output ROM
   hashes from the build manifest). Local only until Tighe pushes it.
+
+## 2026-12-20 — Handover summary since the 2026-12-17 summary
+
+- At Tighe's request, `docs/design/SINCE_2026-12-17_WORK_SUMMARY_2026-12-20.md` documents
+  everything after `SINCE_0034_WORK_SUMMARY_2026-12-17.md` (sprite map, maze packing,
+  directional eyes steps 1-8, DX builds 02-14, the v1.0 release and tag, and the TMS-RGB /
+  PICO9918 / monitor research) as a self-contained handover for another assistant. It carries
+  no prompt ID.
