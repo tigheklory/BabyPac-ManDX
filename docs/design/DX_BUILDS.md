@@ -441,3 +441,7 @@ LEVEL and the number. LEVEL stays on the pinball and initials screens of a one-p
   Baby's flight phase and a few screen-change frames differ.
 - The build was committed in the repository as "Release Candidate 1.1 (Build #14)" (`3da546f`,
   2026-12-20 14:58), before this validation finished. Tighe's test results are not recorded here.
+
+**Release (2026-12-20):** Tighe accepted `dx-build-14_2026-12-20_1450` as the release, including
+the attract timing difference above. This record does not state which of his tests (MAME or
+cabinet) the acceptance followed.

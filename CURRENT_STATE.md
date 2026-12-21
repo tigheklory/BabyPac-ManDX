@@ -187,3 +187,6 @@ only energizers kept per player. Passed its MAME checks. Awaiting Tighe's test.
 Appended 2026-12-20: `dx-build-14_2026-12-20_1450` ("Release Candidate 1.1 (Build #14)",
 `3da546f`) = dx-build-13 with LEVEL redrawn on the life-start screen and blanked at game over.
 Its validation and the collage `artifacts/pacman_dx_collage_rc.png` are in `docs/design/DX_BUILDS.md`.
+
+Appended 2026-12-20: Tighe accepted `dx-build-14_2026-12-20_1450` ("Release Candidate 1.1
+(Build #14)", `3da546f`) as the release. It is the current DX build.

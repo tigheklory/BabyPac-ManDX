@@ -1108,3 +1108,9 @@ Append-only. Dates use America/New_York.
   the attract timing check (the new game-over hook also runs at power-on; traced). The build
   was committed in the repository as "Release Candidate 1.1 (Build #14)" (`3da546f`); Andy's
   records were committed after it.
+
+## 2026-12-20 — dx-build-14 accepted as the release
+
+- Tighe accepted `dx-build-14_2026-12-20_1450` (`3da546f`, "Release Candidate 1.1 (Build #14)")
+  as the release, with the known attract timing difference. Recorded in `DX_BUILDS.md` and
+  `CURRENT_STATE.md`. No code or ROM change.
