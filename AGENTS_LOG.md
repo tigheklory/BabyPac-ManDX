@@ -1217,3 +1217,15 @@ Append-only. Dates use America/New_York.
   tick from a cycle counter. `sound-build-14_2026-12-22_1542` (11-13 superseded: timing).
   MAME 334 s DX automatic play: commands identical, 354 other sounds identical, effect pitch
   sequences as Pac-Man's. Unit tests OK. Not tested by Tighe yet.
+
+## 2026-12-22 — Sound patch: Pac-Man's effect engine; fruit, ghost, death, credit (sound-build-17)
+
+- Tighe: bring over fruit, credit, ghost eaten, Baby dying, etc.; also curious about Ms. Pac-Man
+  (MAME `mspacman` verifies with his `mspacman.zip` alone).
+- Mapped Baby Pac-Man's sound commands (video board `$84FB` callers, pinball `$00` credit) and
+  Pac-Man's request bits. Ported Pac-Man's effect engine to U29 with the 16 effect records
+  from the owner's ROM; background (two voices) and stand-alone (one voice) engines.
+- Found and fixed two bugs in testing: stack growth into the voice blocks (also latent in
+  sound-builds 10-14) and a death silenced by a stale flag. `sound-build-17_2026-12-22_1621`
+  (15, 16 superseded). MAME: Baby Pac-Man's own sounds identical; every Pac-Man effect matches
+  the engine model frame by frame. Unit tests OK. Not tested by Tighe yet.

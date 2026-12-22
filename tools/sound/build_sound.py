@@ -23,8 +23,8 @@ import apply_patch  # noqa: E402
 import make_sound_rom as sound  # noqa: E402
 
 DX_BUILD = "dx-build-14_2026-12-20_1450"
-DESCRIPTION = ("Sound: tune at Pac-Man's pitch and speed with Pac-Man's bass; Pac-Man's siren "
-               "(first stage), frightened and dot sounds, read from the owner's Pac-Man ROMs; U29 only")
+DESCRIPTION = ("Sound: tune at Pac-Man pitch/speed with Pac-Man bass; Pac-Man siren (stage 1), frightened, dot, "
+               "fruit, ghost eaten, death and credit sounds via a port of Pac-Man's effect engine; U29 only")
 
 
 def main() -> int:

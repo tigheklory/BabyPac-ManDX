@@ -220,3 +220,115 @@ Not tested: Tighe's listening, and the cabinet.
   found in the commands; or a DX change that sends a stage. The second works in DX only.
 - **Fruit, credit, ghost-eaten and the other sounds.** These need the commands mapped to Baby
   Pac-Man's sounds, and volume envelopes in the engine.
+
+## Pac-Man's effect engine in U29: `sound-build-17_2026-12-22_1621`
+
+**Request (Tighe, 2026-12-22):** "Let's do the fruit, credit, ghost eaten, baby dying, etc
+effects." He also asked about Ms. Pac-Man's sounds, for later.
+
+**Which command is which sound.** Disassembly conclusions:
+- **Video board.** It requests sounds through `$84FB`:
+  - fruit eaten: `$1A`, at `$81D3`;
+  - ghost eaten: `$19`, once in each ghost's code (`$AE13`, `$B1F1`, `$B5D9`, `$BA5A`);
+  - Baby's death: `$13` (`$9078`, after the death clears), then `$14` (`$9091`);
+  - stop: `$18`;
+  - siren and frightened: `$15`, `$16`.
+- **Pinball board.** It sends sound commands `$A0-$BF`, forwarded as raw `$00-$1F`. The credit
+  is raw `$00`, runtime observation (MAME, at Coin).
+- **Pac-Man.** The request bits are set at:
+  - `$02F7`: voice 1, effect 1, with the credit count;
+  - `$2B3C`: voice 1, effect 0, with a life added;
+  - `$1A06`: voice 3, effects 0/1, the dot;
+  - `$19C8`: voice 3, effect 2, taken to be the fruit;
+  - `$1783`: voice 3, effect 3, after the ghost score;
+  - `$12F9` and `$1346`: voice 3, effects 4 and 5, the death sequence.
+
+**Design.** The script stores all 16 Pac-Man effect records, 128 bytes from the owner's ROM,
+and a port of Pac-Man's effect engine (`$2DEE`) in 6803 code. Parts:
+- **One effect per voice, per frame:**
+  - length, step and repeat;
+  - reverse, with the base step every other repeat;
+  - the volume per repeat;
+  - volume envelope modes 1-4, on a frame counter;
+  - frequency = (current << octave) × 96000 / 65536.
+- **The step** is current × (k << octave) / 256, where k = 256 × 12000 / sample rate. The
+  waveform index is the low 5 bits of the phase's high byte; the 8 waveforms are stored as
+  sample × 16 at `$FD00`.
+- **Volume:** sample × 16 × (12 × volume) / 256, using MUL. That is 0.75 × sample × volume.
+  The bias 0.75 × 7.5 × volume is removed per frame, so volume changes don't click.
+- **Background** (siren, frightened):
+  - voice A holds the background effect, voice B the voice-3 effects;
+  - 99 cycles per sample, a frame tick every 32 samples.
+  - A new voice-3 request is dropped if a higher-numbered voice-3 effect is still playing, as in
+    Pac-Man, where the highest request bit plays.
+- **Stand-alone:** one voice, 54 cycles per sample. It is used for the credit, and for voice-3
+  effects when no background is playing (the death).
+- **Takeover** (`$E1AC`). A table maps Baby Pac-Man's internal sound numbers to Pac-Man records:
+  - `$01` → dot, the halves alternating;
+  - `$02`/`$03` → death 1/2;
+  - `$08` → ghost eaten;
+  - `$09` → fruit;
+  - `$17` → credit.
+  Voice-3 effects mix into a running background and return with `RTI`. Everything else plays
+  stand-alone, with the original stack and priority handling.
+- **Memory.** Baby Pac-Man's replaced tune, dot, siren and effect engines (`$F600-$FA63`) are
+  freed. Their command-table entries and background jumps (`$E010-$E023`, `$E213`, `$E219`) are
+  redirected. Raw `$2B` and `$3F` also index entries `$03`/`$09` through table bytes past
+  `$1F`; they reach the same handlers, as in the original. Not seen in play.
+
+**Two fixes found while testing**, both runtime observations, traced:
+1. **The stack** (sound-build-15 → 16):
+   - Priority-3 commands (`$15`-`$18`, `$1B`) run nested in the interrupt and never return, and
+     Baby Pac-Man's original sounds all reset the stack when they take over.
+   - Mixed effects return with `RTI` instead, so with only priority-3 commands and mixed effects,
+     the stack grew into the voice blocks at `$A0-$E7`.
+   - After about 90 s of play, the sound CPU stopped taking commands.
+   - Fix: a background sound resets the stack (`LDS #$00FF`) when it starts; it never returns.
+   - **The same growth existed in sound-builds 10-14**, more slowly, because mixed dots also
+     return with `RTI`. It did not show in their 334 s tests, but a long game could have
+     corrupted their state. They are superseded.
+2. **The death sound** (sound-build-16 → 17). `$18` (stop) clears the background without
+   passing the takeover hook, so the "mixing" flag stayed set, and the death was queued for a
+   background that no longer ran: silence. Fix: `$E1D1`, the only way to the idle loop or a
+   background, now clears the flag. The new background sets it again.
+
+**Validation of sound-build-17** (MAME 0.276, DX 1.0; 334 s of automatic play, and 334 s with
+the player going for the fruit; runtime observations):
+- **The game:** all sound commands from the video board are identical (1,003).
+- **Baby Pac-Man's own sounds:** every one still played by its own code compares identical to
+  the original, sample for sample within 5 samples of start shift. The DAC writes were
+  separated by program counter. The only difference is the credit, which is now Pac-Man's.
+  - Sound starts are about 190 µs later than before, for the takeover table search.
+- **The RAM check:** scrambling `$84-$EF` in the original game, while any of the replaced sounds
+  played, changed no other sound. That RAM is free for the new engines while they run.
+- **Every Pac-Man effect, frame by frame, against the model of Pac-Man's engine** (frequency
+  and volume):
+
+  | Effect | Runs | Result |
+  |---|---|---|
+  | Dot (both halves) | 336 + 229 | exact; 22 cut short by the next request |
+  | Ghost eaten | 28 | exact |
+  | Fruit | 3 | exact |
+  | Credit | 14 | exact |
+  | Death 2 | 5 | exact |
+  | Death 1 | 6 | exact, but cut short every time |
+  | Siren and frightened | — | exact; each restart restarts the effect |
+
+  Death 1 is cut short because Baby Pac-Man sends `$14` 2.05 s after `$13`, while Pac-Man's
+  first death part lasts 2.76 s (167 frames).
+- Unit tests OK, including the hash of sound-build-17 and the effect model against the Pac-Man
+  trace.
+
+Clips (local, `artifacts/sound/`): `mame_credit_*`, `mame_fruit_*`, `mame_ghost_eaten_*` and
+`mame_death_*`, each `_original` and `_sound_build_17`.
+
+**Open for Tighe:**
+- **The death timing.** Let `$14` cut Pac-Man's first death part, as now, or wait until it
+  finishes? Waiting would put the pops about 0.7 s later against Baby's animation.
+- **Extra life.** Pac-Man's voice 1 effect 0 is not used: Baby Pac-Man's extra-life sound has
+  not been identified.
+- **The eyes sound.** Pac-Man's voice 2 effect 6, the eyes returning, is not used.
+- **The siren stages.**
+- **Ms. Pac-Man's sounds.**
+
+Not tested: Tighe's listening, and the cabinet.
