@@ -1192,3 +1192,16 @@ Append-only. Dates use America/New_York.
 - `sound-build-07_2026-12-22_1453` validated in MAME: bit-identical outside the tune in the
   original game and DX (334 s automatic play included); pitch and envelope as Pac-Man.
   Builds 05, 06 and 08 superseded (traced). Unit tests OK. Not tested by Tighe yet.
+
+## 2026-12-22 — Sound patch: siren keeps playing with the dot mixed in (sound-build-10)
+
+- Tighe: fix the siren cutting out for each dot (U29 only); require both Baby Pac-Man and
+  Pac-Man ROMs, as an easy Python script; the DX tune-on-menu timing and mode-select changes
+  come later.
+- `tools/sound/make_sound_rom.py` (user script) and `tools/sound/build_sound.py` (numbered
+  builds). New siren engine at the same 108 cycles, dot mixed as a second voice, the tune with
+  Pac-Man's bass waveform read from the user's PROM. Details: `docs/design/SOUND_PATCH.md`.
+- `sound-build-10_2026-12-22_1520` (09 superseded: 8-cycle delay on every command). MAME, 334 s
+  DX automatic play: commands identical; 354 other sounds identical; the three siren-engine
+  sounds start from a different waveform position, within the original's own variation; siren
+  exact before the first dot and continuous through dots. Unit tests OK. Not tested by Tighe.

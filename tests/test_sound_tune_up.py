@@ -69,3 +69,35 @@ class TuneBassTests(unittest.TestCase):
         pages = bass.pages(self.original)
         peak = max(abs(x - 128) for x in pages[bass.BASS_PAGE]) * bass.VSTART / 256 + bass.MELODY_AMP
         self.assertLessEqual(peak, 126)
+
+
+import make_sound_rom as release  # noqa: E402
+
+PUCKMAN = ROOT / "roms/puckman.zip"
+RELEASE_EXPECTED = "d4c2d3a5a52e5e38db3b11158324ca9bb3d58df84f350d5df6bbb95b85df95c4"  # sound-build-10
+
+
+@unittest.skipUnless(ARCHIVE.exists() and PUCKMAN.exists(), "needs the owner's babypac.zip and puckman.zip")
+class SoundRomTests(unittest.TestCase):
+    def setUp(self):
+        self.original = release.read_files(ARCHIVE)[release.U29]
+        prom = release.find(release.read_files(PUCKMAN), release.PROM_SHA256, release.PROM_NAMES)
+        self.new = release.build(self.original, prom)
+
+    def test_reproduces_sound_build_10(self):
+        self.assertEqual(hashlib.sha256(self.new).hexdigest(), RELEASE_EXPECTED)
+
+    def test_rom_test_sum_still_passes(self):
+        self.assertEqual((sum(self.new) + 1) & 0xFF, 0)
+
+    def test_changes_only_hooks_tune_area_and_free_space(self):
+        allowed = [(0xE1AC, 0xE1AF), (0xF600, 0xF7A8), (0xF87F, 0xF882), (0xF895, 0xF898),
+                   (0xF9C4, 0xF9C7), (0xFB00, 0xFFF0)]
+        for offset, (a, b) in enumerate(zip(self.original, self.new)):
+            if a != b:
+                address = release.BASE + offset
+                self.assertTrue(any(lo <= address < hi for lo, hi in allowed), f"${address:04X}")
+
+    def test_rejects_other_roms(self):
+        with self.assertRaises(release.Stop):
+            release.build(self.new, b"\x00" * 256)
