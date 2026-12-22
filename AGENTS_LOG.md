@@ -1155,3 +1155,17 @@ Append-only. Dates use America/New_York.
   patches. Patches README and README point to Releases.
 - Runtime check: two runs gave the same zip. Rom Patcher JS itself was not tried (its docs: BPS
   supported; shows CRC32, MD5 and SHA-1).
+
+## 2026-12-22 — Start tune comparison (analysis only)
+
+- Tighe: the start tune is the same as Pac-Man's but its pitch and speed are off; compare both as
+  audio and as code. Findings in `docs/design/START_TUNE_COMPARISON.md`.
+- Disassembly conclusions (U29): command `$11` → `$E149` → `$E010[0]` = `$F9C4`, a two-voice
+  wavetable player (sine melody, 3-harmonic bass, no envelope), note table `$F600-$F7A7`
+  (53 rows), 12,388.6 samples/s. A Python model matched MAME's DAC output 49,152 of 49,152.
+- Runtime observations (MAME, Pac-Man traced at its sound registers): same notes and rhythm;
+  Baby Pac-Man is 6.27 semitones higher, 6.1 % faster (124.0 vs 132.0 ms per step), and its
+  bass does not decay.
+- Proposal, not built: rescale the increments, slow the sample loop to 77 cycles
+  (`PSHX`/`PULX` at `$FA08`), optional bass decay pages. Needs U29 (a fifth EPROM). Local
+  previews in `artifacts/sound/`. No ROM changed; no Pac-Man data committed.

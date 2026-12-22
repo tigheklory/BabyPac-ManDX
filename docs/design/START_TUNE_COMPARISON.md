@@ -1,0 +1,98 @@
+# Start tune: Baby Pac-Man compared with Pac-Man (analysis, 2026-12-22)
+
+Request (Tighe, no prompt ID): the start tune is the same in both games, but in Baby Pac-Man the
+pitch and speed are off, so it sounds "bootleg". He asked for the tune to be taken from both games,
+as audio and as code, and compared. Nothing was built and no ROM was changed.
+
+Evidence labels follow `AGENTS.md`. MAME 0.276 runs are runtime observations. The Pac-Man
+reference is MAME's `puckman` set (the owner's local copy). No Pac-Man data, audio or tables are
+committed. The audio clips and scripts are local only, in `artifacts/sound/`.
+
+## How Baby Pac-Man plays the tune
+
+These are disassembly conclusions from U29 (`891-12-u29.764`), the MC6803 sound program.
+
+**Getting the command.**
+- The Vidiot sends sound command `$11` at game start. Runtime observation: Vidiot U7 port B
+  carried the two nibbles at the start press.
+- The 6803 reads it in its input-capture handler (`$FA6F`), two 4-bit halves from port 2, and
+  then the dispatcher at `$E191` takes over.
+- Table `$E149` maps the command to an internal number and a priority: `$11` gives internal 0 with
+  priority 2.
+- Table `$E010` entry 0 points to `$F9C4`, the start tune routine.
+
+**The player (`$F9C4-$FA63`).** This is a two-voice wavetable player.
+- Each voice has a 16-bit phase (`$8A:$8B` and `$92:$93`) and a 16-bit increment (`$8C:$8D` and
+  `$94:$95`).
+- The phase's high byte indexes a 256-byte waveform page (`$89` and `$91`).
+- Each sample is (voice A + voice B) / 2, written to the DAC at port 1.
+- The sample loop takes 72 cycles. Every 128 samples, 30 more cycles advance the duration counter
+  (`$84:$85`). At an E clock of 3.579545 MHz / 4, this gives:
+  - **12,388.6 samples per second**;
+  - a **10.332 ms** duration unit.
+- Runtime observation: MAME wrote 49,153 DAC values in 3.97 s, which matches.
+
+**The note table.**
+- It's at `$F600-$F7A7`: 53 rows of 8 bytes. Each row is: duration (word), page A, increment A
+  (word), page B, increment B (word). A duration low byte of 0 ends the tune.
+- Pitch = 12,388.6 × increment / 65,536 Hz.
+- Total length 3.968 s.
+
+**The waveforms.**
+- The melody uses page `$E9`, a pure sine.
+- The bass uses page `$ED`, harmonics 1, 2 and 3 at equal strength.
+- There is no volume envelope: notes switch on and off at full level.
+
+**Model check, runtime observation:** a Python model of this player reproduces MAME's DAC output
+for the whole tune exactly: 49,152 of 49,152 values.
+
+## Comparison
+
+Pac-Man reference, runtime observation: its sound-chip frequency, volume and waveform registers
+were traced every frame in MAME.
+
+| | Pac-Man | Baby Pac-Man |
+|---|---|---|
+| Notes and rhythm | — | **Identical**: the melody's on/off pattern matches in all 64 half-steps; the bass follows the same pattern |
+| Key | about C, +50 cents | **6.27 semitones higher** (melody +624 to +636 cents over 35 aligned notes; bass about +622) |
+| Tuning against A440 | about -48 cents | about -21 cents; each game is in tune with itself |
+| Step (one eighth note) | 8 frames at 60.606 Hz = **132.0 ms** | 12 units = **124.0 ms**, so 6.1 % faster |
+| Length | 4.19 s | 3.97 s |
+| Melody sound | near-sine 4-bit waveform, steady volume, short on/off notes | pure sine, steady, same on/off notes |
+| Bass sound | waveform strong in the 2nd harmonic; volume falls one step per frame (14 to 7, or to 0 on long notes) | three equal harmonics; **no decay**, held at full level |
+
+So "pitch a little off" is a transposition of just over half an octave. Together with the faster
+tempo and the undamped bass, that accounts for most of the difference.
+
+## Proposal: a tune-up in U29 (not built)
+
+1. **Pitch:** rescale all 53 rows' increments by 2^(-626.6/1200), to Pac-Man's key. Table bytes
+   only.
+2. **Tempo:**
+   - replace the two `NOP`s at `$FA08` with `PSHX` and `PULX`, which take 9 cycles instead of 4,
+     so the loop takes 77 cycles;
+   - this gives 11,586.6 samples per second and a step of 132.6 ms, 0.4 % from Pac-Man;
+   - the increments in step 1 are calculated for the new rate.
+3. **Bass decay (optional):**
+   - split bass notes into rows that step down through pre-scaled copies of page `$ED`;
+   - this uses only table changes plus extra waveform pages;
+   - U29 has 1,266 free bytes at `$FAFE-$FFEF`, room for about 4 pages.
+
+Before any build:
+- Find and keep U29's power-on ROM check. `$FA9D-$FABF` walks a table from `$E000`, and the
+  checksum must still pass.
+- Check that no other sound uses `$F9C4-$FA63` or `$F600-$F7A7`.
+- Replacing U29 is a fifth EPROM, outside the four Vidiot program chips. That's Tighe's decision.
+
+Offline previews were rendered by the verified model, at 48 kHz with sample-and-hold like the
+DAC:
+- `artifacts/sound/1_pacman_start_tune.wav`;
+- `artifacts/sound/2_babypac_start_tune_original.wav`;
+- `artifacts/sound/3_babypac_start_tune_tuned.wav`: steps 1 and 2;
+- `artifacts/sound/4_babypac_start_tune_tuned_bass_decay.wav`: steps 1-3, with the decay
+  approximated;
+- `artifacts/sound/compare_all_in_order.wav`.
+
+Check, runtime observation: the tuned preview's first notes measure 67.4 Hz and 1,078 Hz, the
+same as Pac-Man's. MAME doesn't model the board's filter and amplifier, so how it really sounds
+is for Tighe's cabinet test.
