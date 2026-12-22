@@ -5,8 +5,9 @@
 
 BABYPAC  your Baby Pac-Man set 1 (MAME babypac.zip, or a folder of its files). The original
          game or a DX set both work: only the sound ROM U29 is changed.
-PACMAN   your Pac-Man ROMs (MAME puckman.zip, a full pacman set, or a folder). Only one
-         256-byte chip is read: the sound waveform PROM (pm1-3.1m / 82s126.1m).
+PACMAN   your Pac-Man ROMs: MAME puckman.zip, a full pacman set, or a folder. Two things are
+         read: the sound waveform PROM (pm1-3.1m / 82s126.1m) and the sound effect table in
+         the last program ROM (pm1_prg8.6p / pacman.6j).
 OUTPUT   a new folder (default: BabyPacManDX-Sound). It receives 891-12-u29.764 to program
          into a 2764/27C64 EPROM for socket U29, and babypac.zip for MAME.
 
@@ -14,10 +15,9 @@ Needs only Python 3.8 or newer. Your files are only read. Every input is checked
 SHA-256 before anything is written.
 
 What changes (only the sound program in U29):
-- The start tune plays at Pac-Man's pitch and speed, with Pac-Man's own bass waveform
-  (read from your Pac-Man PROM) and Pac-Man's bass fade.
-- The siren no longer stops for each dot: the dot sound is mixed into the siren, as in
-  Pac-Man.
+- The start tune plays at Pac-Man's pitch and speed, with Pac-Man's bass waveform and fade.
+- Eating dots makes Pac-Man's dot sound, mixed into the siren: the siren no longer stops.
+- The frightened-ghost sound is Pac-Man's.
 All other sounds are Baby Pac-Man's own.
 """
 
@@ -29,23 +29,29 @@ from pathlib import Path
 import sys
 import zipfile
 
-VERSION = "sound-1"
+VERSION = "sound-2"
 U29 = "891-12-u29.764"
 U29_SHA256 = "8cc9631dfd97bae0f83dedc64a2b9d68cbc81e121b97ef1ae42de27545602f2d"
 PROM_SHA256 = "8e723ad91e46ef1a186b2ed3c99a8bf1c571786bc7ceae2b367cbfc80857a394"
 PROM_NAMES = ("pm1-3.1m", "82s126.1m")
+FX_SHA256 = "54df8b9c4ae402dd6f0f8d5b507566c7ad08df218e0f763a12369578b9e15e81"  # $3B30-$3BBF
+FX_NAMES = (("pm1_prg8.6p", 0x330), ("pacman.6j", 0xB30))
 BABYPAC_FILES = ("891-u2.732", "891-u6.732", "891-16-u09.764", "891-11-u10.764",
                  "891-05-u11.764", "891-06-u12.764", U29)
 
 BASE = 0xE000                      # U29 is decoded at $C000 and mirrored at $E000
 E_CLOCK = 3579545 / 4
+FRAME = round(E_CLOCK / 60.606)    # one Pac-Man frame in 6803 cycles
 CENTS = -626.6                     # Baby Pac-Man's tune is 626.6 cents above Pac-Man's
 OLD_RATE = E_CLOCK / (72 + 30 / 128)
 
-# Memory layout of the new parts (all free, or used only by the start tune before).
-TUNE_TABLE = 0xF600                # replaces the tune's own table ($F600-$F7A7)
+# Memory (all free, or used only by the start tune before).
+TUNE_TABLE = 0xF600                # the tune's own table area ($F600-$F7A7)
+DATA = 0xF740                      # after the new tune table
 BASS_PAGE, MELODY_PAGE, DOT_PAGE = 0xFB, 0xFC, 0xFD
 CODE = 0xFE00                      # $FE00-$FFEE
+CODE2 = 0xF9C7                     # the old tune player, $F9C7-$FA63
+CODE2_END = 0xFA64
 BALANCE = 0xFFEF                   # keeps U29's power-on ROM sum
 
 # Tune.
@@ -59,14 +65,18 @@ ORIGINAL_END = bytes([0x00, 0x0C, 0x00, 0xF7, 0xA8, 0xE9, 0xC0, 0x00, 0x00, 0x00
                       0x00, 0xED, 0x64, 0x00, 0x04, 0x00, 0x00, 0x00, 0x00])   # RAM $84-$98
 TUNE_PAD = 1
 
-# Siren and dot.
-SIREN_CYCLES = 108                 # same as the original siren loop, so the siren is unchanged
-DOT_AMP, SIREN_AMP = 76, 49        # peaks; Pac-Man's dot is louder than its siren
-DOT_START = 116                    # dot samples at page offsets 116-255 (two passes of 70)
-DOT_TABLE = 0xF835                 # Baby Pac-Man's own dot samples (70 bytes)
-SIREN_ROWS = {0xF87C: 0xF882, 0xF892: 0xF898}   # entry -> row (normal and second siren)
-RAM = {"dpg": 0xB0, "dph": 0xB1, "dstep": 0xB3, "dseg": 0xB5, "toggle": 0xB7,
-       "gain": 0xB8, "bias": 0xB9, "tmp": 0xBA, "sflag": 0xBB}
+# Siren (entry $F87C) and frightened sound (entry $F892): Pac-Man's, each with Pac-Man's dot.
+SIREN_ENTRY, FRIGHT_ENTRY = 0xF87C, 0xF892
+PAC_CYCLES, PAC_SAMPLES = 78, 32
+PAC_UNIT = PAC_SAMPLES * PAC_CYCLES + 55   # cycles per 32 samples, frame tick included (measured, sound-build-13)
+WSG_SCALE = 0.75                   # Pac-Man voice level: (sample - 7.5) x volume x this
+DOT_EFFECTS = (0x3B80, 0x3B88)     # voice 3 effects 0 and 1 (the two halves of the dot sound)
+SIREN_EFFECT, FRIGHT_EFFECT = 0x3B40, 0x3B68   # voice 2 effects 0 (first siren) and 5
+
+RAM = {"dpg": 0xB0, "dph": 0xB1, "dstep": 0xB3, "dptr": 0xB5, "toggle": 0xB7,
+       "fwp": 0xB8, "tmp": 0xBA, "sflag": 0xBB, "dreq": 0xBC, "ftime": 0xBD,
+       "fph": 0xBF, "fstep": 0xC1, "fptr": 0xC3, "cnt": 0xC5, "dtab_a": 0xC6, "dtab_b": 0xC8,
+       "fstart": 0xCA}
 
 
 class Stop(Exception):
@@ -88,39 +98,48 @@ def read_files(path: Path) -> dict[str, bytes]:
 
 
 class Asm:
-    """A small MC6803 assembler: bytes, labels and relative branches."""
+    """A small MC6803 assembler: sections, labels and relative branches."""
 
-    def __init__(self, origin: int):
-        self.origin, self.code, self.labels, self.fix = origin, bytearray(), {}, []
+    def __init__(self):
+        self.sections, self.labels, self.fix = [], {}, []
+        self.org(0)
+
+    def org(self, origin: int):
+        self.sections.append([origin, bytearray()])
+
+    @property
+    def code(self) -> bytearray:
+        return self.sections[-1][1]
 
     def here(self) -> int:
-        return self.origin + len(self.code)
+        return self.sections[-1][0] + len(self.code)
 
     def label(self, name: str):
         self.labels[name] = self.here()
 
     def op(self, *data: int):
-        self.code += bytes(data)
+        self.code.extend(bytes(data))
 
     def ext(self, opcode: int, value):
         self.op(opcode, 0, 0)
-        self.fix.append((len(self.code) - 2, value, "abs"))
+        self.fix.append((len(self.sections) - 1, len(self.code) - 2, value, "abs"))
 
     def br(self, opcode: int, target: str):
         self.op(opcode, 0)
-        self.fix.append((len(self.code) - 1, target, "rel"))
+        self.fix.append((len(self.sections) - 1, len(self.code) - 1, target, "rel"))
 
-    def resolve(self):
-        for at, target, kind in self.fix:
+    def resolve(self) -> list[tuple[int, bytes]]:
+        for section, at, target, kind in self.fix:
+            origin, code = self.sections[section]
             value = self.labels[target] if isinstance(target, str) else target
             if kind == "abs":
-                self.code[at:at + 2] = value.to_bytes(2, "big")
+                code[at:at + 2] = value.to_bytes(2, "big")
             else:
-                offset = value - (self.origin + at + 1)
+                offset = value - (origin + at + 1)
                 if not -128 <= offset <= 127:
                     raise Stop(f"internal error: branch to {target} out of range")
-                self.code[at] = offset & 0xFF
-        return bytes(self.code)
+                code[at] = offset & 0xFF
+        return [(origin, bytes(code)) for origin, code in self.sections if code]
 
 
 def tune_code(a: Asm):
@@ -182,77 +201,139 @@ def tune_code(a: Asm):
     a.op(0xD6, 0x08); a.op(0xD6, 0x0D); a.op(0x0E); a.op(0x39)   # the original ending
 
 
-def siren_code(a: Asm, gains: dict[int, tuple[int, int]]):
+
+def dot_code(a: Asm):
     r = RAM
-    for entry, (gain, bias) in gains.items():
-        a.label(f"s_{entry:04X}")                          # X = the siren's row (set by caller)
-        a.op(0x86, gain); a.op(0xC6, bias); a.br(0x20, "s_common")
-    a.label("s_common")
-    a.op(0x97, r["gain"]); a.op(0xD7, r["bias"])
-    a.op(0x86, DOT_PAGE); a.op(0x97, r["dpg"])
-    a.op(0x4F); a.op(0x5F); a.op(0xDD, r["dph"]); a.op(0xDD, r["dstep"])
-    a.op(0x86, 0x01); a.op(0x97, r["sflag"])               # siren with dot mixing is running
-    a.ext(0xBD, 0xF90D)                                    # JSR: the original row loader
-    a.label("s_loop")                                      # 108 cycles, as the original
-    a.op(0xDC, 0x8A); a.op(0xD3, 0x8C); a.op(0xDD, 0x8A)   # carrier phase
-    a.op(0xDC, 0x92); a.op(0xD3, 0x94); a.op(0xDD, 0x92)   # sweep phase
-    a.op(0xDE, 0x91); a.op(0xA6, 0x00); a.op(0x9B, 0x8A); a.op(0x97, 0x8A)   # sweep -> carrier
-    a.op(0xDE, 0x89); a.op(0xA6, 0x00)                     # siren sample
-    a.op(0xD6, r["gain"]); a.op(0x3D); a.op(0x9B, r["bias"]); a.op(0x97, r["tmp"])
-    a.op(0xDC, r["dph"]); a.op(0xD3, r["dstep"]); a.op(0xDD, r["dph"])
-    a.br(0x25, "s_seg")                                    # BCS: dot segment ended
-    a.label("s_back")
-    a.op(0xDE, r["dpg"]); a.op(0xE6, 0x00)                 # dot sample (signed, 0 when idle)
-    a.op(0x96, r["tmp"]); a.op(0x1B); a.op(0x97, 0x02)     # mix, DAC
-    a.ext(0x7C, 0x0086); a.br(0x2A, "s_loop")
-    a.op(0x5F); a.op(0xD7, 0x86)                           # every 128 samples, as the original
-    a.op(0x96, 0x85); a.op(0x8B, 0x01); a.op(0xD9, 0x84); a.op(0x97, 0x85); a.op(0xD7, 0x84)
-    a.op(0xDE, 0x87); a.op(0xA1, 0x01); a.br(0x27, "s_hi"); a.br(0x20, "s_loop")
-    a.label("s_hi")
-    a.op(0xE1, 0x00); a.br(0x26, "s_loop")
-    a.ext(0xBD, 0xF900); a.br(0x20, "s_loop")              # next row (original)
-    a.label("s_seg")                                       # next dot segment
-    a.op(0xDE, r["dseg"]); a.op(0xEC, 0x00); a.br(0x27, "s_dotend")
-    a.op(0xDD, r["dstep"]); a.op(0x08); a.op(0x08); a.op(0xDF, r["dseg"])
-    a.op(0xCC, DOT_START, 0x00); a.op(0xDD, r["dph"]); a.br(0x20, "s_back")
-    a.label("s_dotend")
-    a.op(0x4F); a.op(0x5F); a.op(0xDD, r["dstep"]); a.op(0xDD, r["dph"]); a.br(0x20, "s_back")
-    # Takeover (replaces LDS #$00FF at $E1AC, where the dispatcher has accepted a command;
-    # A = the internal sound number, the interrupt frame is still on the stack).
+    a.label("dot_idle")                                    # dot voice silent
+    a.op(0x4F); a.op(0x5F); a.op(0xDD, r["dstep"]); a.op(0xDD, r["dph"]); a.op(0xDD, r["dptr"])
+    a.op(0x86, MELODY_PAGE); a.op(0x97, r["dpg"]); a.op(0x39)
+    a.label("dot_frame")                                   # once per Pac-Man frame
+    a.op(0x96, r["dreq"]); a.br(0x27, "df_cont")
+    a.ext(0x7F, r["dreq"]); a.op(0xDE, r["dtab_a"]); a.op(0x81, 0x01); a.br(0x27, "df_new")
+    a.op(0xDE, r["dtab_b"])
+    a.label("df_new")
+    a.op(0xDF, r["dptr"]); a.op(0x86, DOT_PAGE); a.op(0x97, r["dpg"])
+    a.label("df_cont")
+    a.op(0xDE, r["dptr"]); a.br(0x27, "df_ret")            # idle
+    a.op(0xEC, 0x00); a.op(0x81, 0xFF); a.br(0x27, "dot_idle")   # end of the effect
+    a.op(0xDD, r["dstep"]); a.op(0x08); a.op(0x08); a.op(0xDF, r["dptr"])
+    a.label("df_ret")
+    a.op(0x39)
+    # Takeover (replaces LDS #$00FF at $E1AC; A = internal sound number; interrupt frame on
+    # the stack). The dot sound, while one of the new engines runs, is mixed instead.
     a.label("take")
-    a.op(0x81, 0x01); a.br(0x26, "take_go")                # the dot sound?
-    a.ext(0x7D, r["sflag"]); a.br(0x26, "dot")             # and the mixing siren is running
+    a.op(0x81, 0x01); a.br(0x26, "take_go")
+    a.ext(0x7D, r["sflag"]); a.br(0x26, "dot")
     a.label("take_go")
     a.ext(0x7F, r["sflag"]); a.op(0x8E, 0x00, 0xFF); a.ext(0x7E, 0xE1AF)
     a.label("dot")
-    a.ext(0x73, r["toggle"]); a.br(0x2A, "dot_b")          # alternate the two dot sounds
-    a.ext(0xCE, "seg_a"); a.br(0x20, "dot_set")
-    a.label("dot_b")
-    a.ext(0xCE, "seg_b")
+    a.ext(0x73, r["toggle"]); a.br(0x2B, "dot_1")          # alternate the two halves (wa, ka)
+    a.op(0x86, 0x02); a.br(0x20, "dot_set")
+    a.label("dot_1")
+    a.op(0x86, 0x01)
     a.label("dot_set")
-    a.op(0xDF, r["dseg"]); a.op(0xCC, 0xFF, 0xFF); a.op(0xDD, r["dstep"])   # start at once
-    a.op(0x3B)                                             # RTI: back into the siren
+    a.op(0x97, r["dreq"]); a.op(0x3B)                      # RTI
 
 
-def dot_segments() -> tuple[list[int], list[int]]:
-    unit = SIREN_CYCLES + 30 / 128
-    period = lambda n: 21 + 7 * n                          # the original dot loop, cycles
-    step = lambda p: round(256 * unit / p)
-    a = [step(period(n)) for n in range(9, 0, -1)] + [step(22)]
-    b = [step(22)] + [step(period(n)) for n in range(1, 10)]
-    return a, b
+def tick_code(a: Asm):
+    r = RAM
+    a.label("tick_d")                                      # D = cycles since the last tick
+    a.op(0xD3, r["ftime"]); a.op(0x83, FRAME >> 8, FRAME & 0xFF)   # ADDD ftime; SUBD #frame
+    a.br(0x25, "tick_keep")
+    a.op(0xDD, r["ftime"]); a.op(0x0C); a.op(0x39)         # a new frame: C = 0
+    a.label("tick_keep")
+    a.op(0xC3, FRAME >> 8, FRAME & 0xFF); a.op(0xDD, r["ftime"]); a.op(0x39)   # C = 1
 
 
-def build(u29: bytes, prom: bytes) -> bytes:
+def pac_code(a: Asm):
+    """Pac-Man's background sound (siren or frightened) on one voice, the dot on another."""
+    r = RAM
+    for name, sequence in (("pac_siren", "s"), ("pac_fright", "f")):
+        a.label(name)
+        a.ext(0xCE, sequence + "loop"); a.op(0xDF, r["fstart"])
+        a.ext(0xCE, sequence + "seq"); a.ext(0xCC, sequence + "wave"); a.br(0x20, "pac_start")
+    a.label("pac_start")
+    a.op(0xDD, r["fwp"]); a.op(0xDF, r["fptr"])
+    a.ext(0xBD, "dot_idle")
+    a.ext(0xCE, "dp_a"); a.op(0xDF, r["dtab_a"]); a.ext(0xCE, "dp_b"); a.op(0xDF, r["dtab_b"])
+    a.op(0x4F); a.op(0x5F); a.op(0xDD, r["fph"]); a.op(0xDD, r["fstep"])
+    a.op(0xCC, (FRAME - 1) >> 8, (FRAME - 1) & 0xFF); a.op(0xDD, r["ftime"])
+    a.op(0x86, 0x01); a.op(0x97, r["sflag"])
+    a.label("p_unit")
+    a.op(0x86, PAC_SAMPLES); a.op(0x97, r["cnt"])
+    a.op(0xCC, PAC_UNIT >> 8, PAC_UNIT & 0xFF); a.ext(0xBD, "tick_d")
+    a.br(0x25, "p_loop")                                   # no new frame
+    a.ext(0xBD, "dot_frame")
+    a.op(0xDE, r["fptr"]); a.op(0xEC, 0x00); a.op(0x81, 0xFF); a.br(0x26, "p_set")
+    a.op(0xDE, r["fstart"]); a.op(0xEC, 0x00)              # the effect loops
+    a.label("p_set")
+    a.op(0xDD, r["fstep"]); a.op(0x08); a.op(0x08); a.op(0xDF, r["fptr"])
+    a.label("p_loop")                                      # 78 cycles
+    a.op(0xDC, r["fph"]); a.op(0xD3, r["fstep"]); a.op(0xDD, r["fph"])
+    a.op(0x96, r["fph"]); a.op(0x44); a.op(0x44); a.op(0x44)   # 32-sample index
+    a.op(0xDE, r["fwp"]); a.op(0x16); a.op(0x3A); a.op(0xA6, 0x00)
+    a.op(0x97, r["tmp"])
+    a.op(0xDC, r["dph"]); a.op(0xD3, r["dstep"]); a.op(0xDD, r["dph"])
+    a.op(0xDE, r["dpg"]); a.op(0xE6, 0x00)
+    a.op(0x96, r["tmp"]); a.op(0x1B); a.op(0x8B, 0x80); a.op(0x97, 0x02)
+    a.ext(0x7A, r["cnt"]); a.br(0x26, "p_loop")
+    a.br(0x20, "p_unit")
+
+
+def pacman_effect(table: bytes, address: int, frames: int = 400) -> list[float]:
+    """Pac-Man's effect engine ($2DEE) for one effect: the voice frequency (Hz) per frame."""
+    d = list(table[address - 0x3B30:address - 0x3B30 + 8])
+    ix = {3 + i: d[i] for i in range(8)}
+    count, current, flag, out = ix[6] & 0x7F, ix[4], 0, []
+    for _ in range(frames):
+        count -= 1
+        if count == 0:
+            if ix[8]:
+                ix[8] -= 1
+                if ix[8] == 0:
+                    break
+            count = ix[6] & 0x7F
+            skip = False
+            if ix[6] & 0x80:
+                ix[5] = (-ix[5]) & 0xFF
+                old = flag & 1
+                flag |= 1
+                if old == 0:
+                    skip = True
+                else:
+                    flag &= ~1
+            if not skip:
+                ix[4] = (ix[4] + ix[7]) & 0xFF
+                current = ix[4]
+        current = (current + ix[5]) & 0xFF
+        out.append((current << ((ix[3] & 0x70) >> 4)) * 96000 / 65536)
+    return out
+
+
+def effect_info(table: bytes, address: int) -> tuple[int, int, bool]:
+    d = table[address - 0x3B30:address - 0x3B30 + 8]
+    return d[0] & 7, d[6] & 0x0F, d[5] == 0                 # waveform, volume, endless
+
+
+def steps(hz: list[float], rate: float) -> list[int]:
+    return [min(0xFEFF, round(f * 65536 / rate)) for f in hz]
+
+
+def wave_values(prom: bytes, number: int, volume: int) -> list[int]:
+    return [round(WSG_SCALE * ((prom[number * 32 + i] & 0x0F) - 7.5) * volume) for i in range(32)]
+
+def build(u29: bytes, prom: bytes, fx: bytes) -> bytes:
     if sha(u29) != U29_SHA256:
         raise Stop("U29 (891-12-u29.764) is not the original Baby Pac-Man set 1 sound ROM")
     if sha(prom) != PROM_SHA256:
         raise Stop("the Pac-Man sound PROM does not match")
+    if sha(fx) != FX_SHA256:
+        raise Stop("the Pac-Man sound effect table does not match")
     rom = bytearray(u29)
     at = lambda address: address - BASE
     byte = lambda address: rom[at(address)]
 
-    # Pages.
+    # Tune pages.
     sine = [MELODY_AMP * math.sin(2 * math.pi * i / 256) for i in range(256)]
     melody = bytes(round(x) & 0xFF for x in sine)
     wave = [prom[2 * 32 + i // 8] & 0x0F for i in range(256)]           # Pac-Man waveform 2
@@ -263,22 +344,30 @@ def build(u29: bytes, prom: bytes) -> bytes:
     bass = [round(scale * x) for x in centred]
     if max(abs(x) for x in bass) * VSTART / 256 + MELODY_AMP > 126:
         raise Stop("internal error: tune levels would clip")
-    dots = [byte(DOT_TABLE + i) for i in range(70)]
-    if byte(DOT_TABLE + 70) != 0:
-        raise Stop("internal error: unexpected dot table")
-    dot = [0] * DOT_START + [round(DOT_AMP * (x - 127.5) / 126.5) for x in dots * 2]
-    pages = {BASS_PAGE: bytes(128 + x for x in bass), MELODY_PAGE: melody,
-             DOT_PAGE: bytes(x & 0xFF for x in dot)}
 
-    # Siren gain and bias: both sirens' carriers scaled by one gain, so their balance is kept.
-    carriers = {entry: byte(row + 2) for entry, row in SIREN_ROWS.items()}
-    span = {e: (min(rom[at(p << 8):at(p << 8) + 256]), max(rom[at(p << 8):at(p << 8) + 256]))
-            for e, p in carriers.items()}
-    peak = max((hi - lo) / 2 for lo, hi in span.values())
-    gain = int(SIREN_AMP * 256 / peak)
-    gains = {e: (gain, (128 - round((lo + hi) / 2 * gain / 256)) & 0xFF) for e, (lo, hi) in span.items()}
-    if SIREN_AMP + DOT_AMP > 126:
-        raise Stop("internal error: siren levels would clip")
+    # Pac-Man's siren, frightened and dot sounds, read from the owner's Pac-Man ROMs.
+    dot_wave, dot_volume, _ = effect_info(fx, DOT_EFFECTS[0])
+    if effect_info(fx, DOT_EFFECTS[1])[:2] != (dot_wave, dot_volume):
+        raise Stop("internal error: unexpected Pac-Man dot effects")
+    dot = wave_values(prom, dot_wave, dot_volume)
+    rate = PAC_SAMPLES * E_CLOCK / PAC_UNIT
+    sequences, waves = {}, {}
+    for name, effect in (("s", SIREN_EFFECT), ("f", FRIGHT_EFFECT)):
+        number, volume, endless = effect_info(fx, effect)
+        if not endless:
+            raise Stop("internal error: unexpected Pac-Man background effect")
+        waves[name + "wave"] = wave_values(prom, number, volume)
+        cycle = pacman_effect(fx, effect, 400)            # a first pass, then a steady loop
+        intro, period = next((o, n) for o in range(0, 60) for n in range(1, 61)
+                             if cycle[o + n:o + 2 * n] == cycle[o:o + n] == cycle[o + 2 * n:o + 3 * n])
+        sequences[name + "seq"] = steps(cycle[:intro], rate)
+        sequences[name + "loop"] = steps(cycle[intro:intro + period], rate) + [0xFFFF]
+    dot_peak = max(abs(x) for x in dot)
+    if any(max(abs(x) for x in w) + dot_peak > 126 for w in waves.values()):
+        raise Stop("internal error: levels would clip")
+    sequences["dp_a"], sequences["dp_b"] = (steps(pacman_effect(fx, e), rate) + [0xFFFF] for e in DOT_EFFECTS)
+    pages = {BASS_PAGE: bytes(128 + x for x in bass), MELODY_PAGE: melody,
+             DOT_PAGE: bytes(dot[i // 8] & 0xFF for i in range(256))}
 
     # Tune table: Baby Pac-Man's own notes at Pac-Man's key, in Pac-Man frames.
     rows = units = 0
@@ -300,33 +389,47 @@ def build(u29: bytes, prom: bytes) -> bytes:
         table += round(melody_step * factor).to_bytes(2, "big") + round(bass_step * factor).to_bytes(2, "big")
         previous, half = bass_step, half + duration
     table.append(0)
+    if TUNE_TABLE + len(table) > DATA:
+        raise Stop("internal error: tune table too long")
 
-    # Code.
-    seg_a, seg_b = dot_segments()
-    a = Asm(CODE)
+    # Code and data.
+    a = Asm()
+    a.org(CODE)
     tune_code(a)
-    siren_code(a, gains)
-    for name, steps in (("seg_a", seg_a), ("seg_b", seg_b)):
+    dot_code(a)
+    tick_code(a)
+    for name, values in waves.items():                     # 32-sample signed waveforms
         a.label(name)
-        for s in steps:
-            a.op(s >> 8, s & 0xFF)
-        a.op(0, 0)
-    code = a.resolve()
-    if CODE + len(code) > BALANCE:
-        raise Stop("internal error: code does not fit")
+        a.op(*(x & 0xFF for x in values))
+    a.org(CODE2)
+    pac_code(a)
+    a.org(DATA)
+    for name, values in sequences.items():
+        if a.here() + 2 * len(values) > 0xF7A8 and a.sections[-1][0] == DATA:
+            main = next(code for origin, code in a.sections if origin == CODE)
+            a.org(CODE + len(main))                        # the rest after the main code
+        a.label(name)
+        for v in values:
+            a.op(v >> 8, v & 0xFF)
+    blocks = a.resolve()
+    limits = {CODE: BALANCE, CODE2: CODE2_END, DATA: 0xF7A8}
+    for origin, data in blocks:
+        limit = limits.get(origin, BALANCE)
+        if origin + len(data) > limit:
+            raise Stop(f"internal error: block at ${origin:04X} does not fit")
 
-    # Write: free space must be free; the tune's own table and code may be reused.
-    for address, data in [(CODE, code)] + [(p << 8, d) for p, d in pages.items()]:
+    for address, data in [(p << 8, d) for p, d in pages.items()] + [b for b in blocks if b[0] >= CODE]:
         if any(x != 0xFF for x in rom[at(address):at(address) + len(data)]):
             raise Stop(f"internal error: ${address:04X} is not free")
+    for address, data in [(p << 8, d) for p, d in pages.items()] + blocks:
         rom[at(address):at(address) + len(data)] = data
     rom[at(TUNE_TABLE):at(TUNE_TABLE) + len(table)] = table
-    hooks = {0xF9C4: a.labels["tune"], 0xE1AC: a.labels["take"]}
-    hooks.update({entry + 3: a.labels[f"s_{entry:04X}"] for entry in SIREN_ROWS})
+    hooks = {0xF9C4: a.labels["tune"], 0xE1AC: a.labels["take"],
+             SIREN_ENTRY + 3: a.labels["pac_siren"], FRIGHT_ENTRY + 3: a.labels["pac_fright"]}
     expected = {0xF9C4: b"\x01\x86\x7f", 0xE1AC: b"\x8e\x00\xff",
                 0xF87F: b"\x7e\xf9\x5f", 0xF895: b"\x7e\xf9\x5f"}
     for address, target in hooks.items():
-        if bytes(rom[at(address):at(address) + 3]) != expected[address]:
+        if bytes(u29[at(address):at(address) + 3]) != expected[address]:
             raise Stop(f"internal error: unexpected bytes at ${address:04X}")
         rom[at(address):at(address) + 3] = bytes([0x7E, target >> 8, target & 0xFF])
     if byte(BALANCE) != 0xFF:
@@ -346,6 +449,17 @@ def find(files: dict[str, bytes], wanted: str, names: tuple[str, ...]) -> bytes 
     return None
 
 
+def find_fx(files: dict[str, bytes]) -> bytes | None:
+    for name, offset in FX_NAMES:
+        if name in files and sha(files[name][offset:offset + 0x90]) == FX_SHA256:
+            return files[name][offset:offset + 0x90]
+    for data in files.values():
+        for offset in (0x330, 0xB30):
+            if len(data) in (2048, 4096) and sha(data[offset:offset + 0x90]) == FX_SHA256:
+                return data[offset:offset + 0x90]
+    return None
+
+
 def main(argv: list[str]) -> int:
     if len(argv) < 3 or argv[1] in ("-h", "--help"):
         print(__doc__)
@@ -362,11 +476,16 @@ def main(argv: list[str]) -> int:
         u29 = find(baby_files, U29_SHA256, (U29,))
         if u29 is None:
             raise Stop(f"{babypac} has no original Baby Pac-Man set 1 sound ROM ({U29})")
-        prom = find(read_files(pacman), PROM_SHA256, PROM_NAMES)
+        pac_files = read_files(pacman)
+        prom = find(pac_files, PROM_SHA256, PROM_NAMES)
         if prom is None:
             raise Stop(f"{pacman} has no Pac-Man sound PROM (pm1-3.1m or 82s126.1m). Use puckman.zip, "
                        "or a Pac-Man set that includes its PROMs")
-        new = build(u29, prom)
+        fx = find_fx(pac_files)
+        if fx is None:
+            raise Stop(f"{pacman} has no Pac-Man program ROM with the sound effects "
+                       "(pm1_prg8.6p or pacman.6j)")
+        new = build(u29, prom, fx)
     except (Stop, OSError, zipfile.BadZipFile) as error:
         print(f"Stopped, nothing was written: {error}", file=sys.stderr)
         return 1

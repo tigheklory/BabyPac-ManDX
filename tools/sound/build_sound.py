@@ -23,16 +23,17 @@ import apply_patch  # noqa: E402
 import make_sound_rom as sound  # noqa: E402
 
 DX_BUILD = "dx-build-14_2026-12-20_1450"
-DESCRIPTION = ("Sound: tune at Pac-Man's pitch and speed with Pac-Man's bass waveform (from the "
-               "owner's Pac-Man PROM); siren keeps playing with the dot sound mixed in; U29 only")
+DESCRIPTION = ("Sound: tune at Pac-Man's pitch and speed with Pac-Man's bass; Pac-Man's siren "
+               "(first stage), frightened and dot sounds, read from the owner's Pac-Man ROMs; U29 only")
 
 
 def main() -> int:
     babypac = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "roms/babypac.zip"
     puckman = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "roms/puckman.zip"
     files = sound.read_files(babypac)
-    prom = sound.find(sound.read_files(puckman), sound.PROM_SHA256, sound.PROM_NAMES)
-    new = sound.build(files[sound.U29], prom)
+    pac_files = sound.read_files(puckman)
+    prom = sound.find(pac_files, sound.PROM_SHA256, sound.PROM_NAMES)
+    new = sound.build(files[sound.U29], prom, sound.find_fx(pac_files))
     with tempfile.TemporaryDirectory() as temp:
         apply_patch.build(DX_BUILD, babypac, Path(temp) / "dx")
         dx_files = {p.name: p.read_bytes() for p in (Path(temp) / "dx/roms").iterdir()}

@@ -74,17 +74,19 @@ class TuneBassTests(unittest.TestCase):
 import make_sound_rom as release  # noqa: E402
 
 PUCKMAN = ROOT / "roms/puckman.zip"
-RELEASE_EXPECTED = "d4c2d3a5a52e5e38db3b11158324ca9bb3d58df84f350d5df6bbb95b85df95c4"  # sound-build-10
+RELEASE_EXPECTED = "b5caa27ba19021f572ccffbee34f68a3b9524b34f8b9c48e9ae32bbbc350194f"  # sound-build-14
 
 
 @unittest.skipUnless(ARCHIVE.exists() and PUCKMAN.exists(), "needs the owner's babypac.zip and puckman.zip")
 class SoundRomTests(unittest.TestCase):
     def setUp(self):
         self.original = release.read_files(ARCHIVE)[release.U29]
-        prom = release.find(release.read_files(PUCKMAN), release.PROM_SHA256, release.PROM_NAMES)
-        self.new = release.build(self.original, prom)
+        pac = release.read_files(PUCKMAN)
+        self.prom = release.find(pac, release.PROM_SHA256, release.PROM_NAMES)
+        self.fx = release.find_fx(pac)
+        self.new = release.build(self.original, self.prom, self.fx)
 
-    def test_reproduces_sound_build_10(self):
+    def test_reproduces_sound_build_14(self):
         self.assertEqual(hashlib.sha256(self.new).hexdigest(), RELEASE_EXPECTED)
 
     def test_rom_test_sum_still_passes(self):
@@ -92,7 +94,7 @@ class SoundRomTests(unittest.TestCase):
 
     def test_changes_only_hooks_tune_area_and_free_space(self):
         allowed = [(0xE1AC, 0xE1AF), (0xF600, 0xF7A8), (0xF87F, 0xF882), (0xF895, 0xF898),
-                   (0xF9C4, 0xF9C7), (0xFB00, 0xFFF0)]
+                   (0xF9C4, 0xFA64), (0xFB00, 0xFFF0)]
         for offset, (a, b) in enumerate(zip(self.original, self.new)):
             if a != b:
                 address = release.BASE + offset
@@ -100,4 +102,15 @@ class SoundRomTests(unittest.TestCase):
 
     def test_rejects_other_roms(self):
         with self.assertRaises(release.Stop):
-            release.build(self.new, b"\x00" * 256)
+            release.build(self.new, self.prom, self.fx)
+        with self.assertRaises(release.Stop):
+            release.build(self.original, b"\x00" * 256, self.fx)
+        with self.assertRaises(release.Stop):
+            release.build(self.original, self.prom, b"\x00" * 144)
+
+    def test_effects_match_the_pacman_trace(self):
+        # Runtime observation (MAME, puckman): the first siren and the dot halves, Hz per frame.
+        siren = [round(x) for x in release.pacman_effect(self.fx, release.SIREN_EFFECT, 23)]
+        self.assertEqual(siren[:11], [422, 469, 516, 562, 609, 656, 703, 750, 797, 844, 891])
+        rise = [round(x) for x in release.pacman_effect(self.fx, release.DOT_EFFECTS[1])]
+        self.assertEqual(rise, [164, 234, 305, 375, 445])

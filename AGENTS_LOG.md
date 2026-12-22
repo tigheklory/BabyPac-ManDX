@@ -1205,3 +1205,15 @@ Append-only. Dates use America/New_York.
   DX automatic play: commands identical; 354 other sounds identical; the three siren-engine
   sounds start from a different waveform position, within the original's own variation; siren
   exact before the first dot and continuous through dots. Unit tests OK. Not tested by Tighe.
+
+## 2026-12-22 — Sound patch: Pac-Man's siren, frightened and dot sounds (sound-build-14)
+
+- Tighe: bring over almost all of Pac-Man's sounds; this build the scared-ghost and dot sounds,
+  with Pac-Man's siren (stage 1) instead of Baby Pac-Man's (his choice).
+- Decoded Pac-Man's effect engine ($2D0C/$2DEE, 8-byte records at $3B30/$3B40/$3B80) and
+  modelled it; the model matches the MAME register trace. The script now also reads the effect
+  table from the owner's pm1_prg8.6p or pacman.6j.
+- U29: one two-voice engine (Pac-Man siren or frightened + Pac-Man dot), Pac-Man levels, frame
+  tick from a cycle counter. `sound-build-14_2026-12-22_1542` (11-13 superseded: timing).
+  MAME 334 s DX automatic play: commands identical, 354 other sounds identical, effect pitch
+  sequences as Pac-Man's. Unit tests OK. Not tested by Tighe yet.
