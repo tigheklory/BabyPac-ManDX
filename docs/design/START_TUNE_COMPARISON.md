@@ -96,3 +96,32 @@ DAC:
 Check, runtime observation: the tuned preview's first notes measure 67.4 Hz and 1,078 Hz, the
 same as Pac-Man's. MAME doesn't model the board's filter and amplifier, so how it really sounds
 is for Tighe's cabinet test.
+
+## Packaging and the spare socket (2026-12-22)
+
+**Tighe's direction:** the sound changes are a **separate patch**, for U29 only. It must work with
+either game: the original Baby Pac-Man or DX.
+
+- Disassembly conclusion: DX changes only U9-U12, and sends the same sound commands through the
+  same port. A U29 patch that keeps the command set is therefore independent of the video ROMs.
+- **The ROM test.** Disassembly conclusion: U29's power-on test (`$FA9D-$FABF`) reads a header at
+  `$E000`. `$E00C` holds the page count (`$20`, the whole 8 KB) and `$E00D-$E00E` the next block
+  (`$0000`, none). The bytes of each block, plus 1, must total 0 mod 256. U29 does: verified fact,
+  computed. A patch must rebalance one free byte, or the test hangs at `$FAB8`.
+- **What uses the tune.** Only the start tune uses `$F9C4` and the table at `$F600`:
+  - one `LDX #$F600`;
+  - the routine is reached only through `$E010` entry 0;
+  - only raw command `$11` maps to that entry in `$E149`.
+
+**A second ROM socket.**
+- Physical observation (Tighe): the sound section has an unused ROM socket.
+- Inspectable implementation: MAME's Cheap Squeak map has ROM at `$8000-$9FFF` (mirrored at
+  `$A000`) as well as `$C000-$DFFF`, where U29 is loaded (mirrored at `$E000`). For `babypac`,
+  nothing is loaded at `$8000`.
+- Unresolved:
+  - the socket's designator, its jumpers, and which chip type it takes;
+  - whether the board decodes it as MAME does.
+
+  These need the Vidiot schematic and the board itself.
+- Proposal: the U29 patch should not need the second socket, so it works on any board. The spare
+  socket would give 8 KB more for larger sound work, such as more waveforms or voices.
