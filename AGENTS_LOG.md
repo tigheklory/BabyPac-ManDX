@@ -1169,3 +1169,15 @@ Append-only. Dates use America/New_York.
 - Proposal, not built: rescale the increments, slow the sample loop to 77 cycles
   (`PSHX`/`PULX` at `$FA08`), optional bass decay pages. Needs U29 (a fifth EPROM). Local
   previews in `artifacts/sound/`. No ROM changed; no Pac-Man data committed.
+
+## 2026-12-22 — Sound patch: start tune at Pac-Man's pitch and speed (U29 only)
+
+- Tighe: the sound changes are a separate patch for either game (original or DX); the board has
+  an unused sound ROM socket; he asked which EPROM it takes and to hear the patch in MAME.
+- Schematic reading: the spare socket is U30, a 28-pin 2764/27C64 socket with jumper pads
+  E32-E41, decoded with U29 by U31 (A14, A15, E). Board jumpers not yet checked.
+- `tools/sound/build_tune_up.py` built `sound-build-04_2026-12-22_1433` (builds 01-03 superseded:
+  leftover phase RAM, DAC resting value, idle-loop phase; all traced). Each build has a MAME set
+  with the original video ROMs and one with DX 1.0.
+- MAME: audio bit-identical to the originals outside the tune in both games, including 334 s
+  of DX automatic play; the tune is at Pac-Man's pitch. Unit tests OK. Not tested by Tighe yet.

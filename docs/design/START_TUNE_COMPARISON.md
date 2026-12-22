@@ -125,3 +125,54 @@ either game: the original Baby Pac-Man or DX.
   These need the Vidiot schematic and the board itself.
 - Proposal: the U29 patch should not need the second socket, so it works on any board. The spare
   socket would give 8 KB more for larger sound work, such as more waveforms or voices.
+
+## The spare socket is U30 (schematic reading, 2026-12-22)
+
+- Schematic W-1283 rev. C, read from the manual in `docs/REFERENCES.md` (local scan only): the
+  sound section has **U29 ROM** and **U30 ROM**, side by side on the 6803's bus.
+- U30 is a 28-pin socket like U29. Pin 2 carries A12, as on a 2764. Its pins 27, 23 and 20 go
+  through jumper pads: E39 (to E32/E33), E40 (to E34/E35/E36) and E41 (to E37/E38).
+- The address decode, U31 (NAND gates on A14, A15 and E), selects the two sockets. This matches
+  MAME's map: `$8000-$9FFF` for U30, `$C000-$DFFF` for U29 (each mirrored).
+- Conclusion: U30 takes the **same 8 KB 2764 / 27C64 type as U29**, with the jumpers set for it.
+- Unresolved:
+  - which E-pads are joined on Tighe's board;
+  - the exact jumper settings for a 2764. The scan is low-resolution at the pads.
+
+## Built for listening: `sound-build-04_2026-12-22_1433`
+
+The tool is `tools/sound/build_tune_up.py`; the test is `tests/test_sound_tune_up.py`. Only U29
+changes, 172 bytes:
+- the 53 rows' increments;
+- `$FA08` `PSHX`/`PULX`;
+- `$FA5E` jumps to a 27-byte ending at `$FB00`;
+- one balance byte at `$FFEF`.
+
+**The ending.** It sets the two voice phases and the last bass increment to the values the
+original tune leaves (`$8A:$8B` = `$C000`, `$92:$93` = `$6400`, `$94:$95` = `$0400`). It writes
+the DAC's resting value, 75. Two `NOP`s keep the 3-cycle idle loop's phase. The original ending
+follows.
+
+**What each superseded build showed.** These are runtime observations; each problem was traced:
+- **sound-build-01:** the siren and later sounds differed in their samples. Cause: they start
+  from the phase RAM the tune leaves.
+- **sound-build-02:** fixed that. The DAC still rested at a different value between the tune and
+  the next sound.
+- **sound-build-03:** fixed the resting value. The ending's extra cycles moved the idle loop's
+  phase, which shifted later sounds by 1-2 µs.
+
+Validation of sound-build-04 (MAME 0.276, runtime observations):
+- **Original game, coin and start, 110 s:**
+  - the WAV is bit-identical to the original except from 80.204 s to 84.451 s, the tune;
+  - the tune measures 67.4 Hz and 1,078 Hz at its first notes, as Pac-Man.
+- **DX 1.0, the same inputs:** bit-identical except from 80.205 s to 84.452 s.
+- **DX 1.0, 334 s of automatic play with deaths:**
+  - the WAV differs only from 16.77 s to 21.02 s, the one tune;
+  - all 2,010 sound commands from the video board are identical.
+- **Model check:** the tune's DAC stream equals the model's output for the patched table, every
+  sample.
+- **ROM test:** the power-on test passes. Sound works from power-on, and the boot sounds are
+  identical.
+- Unit tests OK.
+
+Not tested: Tighe's listening in MAME, and the cabinet.
