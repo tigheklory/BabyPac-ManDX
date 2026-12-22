@@ -193,3 +193,8 @@ Appended 2026-12-20: Tighe accepted `dx-build-14_2026-12-20_1450` ("Release Cand
 
 Appended 2026-12-20: Tighe ran `dx-build-14_2026-12-20_1450` (v1.0) on his cabinet: "it runs
 great!" It is now the cabinet-tested build.
+
+Appended 2026-12-22: the sound patch (U29 only, built by `tools/sound/make_sound_rom.py` from the
+owner's Baby Pac-Man and Pac-Man ROMs) is at `sound-build-20_2026-12-22_1738` (Pac-Man sounds)
+and `sound-build-21_2026-12-22_1738` (hybrid: Ms. Pac-Man dots and ghost eaten, with `--hybrid`).
+Details: `docs/design/SOUND_PATCH.md`. Awaiting Tighe's test.

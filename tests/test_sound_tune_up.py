@@ -74,7 +74,9 @@ class TuneBassTests(unittest.TestCase):
 import make_sound_rom as release  # noqa: E402
 
 PUCKMAN = ROOT / "roms/puckman.zip"
-RELEASE_EXPECTED = "b3269e5c3d726d2780d1271698d048bd29daca48d81fb19e6738054bc0423bb8"  # sound-build-17
+RELEASE_EXPECTED = "a17f421a55118c5291e3e99ecfe6ce46ec3212a40f8508cfd7b4f8b459af54b6"  # sound-build-20
+HYBRID_EXPECTED = "df18ad3b59dd5060aadd2d93a861723d24654b97b68a1fb691c5e816453bb5e8"  # sound-build-21
+MSPACMAN = ROOT / "roms/mspacman.zip"
 
 
 @unittest.skipUnless(ARCHIVE.exists() and PUCKMAN.exists(), "needs the owner's babypac.zip and puckman.zip")
@@ -86,7 +88,7 @@ class SoundRomTests(unittest.TestCase):
         self.fx = release.find_fx(pac)
         self.new = release.build(self.original, self.prom, self.fx)
 
-    def test_reproduces_sound_build_17(self):
+    def test_reproduces_sound_build_20(self):
         self.assertEqual(hashlib.sha256(self.new).hexdigest(), RELEASE_EXPECTED)
 
     def test_rom_test_sum_still_passes(self):
@@ -114,3 +116,45 @@ class SoundRomTests(unittest.TestCase):
         self.assertEqual(siren[:11], [422, 469, 516, 562, 609, 656, 703, 750, 797, 844, 891])
         rise = [round(x) for x in release.pacman_effect(self.fx, 0x3B30 + 8 * (release.REC_DOT_A + 1))]
         self.assertEqual(rise, [164, 234, 305, 375, 445])
+
+    def test_credit_is_at_pacman_voice_1_pitch(self):
+        # Runtime observation (MAME, puckman): voice 1's register during the credit sound.
+        records = release.effect_records(self.fx)
+        self.assertEqual(records[8:16], bytes([0x32]) + self.fx[9:16])   # octave 7 -> 3
+        credit = [round(x, 1) for x in release.pacman_effect(records, 0x3B30 + 8 * release.REC_CREDIT)]
+        self.assertEqual(credit, [316.4, 257.8, 199.2, 140.6, 82.0, 23.4, 82.0, 140.6, 199.2,
+                                  257.8, 316.4, 375.0, 433.6])
+
+    def test_idle_hook_restarts_the_stack(self):
+        idle = int.from_bytes(self.new[0xE1D2 - release.BASE:0xE1D4 - release.BASE], "big")
+        self.assertEqual(self.new[idle - release.BASE:idle - release.BASE + 3], b"\x8e\x00\xff")
+
+
+@unittest.skipUnless(ARCHIVE.exists() and PUCKMAN.exists() and MSPACMAN.exists(),
+                     "needs the owner's babypac.zip, puckman.zip and mspacman.zip")
+class HybridSoundRomTests(unittest.TestCase):
+    def setUp(self):
+        self.original = release.read_files(ARCHIVE)[release.U29]
+        pac = release.read_files(PUCKMAN)
+        self.prom = release.find(pac, release.PROM_SHA256, release.PROM_NAMES)
+        self.fx = release.find_fx(pac)
+        self.ms_files = release.read_files(MSPACMAN)
+        self.ms_fx = release.find_ms_fx(self.ms_files)
+        self.new = release.build(self.original, self.prom, self.fx, self.ms_fx)
+
+    def test_reproduces_sound_build_21(self):
+        self.assertEqual(hashlib.sha256(self.new).hexdigest(), HYBRID_EXPECTED)
+
+    def test_takes_only_dots_and_ghost_eaten_from_ms_pacman(self):
+        mixed, pure = release.effect_records(self.fx, self.ms_fx), release.effect_records(self.fx)
+        changed = [n for n in range(16) if mixed[8 * n:8 * n + 8] != pure[8 * n:8 * n + 8]]
+        self.assertEqual(changed, [10, 11, 13])
+        self.assertEqual(mixed[80:88], bytes.fromhex("1C708B0800010600"))   # dot
+
+    def test_mspacman_zip_also_serves_as_the_pacman_input(self):
+        self.assertEqual(release.find_fx(self.ms_files), self.fx)
+        self.assertEqual(release.find(self.ms_files, release.PROM_SHA256, release.PROM_NAMES), self.prom)
+
+    def test_rejects_a_wrong_table(self):
+        with self.assertRaises(release.Stop):
+            release.build(self.original, self.prom, self.fx, self.fx)

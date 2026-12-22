@@ -2,14 +2,20 @@
 """Baby Pac-Man DX sound upgrade: make a new sound ROM (U29) from your own ROMs.
 
     python3 make_sound_rom.py BABYPAC PACMAN [OUTPUT_FOLDER]
+    python3 make_sound_rom.py --hybrid MSPACMAN BABYPAC PACMAN [OUTPUT_FOLDER]
 
 BABYPAC  your Baby Pac-Man set 1 (MAME babypac.zip, or a folder of its files). The original
          game or a DX set both work: only the sound ROM U29 is changed.
-PACMAN   your Pac-Man ROMs: MAME puckman.zip, a full pacman set, or a folder. Two things are
+PACMAN   your Pac-Man ROMs: MAME puckman.zip, a full pacman set, mspacman.zip (it holds the
+         Pac-Man files too), or a folder. Two things are
          read: the sound waveform PROM (pm1-3.1m / 82s126.1m) and the sound effect table in
          the last program ROM (pm1_prg8.6p / pacman.6j).
-OUTPUT   a new folder (default: BabyPacManDX-Sound). It receives 891-12-u29.764 to program
-         into a 2764/27C64 EPROM for socket U29, and babypac.zip for MAME.
+OUTPUT   a new folder (default: BabyPacManDX-Sound, or BabyPacManDX-Sound-Hybrid). It
+         receives 891-12-u29.764 to program into a 2764/27C64 EPROM for socket U29, and
+         babypac.zip for MAME.
+MSPACMAN (--hybrid only) your Ms. Pac-Man ROMs: MAME mspacman.zip or a folder. Its sound
+         effect table is read from u7 (decrypted here, as the Ms. Pac-Man board does). Your
+         mspacman.zip also has the Pac-Man files, so it can be given as PACMAN too.
 
 Needs only Python 3.8 or newer. Your files are only read. Every input is checked by
 SHA-256 before anything is written.
@@ -19,6 +25,7 @@ What changes (only the sound program in U29):
 - Pac-Man's sounds, played by a port of Pac-Man's own sound-effect engine: the siren (first
   stage), frightened ghosts, dots, fruit, ghost eaten, Baby's death and the credit sound.
   The dots, fruit and ghost sounds mix into the siren or frightened sound, as in Pac-Man.
+- With --hybrid: the same, but the dot and ghost-eaten sounds are Ms. Pac-Man's.
 All other sounds are Baby Pac-Man's own.
 """
 
@@ -30,13 +37,15 @@ from pathlib import Path
 import sys
 import zipfile
 
-VERSION = "sound-3"
+VERSION = "sound-4"
 U29 = "891-12-u29.764"
 U29_SHA256 = "8cc9631dfd97bae0f83dedc64a2b9d68cbc81e121b97ef1ae42de27545602f2d"
 PROM_SHA256 = "8e723ad91e46ef1a186b2ed3c99a8bf1c571786bc7ceae2b367cbfc80857a394"
 PROM_NAMES = ("pm1-3.1m", "82s126.1m")
 FX_SHA256 = "54df8b9c4ae402dd6f0f8d5b507566c7ad08df218e0f763a12369578b9e15e81"  # $3B30-$3BBF
 FX_NAMES = (("pm1_prg8.6p", 0x330), ("pacman.6j", 0xB30))
+MS_FX_SHA256 = "c606354dbea88193b35b2599487423f904f657fafa22de7128af615d90f4dc76"  # decrypted u7
+MS_FX_NAMES = ("u7", "boot4")
 BABYPAC_FILES = ("891-u2.732", "891-u6.732", "891-16-u09.764", "891-11-u10.764",
                  "891-05-u11.764", "891-06-u12.764", U29)
 
@@ -68,6 +77,8 @@ TUNE_PAD = 1
 REC_SIREN, REC_FRIGHT = 2, 7
 REC_DOT_A, REC_FRUIT, REC_GHOST, REC_DEATH_1, REC_DEATH_2, REC_CREDIT = 10, 12, 13, 14, 15, 1
 MIX = 0x80                         # a voice-3 effect: mixed into the siren or frightened sound
+HYBRID_RECORDS = (10, 11, 13)       # Ms. Pac-Man's dot (both halves) and ghost eaten
+VOICE1_RECORDS = (0, 1)            # Pac-Man's voice 1 takes its frequency 4 bits lower
 TAKEOVER = [(0x01, MIX | REC_DOT_A), (0x02, MIX | REC_DEATH_1), (0x03, MIX | REC_DEATH_2),
             (0x08, MIX | REC_GHOST), (0x09, MIX | REC_FRUIT), (0x17, REC_CREDIT)]
 # internal sound number (after Baby Pac-Man's table $E149) -> Pac-Man record:
@@ -304,10 +315,7 @@ def engine_code(a: Asm):
     a.label("bg_fright")
     a.op(0xC6, REC_FRIGHT)
     a.label("bg_start")
-    # A background sound never returns, so nothing on the stack is needed: start it afresh.
-    # (Priority-3 commands such as the siren run nested in the interrupt and never return;
-    # Baby Pac-Man's own dot sound reset the stack at each dot, but mixed effects return
-    # with RTI, so without this the stack would grow into the voice blocks.)
+    # A background sound never returns: the stack is started afresh (also done at "idle").
     a.op(0x8E, 0x00, 0xFF)                                 # LDS #$00FF
     a.op(0x37)                                             # PSHB
     a.ext(0xCC, "kr_bg"); a.op(0xDD, r["kr"])
@@ -379,7 +387,12 @@ def engine_code(a: Asm):
     a.op(0xD6, r["prio"]); a.ext(0x7F, r["sflag"]); a.op(0x8E, 0x00, 0xFF); a.ext(0x7E, 0xE1AF)
     # Background dispatch (replaces LDA $81; BEQ * at $E1D1): every way to the idle loop or to a
     # background sound passes here, so the mixing flag is cleared; the new background sets it.
+    # From here the program never returns or resumes (resuming is $E1C0's RTI, just before),
+    # so whatever is still on the stack is dead: start it afresh. Priority-3 commands (siren,
+    # frightened, bg1, stop) keep the interrupted sound's frame for that resume; without this,
+    # each one that went on to a background or to idle left its frame behind for good.
     a.label("idle")
+    a.op(0x8E, 0x00, 0xFF)                                 # LDS #$00FF
     a.ext(0x7F, r["sflag"]); a.op(0x96, 0x81); a.br(0x27, "idle_wait"); a.ext(0x7E, 0xE207)
     a.label("idle_wait")
     a.br(0x20, "idle_wait")
@@ -420,13 +433,41 @@ def pacman_effect(table: bytes, address: int, frames: int = 400) -> list[float]:
         out.append((current << ((ix[3] & 0x70) >> 4)) * 96000 / 65536)
     return out
 
-def build(u29: bytes, prom: bytes, fx: bytes) -> bytes:
+def decrypt_u7(data: bytes) -> bytes:
+    """Ms. Pac-Man's u7 as the CPU reads it at $3000 (address and data lines are swapped;
+    this permutation reproduces the decrypted bytes MAME shows for mspacman)."""
+    def swap(value: int, bits: tuple[int, ...]) -> int:
+        return sum(((value >> b) & 1) << (len(bits) - 1 - k) for k, b in enumerate(bits))
+    return bytes(swap(data[swap(i, (11, 3, 7, 9, 10, 8, 6, 5, 4, 2, 1, 0))], (0, 4, 5, 7, 6, 3, 2, 1))
+                 for i in range(0x1000))
+
+
+def effect_records(fx: bytes, ms_fx: bytes | None = None) -> bytes:
+    """The 16 records the engine plays: Pac-Man's, with Ms. Pac-Man's for --hybrid."""
+    records = bytearray(fx[:128])
+    if ms_fx is not None:
+        for n in HYBRID_RECORDS:
+            records[8 * n:8 * n + 8] = ms_fx[8 * n:8 * n + 8]
+    for n in VOICE1_RECORDS:
+        # Pac-Man writes voice 1's 16-bit frequency into nibbles 0-3 of its 20-bit register
+        # ($2D13/$2EE8, copied by $009D), voices 2 and 3 into nibbles 1-4: one octave value
+        # here is the same pitch as that octave minus 4 on voices 2 and 3.
+        octave = (records[8 * n] >> 4) & 7
+        if octave < 4:
+            raise Stop("internal error: voice 1 octave")
+        records[8 * n] = (records[8 * n] & 0x8F) | ((octave - 4) << 4)
+    return bytes(records)
+
+
+def build(u29: bytes, prom: bytes, fx: bytes, ms_fx: bytes | None = None) -> bytes:
     if sha(u29) != U29_SHA256:
         raise Stop("U29 (891-12-u29.764) is not the original Baby Pac-Man set 1 sound ROM")
     if sha(prom) != PROM_SHA256:
         raise Stop("the Pac-Man sound PROM does not match")
     if sha(fx) != FX_SHA256:
         raise Stop("the Pac-Man sound effect table does not match")
+    if ms_fx is not None and sha(ms_fx) != MS_FX_SHA256:
+        raise Stop("the Ms. Pac-Man sound effect table does not match")
     rom = bytearray(u29)
     at = lambda address: address - BASE
     byte = lambda address: rom[at(address)]
@@ -471,7 +512,7 @@ def build(u29: bytes, prom: bytes, fx: bytes) -> bytes:
     a = Asm()
     a.org(FREE1 + len(table))
     a.label("records")
-    a.op(*fx[:128])
+    a.op(*effect_records(fx, ms_fx))
     a.labels["kr_bg"], a.labels["unit_bg"] = k(BG_UNIT), BG_UNIT
     a.labels["kr_sa"] = k(SA_UNIT); a.labels["unit_sa"] = SA_UNIT
     fx_code(a)
@@ -533,14 +574,31 @@ def find_fx(files: dict[str, bytes]) -> bytes | None:
     return None
 
 
+def find_ms_fx(files: dict[str, bytes]) -> bytes | None:
+    named = [files[n] for n in MS_FX_NAMES if n in files]
+    for data in named + [d for d in files.values() if len(d) == 4096]:
+        if len(data) != 4096:
+            continue
+        for table in (decrypt_u7(data)[0xB30:0xBC0], data[0xB30:0xBC0]):   # u7, or unencrypted
+            if sha(table) == MS_FX_SHA256:
+                return table
+    return None
+
+
 def main(argv: list[str]) -> int:
+    argv = list(argv)
+    mspacman = None
+    if len(argv) > 2 and argv[1] == "--hybrid":
+        mspacman = Path(argv[2])
+        del argv[1:3]
     if len(argv) < 3 or argv[1] in ("-h", "--help"):
         print(__doc__)
         return 0 if len(argv) > 1 else 1
     babypac, pacman = Path(argv[1]), Path(argv[2])
-    output = Path(argv[3]) if len(argv) > 3 else Path("BabyPacManDX-Sound")
+    default = "BabyPacManDX-Sound-Hybrid" if mspacman else "BabyPacManDX-Sound"
+    output = Path(argv[3]) if len(argv) > 3 else Path(default)
     try:
-        for path in (babypac, pacman):
+        for path in (babypac, pacman) + ((mspacman,) if mspacman else ()):
             if not path.exists():
                 raise Stop(f"{path} was not found")
         if output.exists():
@@ -558,7 +616,12 @@ def main(argv: list[str]) -> int:
         if fx is None:
             raise Stop(f"{pacman} has no Pac-Man program ROM with the sound effects "
                        "(pm1_prg8.6p or pacman.6j)")
-        new = build(u29, prom, fx)
+        ms_fx = None
+        if mspacman:
+            ms_fx = find_ms_fx(read_files(mspacman))
+            if ms_fx is None:
+                raise Stop(f"{mspacman} has no Ms. Pac-Man u7 ROM with the sound effects")
+        new = build(u29, prom, fx, ms_fx)
     except (Stop, OSError, zipfile.BadZipFile) as error:
         print(f"Stopped, nothing was written: {error}", file=sys.stderr)
         return 1

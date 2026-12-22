@@ -24,8 +24,18 @@ It takes three arguments:
 - **OUTPUT:** a new folder. It gets `891-12-u29.764` and, if all seven Baby Pac-Man files were
   given, `babypac.zip` for MAME.
 
-Wrong or missing inputs stop it before anything is written. No Pac-Man data is in the repository
-or the script.
+The hybrid variant (from sound-build-21) adds the user's Ms. Pac-Man set:
+
+```sh
+python3 make_sound_rom.py --hybrid mspacman.zip babypac.zip puckman.zip
+```
+
+- **MSPACMAN:** read only for Ms. Pac-Man's sound effect table, in `u7`, which the script
+  decrypts as the Ms. Pac-Man board does. MAME's `mspacman.zip` also holds the Pac-Man PROM and
+  `pacman.6j`, so it can be given as PACMAN too.
+
+Wrong or missing inputs stop it before anything is written. No Pac-Man or Ms. Pac-Man data is in
+the repository or the script.
 
 Developer builds use `tools/sound/build_sound.py`. It writes a numbered folder with MAME sets
 for the original game and for DX 1.0.
@@ -330,5 +340,91 @@ Clips (local, `artifacts/sound/`): `mame_credit_*`, `mame_fruit_*`, `mame_ghost_
 - **The eyes sound.** Pac-Man's voice 2 effect 6, the eyes returning, is not used.
 - **The siren stages.**
 - **Ms. Pac-Man's sounds.**
+
+Not tested: Tighe's listening, and the cabinet.
+
+## Credit fix, stack fix and the hybrid: `sound-build-20_2026-12-22_1738` and `sound-build-21_2026-12-22_1738`
+
+**Request (Tighe, 2026-12-22):** the credit sound "is messed up"; keep the pure Pac-Man sounds,
+and make a variant with "the siren is pac-man, the eaten dots are ms pac-man the frightened ghost
+sound is pac-man but the eaten ghost sound is ms pac-man". Address the sound CPU issue if the
+bug can be found. He did not hear the sound stop himself.
+
+**Two variants, one script** (`VERSION` "sound-4"):
+- **sound-build-20, Pac-Man:** as sound-build-17, with the two fixes below.
+- **sound-build-21, hybrid:** the same, but records 10 and 11 (the dot, both halves) and 13
+  (ghost eaten) come from Ms. Pac-Man. Fruit, death and credit were not named in the request
+  and stay Pac-Man's.
+
+**1. The credit was 4 octaves too high.** Disassembly conclusion, then a runtime observation:
+- Pac-Man's engine writes each voice's 16-bit frequency through `IY` into nibbles 0-3 of the
+  frequency registers (`$2EE8-$2EFB`). For voice 1, `IY` = `$4E8C`, which `$009D` copies to
+  `$5050`, the lowest nibble of voice 1's 20-bit register. For voices 2 and 3, `IY` = `$4E92`
+  and `$4E97`, copied to `$5056` and `$505B`, nibbles 1-4 (their nibble 0 does not exist).
+- So voice 1 plays 16 times lower than the same record would on voices 2 and 3:
+  (current << octave) × 96000 / 2^20. My port had used the voice-2/3 formula for every voice.
+- The MAME register trace of Pac-Man's credit (`puckman`, voice 1, one value per frame):
+  316.4, 257.8, 199.2, 140.6, 82.0, 23.4, 82.0, … 433.6 Hz, 13 frames. That equals the model
+  divided by 16.
+- Sound-build-17 played it at about 5-6 kHz, where the 16 kHz sample rate of the stand-alone
+  engine aliases it badly. Its frame-by-frame check had passed because it compared current and
+  volume with my model, which had the same error; it did not compare with Pac-Man's own output.
+- **Fix:** the script lowers the octave of voice-1 records 0 and 1 by 4 when it stores them
+  (credit: 7 → 3). Sound-build-20's credit, logged from the sound CPU, runs 314.9, 257.1,
+  197.3 … 432.5 Hz, within 0.5% of Pac-Man's.
+- At power-on, Baby Pac-Man sends the credit command five times (3.4-5.8 s); one coin gives
+  one credit command and one credit sound. Runtime observations.
+
+**2. The stack, completely.** Disassembly conclusions, checked at runtime:
+- `$E1C0` is Baby Pac-Man's resume: when a sound of priority 2 or more ends and the stack is
+  not empty, it returns with `RTI` into the sound it interrupted. Priority-3 commands (`$15`-
+  `$18`, `$1B`) therefore keep the interrupted sound's frame on the stack, on purpose.
+- When a priority-3 command instead goes on to a background or to the idle loop (`$E1D1`), that
+  frame is never used again. Sound-build-17 reset the stack only when the siren or frightened
+  sound started, so the other paths (bg1, stop, `$1B`) still left frames behind.
+- Sound-build-18 tried resetting the stack on the priority-3 path itself. That broke the resume:
+  in the comparison, 6 of Baby Pac-Man's own sounds after `$1B` and `$17` were cut short or
+  changed, and 5 more started 22-59 samples later. **18 and 19 are superseded.**
+- **Fix (20, 21):** the `$E1D1` hook resets the stack (`LDS #$00FF`). From there the program
+  never returns or resumes, so nothing on the stack is live. The priority-3 path is original.
+- Stack low point, sampled once per frame through 550 s of automatic play:
+
+  | Build | Original video | DX 1.0 |
+  |---|---|---|
+  | sound-build-17 | `$E5` (into the engine's scratch bytes `$E5-$E7`) | `$EC` |
+  | sound-build-20 and 21 | `$F1`, back to `$FF` | `$F6`, back to `$FF` |
+
+**3. Ms. Pac-Man's records.** Disassembly conclusions and runtime observations:
+- MAME's decrypted `mspacman` program (read from the `maincpu` region) has the effect table at
+  `$3B30` as Pac-Man does, from `u7`. 12 of its 16 records differ from Pac-Man's. Her effect
+  engine (`$2D0C`, `$2DEE`) is byte-identical to Pac-Man's; her patches in that area
+  (`$2CC1-$2D64`) are in the music player.
+- Her voice-3 request sites include Pac-Man's own (`$12F9`, `$1783` ghost eaten, `$19C8`), so
+  the record numbers mean the same sounds.
+- Her dot is records 10 and 11, both `1C 70 8B 08 00 01 06 00`; her ghost eaten is record 13,
+  `56 00 02 0A 07 03 0C 00`.
+- The script decrypts `u7` with an address-line and a data-line permutation. Its output equals
+  all 4,096 bytes MAME shows at `$3000`. The table is checked by SHA-256 (`c606354d…dc76`). An
+  unencrypted `boot4`-style ROM is also accepted if its table has that hash.
+
+**Validation of sound-build-20 and 21** (MAME 0.276, DX 1.0, 334 s of automatic play, against
+the same run with the original U29; runtime observations):
+- **The game:** every sound command from the video board is identical.
+- **Baby Pac-Man's own sounds** (DAC writes from its own code; the replaced engine and the tune
+  separated by program counter): 316 windows identical, 33 identical but starting up to 3
+  samples later, the only difference the credit (now Pac-Man's).
+- **Every effect, frame by frame against the engine model:** no wrong frames in either build,
+  including Ms. Pac-Man's dot and ghost records in 21. The siren, frightened and death 1 are
+  cut short by the next command, as before.
+- **The stack:** as in the table above.
+- Unit tests OK: both builds' hashes, the credit against the Pac-Man trace, the stack reset in
+  the idle hook, and the hybrid taking only records 10, 11 and 13.
+
+Clips (local, `artifacts/sound/`, from the same automatic game, DX 1.0):
+`mame_siren_dots_*`, `mame_ghost_eaten_*` and `mame_credit_*`, each `_original`,
+`_sound_build_20_pacman` and `_sound_build_21_hybrid`.
+
+**Still open for Tighe:** the death timing, extra life, the eyes sound and the siren stages, as
+listed for sound-build-17.
 
 Not tested: Tighe's listening, and the cabinet.

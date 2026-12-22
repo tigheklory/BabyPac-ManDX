@@ -1229,3 +1229,19 @@ Append-only. Dates use America/New_York.
   sound-builds 10-14) and a death silenced by a stale flag. `sound-build-17_2026-12-22_1621`
   (15, 16 superseded). MAME: Baby Pac-Man's own sounds identical; every Pac-Man effect matches
   the engine model frame by frame. Unit tests OK. Not tested by Tighe yet.
+
+## 2026-12-22 — Sound patch: credit and stack fixes; Ms. Pac-Man hybrid (sound-builds 20, 21)
+
+- Tighe: the credit sound is wrong; keep the pure Pac-Man variant and make a hybrid (Pac-Man
+  siren and frightened, Ms. Pac-Man dots and ghost eaten); fix the sound CPU issue if found.
+- Credit: Pac-Man's voice 1 takes its frequency one nibble lower than voices 2 and 3; the port
+  played it 16x too high. Fixed in the stored records; matches Pac-Man's MAME register trace.
+- Stack: Baby Pac-Man's priority-3 frames are kept for its resume (`$E1C0`); the reset now
+  happens at `$E1D1`, where nothing is live. sound-build-18/19 (reset on the priority-3 path)
+  broke the resume and are superseded.
+- Hybrid: Ms. Pac-Man's table read from the owner's `u7` (decrypted in the script; equals
+  MAME's decrypted bytes). `make_sound_rom.py --hybrid MSPACMAN BABYPAC PACMAN`.
+- `sound-build-20_2026-12-22_1738` (Pac-Man), `sound-build-21_2026-12-22_1738` (hybrid). MAME
+  334 s DX automatic play: commands identical; Baby's own sounds identical (33 up to 3 samples
+  later); effects exact against the model; stack low point `$F1` over 550 s (17: `$E5`). Unit
+  tests OK. Not tested by Tighe.
