@@ -1,5 +1,9 @@
 # Baby Pac-Man DX: how to make the ROMs
 
+> **Easiest way:** download the ready-made zip from the [Releases](../Releases/) folder. It has
+> the four patches, step-by-step instructions using a web-page patcher (nothing to install), and
+> all the checksums. The rest of this page is the Python method.
+
 ## Which patch to use
 
 **For the current release, Baby Pac-Man DX 1.0, use this folder:**

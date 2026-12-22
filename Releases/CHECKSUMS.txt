@@ -1,0 +1,96 @@
+Baby Pac-Man DX 1.0 checksums
+Build dx-build-14_2026-12-20_1450
+
+1. ORIGINAL FILES (Baby Pac-Man set 1, MAME babypac). Yours must match.
+
+891-u2.732  (MPU U2, 4096 bytes, not changed, used as is)
+  CRC32   7f7242d1
+  MD5     ae8d598fa6ab46432e9317d8387e6b46
+  SHA-1   213a697bb7fc69f93ea04621f0fcfdd796f35196
+  SHA-256 18208e4c9a72bd24d5922bb3f7cf1d7330eadb76da9d05b48b66423e1ecae954
+
+891-u6.732  (MPU U6, 4096 bytes, not changed, used as is)
+  CRC32   6136d636
+  MD5     055e85890fce7664a937be80ea2c572b
+  SHA-1   c01a0a2fcad3bdabd649128e012ab558b1c90cd3
+  SHA-256 878a53d418a33d998c75d921c2ca8ab938bd0bb1715743838de0890854df7ac2
+
+891-16-u09.764  (Vidiot U9, 8192 bytes, patched)
+  CRC32   781e90e9
+  MD5     db1da07f505f26c07e0202893ea739d3
+  SHA-1   940047cc875ae531a825af069bb650d59c9495a6
+  SHA-256 b80e79a5661d4cef39d6956d216b47646814a79d0e1aff111033681b91cc9810
+
+891-11-u10.764  (Vidiot U10, 8192 bytes, patched)
+  CRC32   28f4df8b
+  MD5     06e7a40138dbbc927ce30491a8ea5a5b
+  SHA-1   bd6a3598c2c90b5a3a59327616d2f5b9940d98bc
+  SHA-256 ec0986073df17adcb9a38a77a9d5e7a8294def9b0144adaa14942335a145e379
+
+891-05-u11.764  (Vidiot U11, 8192 bytes, patched)
+  CRC32   0a5967a4
+  MD5     5616a9f2ad6cdb527df52a2a9f6b6aee
+  SHA-1   26d56ddea3f39d41e382449007bf7ba113c0285f
+  SHA-256 dbf6327e882b3c764225c09fa4ab1f5a783ab7cda87da0eba0f2be8e3d0a9852
+
+891-06-u12.764  (Vidiot U12, 8192 bytes, patched)
+  CRC32   58cfe542
+  MD5     0b1118e884f168cc8bbf94f92d1a76b5
+  SHA-1   e024d14019866bd460d1da6b901f9b786a76a181
+  SHA-256 3addad9cbcdc90534633bb4c18bd84795d370b4b5451166d448037f0663e04dc
+
+891-12-u29.764  (Vidiot U29, 8192 bytes, not changed, used as is)
+  CRC32   0b57fd5d
+  MD5     4533b5a0365fe6c318bc0f06c955a1db
+  SHA-1   43a03e6d16c87c3305adb04722484f992f23a1bd
+  SHA-256 8cc9631dfd97bae0f83dedc64a2b9d68cbc81e121b97ef1ae42de27545602f2d
+
+2. PATCH FILES (in the patches folder of this zip).
+   A BPS file ends with its own CRC32, so the CRC32 of every BPS file is the same
+   constant (2144df1c). It is not listed; use MD5, SHA-1 or SHA-256 instead.
+
+patches/891-16-u09.764.bps  (298 bytes)
+  MD5     4e25c4cbcf4c0c444d0ea97118e4c46f
+  SHA-1   c06851d4ed63019ed0a52d4b4af0672e32bd3a2e
+  SHA-256 f6e439f91335385865fd88a81e15445d7991f70a4090c223e4dfd9ff5bdb6932
+
+patches/891-11-u10.764.bps  (1024 bytes)
+  MD5     448235b8cf8368c3e03715d7f2de5c68
+  SHA-1   706c6627255ea3d1bb45d33356012d0862737b0b
+  SHA-256 b90de3253ddf39f16a60c4c7c370375d2399e38dc97827e0a3e89b466c37969c
+
+patches/891-05-u11.764.bps  (6966 bytes)
+  MD5     2ebc81b13633d9fe561410dac9f2202a
+  SHA-1   ab63cadbf93b033f4fda95a3f17a0d351e61869d
+  SHA-256 3f7080606aaf77c970ef21581020bff31bebbc8e9ae51e146bb4951b8217deb7
+
+patches/891-06-u12.764.bps  (264 bytes)
+  MD5     31fbc03860bf9830e97fd708cdeca47f
+  SHA-1   819ddda43ed47f6d0c804dfefa66eb15b600f150
+  SHA-256 af39496aed6baa92bbe8cdd98e213efdcc720d90ccc7f70c850680e622ec2015
+
+3. FINISHED FILES (after patching). These are DX 1.0.
+
+891-16-u09.764  (Vidiot U9, 8192 bytes)
+  CRC32   c918f9f0
+  MD5     c318a1d3078c77e424d2ce792789c60d
+  SHA-1   8f8f55f42c46b4fcadecf685d6dfcc7fcdc4ead1
+  SHA-256 795876f43f7514db142c836b4bd76ab9b2596ea555ff9c76799a18074dd0a1da
+
+891-11-u10.764  (Vidiot U10, 8192 bytes)
+  CRC32   b6d81578
+  MD5     12a02d77b970661e43c8157a1f5d5547
+  SHA-1   fed0c0fa8b430dc88c7ccc3de6d8f3c877747b94
+  SHA-256 ca3bbb395f824d9df0aa3c6def329b8f3e53ab772f43d08661b0666f2eade776
+
+891-05-u11.764  (Vidiot U11, 8192 bytes)
+  CRC32   c91e1ba6
+  MD5     ec60f59aa96c65c0addd7e7209b7bf2c
+  SHA-1   8a9cfff7ecb245ba7805cf0d61204ceaf20a81bc
+  SHA-256 63e6635a9c81b3084960f26a872a64fd65d0ff93431c29435cf0e1beefcfa3a1
+
+891-06-u12.764  (Vidiot U12, 8192 bytes)
+  CRC32   ae743f67
+  MD5     ed2368bfbf5d649f91bc2c20aef63218
+  SHA-1   29028896dbd563a9569596491c62bfb65e4b3de8
+  SHA-256 2a931a8002c1b977adb7b63d01f40b3f6ffe121cfdab547e3f15061bd8678c6e

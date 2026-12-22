@@ -1140,3 +1140,18 @@ Append-only. Dates use America/New_York.
   are kept at the end. `README.md` links to it.
 - Runtime check: `apply_patch.py dx-build-14_2026-12-20_1450 roms/babypac.zip` reproduced all
   four v1.0 hashes. The Windows and Mac commands, Rom Patcher JS and Flips were not tested.
+
+## 2026-12-22 — Releases folder and download zip
+
+- Tighe: people can't follow the patches folder; asked for a root Releases folder with a zip of
+  the patches, instructions and checksums, leaning towards the web patcher.
+- Added `Releases/README.md` (steps with Rom Patcher JS, CRC32 table, MAME, EPROMs),
+  `Releases/BabyPacManDX-v1.0.zip` (README.txt, CHECKSUMS.txt, the four dx-build-14 BPS patches;
+  no ROM data), `Releases/CHECKSUMS.txt` (CRC32/MD5/SHA-1/SHA-256 of the 7 originals, MD5/SHA-1/
+  SHA-256 of the patches, all four of the finished files) and `Releases/BabyPacManDX-v1.0.zip.sha256`.
+- `tools/release/make_release_zip.py` makes them reproducibly from the patch folder and the
+  original set; it re-applies every patch and checks the manifest hashes. `.gitignore` allows
+  `Releases/*.zip` only; `tests/test_release.py` checks the zip holds only text and the release
+  patches. Patches README and README point to Releases.
+- Runtime check: two runs gave the same zip. Rom Patcher JS itself was not tried (its docs: BPS
+  supported; shows CRC32, MD5 and SHA-1).

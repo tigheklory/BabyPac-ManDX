@@ -11,6 +11,8 @@ roms/modified/**
 *.bin
 *.rom
 *.zip
+# The release download holds only patches and text (checked by tests/test_release.py).
+!Releases/*.zip
 *.7z
 *.rar
 *.chd
