@@ -37,3 +37,35 @@ class TuneUpTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+sys.path.insert(0, str(ROOT / "tools/sound"))
+import build_tune_bass as bass  # noqa: E402
+
+BASS_EXPECTED = "174294e704a49791585d1de196642eb14d9b4883dc9dc88227a5ef3881f57dbd"  # sound-build-07
+
+
+@unittest.skipUnless(ARCHIVE.exists(), "needs the owner's original babypac.zip")
+class TuneBassTests(unittest.TestCase):
+    def setUp(self):
+        with zipfile.ZipFile(ARCHIVE) as package:
+            self.original = package.read(bass.U29)
+        self.new, self.info = bass.build(self.original, pad=1)
+
+    def test_reproduces_sound_build_07(self):
+        self.assertEqual(hashlib.sha256(self.new).hexdigest(), BASS_EXPECTED)
+
+    def test_rom_test_sum_still_passes(self):
+        self.assertEqual((sum(self.new) + 1) & 0xFF, 0)
+
+    def test_changes_only_the_tune_and_free_space(self):
+        allowed = [(0xF600, 0xF7A8), (0xF9C4, 0xF9C7), (0xFB00, 0xFFF0)]
+        for offset, (a, b) in enumerate(zip(self.original, self.new)):
+            if a != b:
+                address = bass.BASE + offset
+                self.assertTrue(any(lo <= address < hi for lo, hi in allowed), f"${address:04X}")
+
+    def test_no_clipping(self):
+        pages = bass.pages(self.original)
+        peak = max(abs(x - 128) for x in pages[bass.BASS_PAGE]) * bass.VSTART / 256 + bass.MELODY_AMP
+        self.assertLessEqual(peak, 126)

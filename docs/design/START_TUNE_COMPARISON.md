@@ -176,3 +176,59 @@ Validation of sound-build-04 (MAME 0.276, runtime observations):
 - Unit tests OK.
 
 Not tested: Tighe's listening in MAME, and the cabinet.
+
+## Fuller, fading bass: `sound-build-07_2026-12-22_1453`
+
+**Request (Tighe, after listening to sound-build-04 in MAME):** "the tune sounds so much better".
+Pac-Man's bass is chunkier and louder relative to the treble, so can it sound more like
+Pac-Man's?
+
+**Measured** (runtime observations and computed from the ROMs):
+- Pac-Man's bass starts each note at about **0.92** of the melody's loudness, then falls one
+  volume step (of 15) per frame.
+- Its waveform is strongest at the octave, the 2nd harmonic.
+- Baby Pac-Man's bass is at **0.58**, with no fade, and has three equal harmonics.
+
+**Change** (`tools/sound/build_tune_bass.py`; only U29 changes, 1,302 bytes; free space and
+the tune's own table and code only):
+- **New player.** `$F9C4` jumps to a new player at `$FB00`, 198 bytes.
+- **The note table.** It is rewritten at `$F600`, 7 bytes per row, with Baby Pac-Man's own notes
+  at Pac-Man's key. The duration unit is 210 samples, 16.48 ms, about one Pac-Man frame.
+- **Sample loop.** Each sample takes 70 cycles, about 12,726 samples per second in the mean, as
+  measured.
+- **Bass volume.** The bass sample is multiplied by a volume (`MUL`). Each bass note starts at
+  14/15 and falls by 1/15 per unit, as Pac-Man's does. A repeated bass note restarts at
+  half-step 48, where Pac-Man restarts it.
+- **Bass waveform.** It is **our own**: harmonics 1-8 in the proportions 0.45, 1.0, 0.55,
+  0.40, 0.26, 0.20, 0.14, 0.10, strongest at the octave. Pac-Man's waveform data is not copied.
+  The bass starts at 0.90 of the melody's loudness.
+- **Melody.** A sine at amplitude 50. Rests use a flat page, so they are silent rather than
+  holding a DC level.
+- **No clicks.** A bias recalculated every unit keeps the output centred while the bass fades.
+- **The ending.** It sets RAM `$84-$98` and the DAC to the values the original tune leaves. One
+  `NOP` keeps the idle loop's phase.
+
+**Superseded builds:**
+- **sound-build-05:** the end-state table was shifted by one byte, and the pitch was 10 cents
+  flat, because the per-unit cycles had not been counted.
+- **sound-build-06:** correct, but the idle-loop phase was off.
+- **sound-build-08:** two `NOP`s, still off.
+
+**Validation** of sound-build-07 (MAME 0.276, runtime observations):
+- **Original game, 110 s:** bit-identical to the original except from 80.204 s to 84.429 s, the
+  tune. Sound RAM after the tune is identical apart from two stack bytes below the stack
+  pointer.
+- **DX 1.0, 110 s:** bit-identical except from 80.20 s to 84.43 s.
+- **DX 1.0, 334 s of automatic play:**
+  - the WAV differs only from 16.77 s to 21.00 s, the one tune;
+  - all 2,010 sound commands from the video board are identical.
+- **Pitch:** the first notes measure 539.4 Hz and 134.7 Hz. Pac-Man's are 539.1 Hz and 134.8 Hz.
+- **Bass envelope:** traced per frame, it matches Pac-Man's: 14 falling to 0 on long notes,
+  14 falling to 7 on short ones, and the same note starts.
+- **ROM test:** the power-on test passes, and the boot sounds are unchanged.
+- Unit tests OK.
+
+**Listening clips** (local, `artifacts/sound/`): `mame_compare_all.wav` holds Pac-Man, Baby
+original, sound-build-04 and sound-build-07, as recorded from MAME.
+
+Not tested: Tighe's listening, and the cabinet.

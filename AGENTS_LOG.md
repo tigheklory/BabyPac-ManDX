@@ -1181,3 +1181,14 @@ Append-only. Dates use America/New_York.
   with the original video ROMs and one with DX 1.0.
 - MAME: audio bit-identical to the originals outside the tune in both games, including 334 s
   of DX automatic play; the tune is at Pac-Man's pitch. Unit tests OK. Not tested by Tighe yet.
+
+## 2026-12-22 — Sound patch: fuller, fading bass (sound-build-07)
+
+- Tighe heard sound-build-04 in MAME ("so much better") and asked for a chunkier, relatively
+  louder bass like Pac-Man's.
+- Measured: Pac-Man's bass starts at 0.92 of the melody and fades 1/15 per frame; Baby's is
+  0.58 and constant. Built a new U29 tune player (`tools/sound/build_tune_bass.py`): our own
+  octave-heavy bass waveform, per-sample volume with Pac-Man's fade, Pac-Man frame timing.
+- `sound-build-07_2026-12-22_1453` validated in MAME: bit-identical outside the tune in the
+  original game and DX (334 s automatic play included); pitch and envelope as Pac-Man.
+  Builds 05, 06 and 08 superseded (traced). Unit tests OK. Not tested by Tighe yet.
