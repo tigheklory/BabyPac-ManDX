@@ -428,3 +428,23 @@ Clips (local, `artifacts/sound/`, from the same automatic game, DX 1.0):
 listed for sound-build-17.
 
 Not tested: Tighe's listening, and the cabinet.
+
+## Cabinet test of sound-build-17 (2026-12-22)
+
+**Physical observation (Tighe):** sound-build-17's U29, written to an MBM2764 with a GQ-4x4
+(write and verify OK in its log), made no sounds at all on his cabinet.
+
+**What was checked afterwards** (runtime observations, MAME, and disassembly conclusions):
+- The file is the build's U29 (SHA-256 `b3269e5c…3bb8`, as in its manifest).
+- Over 200 s of play, build 17's sound CPU reads and writes exactly the same internal registers
+  and no other address outside its RAM and ROM, the same as the original U29. Nothing it does
+  depends on a register or address that MAME might treat differently from the board.
+- At power-on, U29 sums its 8 KB (`$FA9D`) and stops for good (`$FAB8`, `BNE *`) if the sum is
+  wrong, with no sound at all. Then it pulses port 2 bit 0 twice (`$FAE6`, after the ROM and
+  RAM tests). Build 17's sum passes in the script's own test and in MAME. Whether port 2 bit 0
+  drives an LED on the Vidiot board is not verified.
+- Baby Pac-Man's own sounds use unchanged code in build 17, so silence from every sound points
+  to the CPU stopping at power-on, or to the chip or its socket, rather than to one effect.
+  Hypothesis, not yet narrowed down.
+
+Next: Tighe's checks (the original chip; the original image on the same EPROM type).

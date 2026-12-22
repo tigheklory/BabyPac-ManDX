@@ -1245,3 +1245,10 @@ Append-only. Dates use America/New_York.
   334 s DX automatic play: commands identical; Baby's own sounds identical (33 up to 3 samples
   later); effects exact against the model; stack low point `$F1` over 550 s (17: `$E5`). Unit
   tests OK. Not tested by Tighe.
+
+## 2026-12-22 — Cabinet: sound-build-17 silent
+
+- Tighe wrote sound-build-17's U29 to an MBM2764 (GQ-4x4, verify OK): no sounds on the cabinet.
+- Checked in MAME: build 17 touches the same registers as the original and nothing outside RAM
+  and ROM; the ROM self-test sum passes. Cause not found yet; asked Tighe for checks that
+  separate the chip/socket from the code. Recorded in `docs/design/SOUND_PATCH.md`.
