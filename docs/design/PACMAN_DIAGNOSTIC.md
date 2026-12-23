@@ -42,3 +42,15 @@ How to read it on the board:
 - right codes in the wrong places: the video RAM address path.
 
 Not tested on Tighe's board yet.
+
+## Community repair guide (https://lawnmowerman.rotheblog.com/, read 2026-12-23)
+
+Secondary source (community guide, not a schematic). The 2114 RAMs are at 4K-4R: "4K (low bits),
+4N (high bits) are Character Data $4000 - $43FF"; 4L/4P are color, 4M/4R scratch. The guide has no
+entry for this exact symptom; the nearest are 1H (74LS174, maze corruption via a chip-select path)
+and 4D pin 2 (corrupts sprites too, which does not fit here).
+
+**Hypothesis:** the fault model (tile code bits 0-3 read as 0) is exactly 4K's half of character
+RAM, so 4K or its socket or output path is the first suspect. Suggested test: swap 4K with 4L. If
+the tiles become right and colors go wrong, the 4K chip is bad; if nothing changes, probe 4K's data
+pins (2114 pins 11-14) and 5E A4-A7 (pins 4, 3, 2, 1).
