@@ -210,3 +210,6 @@ Appended 2026-12-22: Baby Pac-Man DX Sound 1.1 released: `sound-build-27_2026-12
 Appended 2026-12-22: test build `dx-font-build-01_2026-12-22_2329` = dx-build-14 with the Namco
 8×8 font centred in Baby's 8×16 text cells (U12 only; built from the user's Pac-Man ROM by
 `tools/graphics/apply_namco_font.py`, no committed patch). MAME checked; awaiting Tighe's test.
+
+Appended 2026-12-23: Tighe cabinet-tested `dx-font-build-01` (U12) with `sound-build-27` (U29):
+"everything works great!"

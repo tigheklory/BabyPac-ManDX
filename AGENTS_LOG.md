@@ -1342,3 +1342,5 @@ Append-only. Dates use America/New_York.
   the Namco glyphs: checked Pac-Man, Galaga and Dig Dug. None has `&`; Galaga's period is the same
   2×2 dot already used. The `&` was drawn in the Namco style. MAME attract and a started game show the
   font everywhere text is drawn. Tests: `tests/test_namco_font.py`; full suite 143 OK.
+- 2026-12-23, physical observation: Tighe ran sound-build-27 (U29) and dx-font-build-01 (U12) on
+  his cabinet: "everything works great!" Recorded in DX_BUILDS.md and SOUND_PATCH.md.

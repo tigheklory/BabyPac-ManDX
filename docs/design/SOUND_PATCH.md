@@ -682,3 +682,7 @@ whether he listened in MAME or on the cabinet.
 New in 1.1: Pac-Man's returning-eyes sound in the Pac-Man version. `Releases/BabyPacManDX-Sound-v1.1.zip`
 replaces the 1.0 zip in `Releases/`; Sound 1.0 stays at tag `sound-v1.0`. The packaged script,
 unpacked in a fresh folder, made both builds. Tag `sound-v1.1`.
+
+**Cabinet test (2026-12-23), physical observation:** Tighe ran `sound-build-27_2026-12-22_2057`
+(Sound 1.1, Pac-Man version) with `dx-font-build-01_2026-12-22_2329` on his cabinet: "everything
+works great!"

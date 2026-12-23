@@ -475,3 +475,6 @@ patch would contain Namco's glyphs. U12 SHA-256 `b3a43e9f…99f4`, CRC32 `68f58f
 **MAME runtime observation:** the new font shows on every attract screen, the difficulty menu,
 the PLAYER 1 screen and the in-game score and LEVEL line. The copyright lines are separate art
 and are unchanged. Not yet run on the cabinet.
+
+**Cabinet test (2026-12-23), physical observation:** Tighe ran `dx-font-build-01_2026-12-22_2329`
+(U12) with `sound-build-27_2026-12-22_2057` (U29) on his cabinet: "everything works great!"
