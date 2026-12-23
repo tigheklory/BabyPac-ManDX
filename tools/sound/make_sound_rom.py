@@ -23,11 +23,11 @@ SHA-256 before anything is written.
 What changes (only the sound program in U29):
 - The start tune plays at Pac-Man's pitch and speed, with Pac-Man's bass waveform and fade.
 - Pac-Man's sounds, played by a port of Pac-Man's own sound-effect engine: the siren (first
-  stage), frightened ghosts, dots, fruit, ghost eaten, Baby's death and the credit sound.
+  stage), frightened ghosts, dots, fruit, ghost eaten, the eyes going home, Baby's death and the
+  credit sound. After a ghost-eaten sound the eyes sound plays for 2 seconds (Baby Pac-Man does
+  not say when the eyes are home), then the frightened sound starts again.
   The dots, fruit and ghost sounds mix into the siren or frightened sound, as in Pac-Man.
 - With --hybrid: the same, but the frightened, ghost-eaten and eyes sounds are Ms. Pac-Man's.
-  After a ghost-eaten sound her eyes sound plays for 2 seconds, then her frightened sound starts
-  again from the bottom, as in her game when the eyes are home.
 All other sounds are Baby Pac-Man's own.
 """
 
@@ -39,7 +39,7 @@ from pathlib import Path
 import sys
 import zipfile
 
-VERSION = "sound-8"   # sound-4 engine (sound-build-20); hybrid: records 7, 8, 13 and the eyes sound
+VERSION = "sound-9"   # sound-4 engine (sound-build-20); the eyes sound in both versions
 U29 = "891-12-u29.764"
 U29_SHA256 = "8cc9631dfd97bae0f83dedc64a2b9d68cbc81e121b97ef1ae42de27545602f2d"
 PROM_SHA256 = "8e723ad91e46ef1a186b2ed3c99a8bf1c571786bc7ceae2b367cbfc80857a394"
@@ -77,7 +77,7 @@ TUNE_PAD = 1
 
 # Pac-Man effects. Records 0-1: voice 1, 2-9: voice 2, 10-15: voice 3 ($3B30-$3BAF).
 REC_SIREN, REC_FRIGHT, REC_EYES = 2, 7, 8
-EYES_FRAMES = 121                  # hybrid: Ms. Pac-Man's eyes sound plays 2.0 s after a ghost
+EYES_FRAMES = 121                  # the eyes sound plays 2.0 s after a ghost-eaten sound
 REC_DOT_A, REC_FRUIT, REC_GHOST, REC_DEATH_1, REC_DEATH_2, REC_CREDIT = 10, 12, 13, 14, 15, 1
 MIX = 0x80                         # a voice-3 effect: mixed into the siren or frightened sound
 HYBRID_RECORDS = (7, 8, 13)        # Ms. Pac-Man's frightened, eyes and ghost-eaten sounds
@@ -99,7 +99,7 @@ F = {"cnt": 8, "cur": 9, "flag": 10, "vmode": 11, "vol": 12, "act": 13, "m": 14,
 RAM = {"tmp": 0xB9, "cb": 0xBA, "cnt": 0xBB, "fcnt": 0xBC, "ftime": 0xBD, "rq": 0xBF,
        "sflag": 0xD9, "toggle": 0xDA, "kr": 0xDB, "prio": 0xDD, "srec": 0xDE, "src": 0xE0,
        "dst": 0xE2, "n": 0xE4, "blk": 0xE5, "tmp2": 0xE7,
-       "estate": 0xE8, "etimer": 0xE9}   # hybrid only: eyes sound state and frames left
+       "estate": 0xE8, "etimer": 0xE9}   # eyes sound: state and frames left
 
 
 class Stop(Exception):
@@ -166,10 +166,10 @@ class Asm:
 
 
 def eyes_code(a: Asm):
-    """Hybrid only. Ms. Pac-Man: after a ghost is eaten, the eyes sound replaces the frightened
+    """Pac-Man and Ms. Pac-Man: after a ghost is eaten, the eyes sound replaces the frightened
     sound while the eyes go home, then the frightened sound starts again from its first frame.
-    Baby Pac-Man sends no eyes command, so the eyes sound plays for a fixed EYES_FRAMES after the
-    ghost-eaten sound."""
+    Baby Pac-Man sends no eyes command, so the eyes sound (record 8, Pac-Man's or, for the
+    hybrid, Ms. Pac-Man's) plays for a fixed EYES_FRAMES after the ghost-eaten sound."""
     r = RAM
     a.label("eyes_accept")                                 # a ghost eaten during frightened or eyes
     a.op(0xC1, REC_GHOST); a.br(0x26, "eyes_rts")
@@ -335,7 +335,7 @@ def fx_code(a: Asm):
     a.op(0x04); a.op(0x04); a.op(0x04); a.op(0x04); a.op(0xE7, F["bias"]); a.op(0x39)   # LSRD x4
 
 
-def engine_code(a: Asm, hybrid: bool = False):
+def engine_code(a: Asm, eyes: bool = True):
     r = RAM
     a.label("tick_d")                                      # D = cycles; C = 0 on a new frame
     a.op(0xD3, r["ftime"]); a.op(0x83, FRAME >> 8, FRAME & 0xFF); a.br(0x25, "tick_keep")
@@ -356,7 +356,7 @@ def engine_code(a: Asm, hybrid: bool = False):
     a.op(0x33); a.ext(0xCE, VA); a.ext(0xBD, "fx_start")   # PULB
     a.op(0xCC, (FRAME - 1) >> 8, (FRAME - 1) & 0xFF); a.op(0xDD, r["ftime"])
     a.ext(0x7F, r["rq"]); a.op(0x86, 0x01); a.op(0x97, r["sflag"])
-    if hybrid:
+    if eyes:
         a.ext(0x7F, r["estate"])
     a.label("bg_unit")
     a.op(0x86, SAMPLES); a.op(0x97, r["cnt"])
@@ -373,11 +373,11 @@ def engine_code(a: Asm, hybrid: bool = False):
     a.ext(0x7D, VB + F["act"]); a.br(0x27, "bg_accept")
     a.op(0xF1, (VB + F["recno"]) >> 8, (VB + F["recno"]) & 0xFF); a.br(0x25, "bg_frames")   # lower: drop
     a.label("bg_accept")
-    if hybrid:
+    if eyes:
         a.ext(0xBD, "eyes_accept")                         # B = record (kept)
     a.ext(0xCE, VB); a.ext(0xBD, "fx_start")
     a.label("bg_frames")
-    if hybrid:
+    if eyes:
         a.ext(0xBD, "eyes_frame")
     a.ext(0xCE, VA); a.ext(0xBD, "fx_frame")
     a.ext(0xCE, VB); a.ext(0xBD, "fx_frame")
@@ -555,11 +555,10 @@ def build(u29: bytes, prom: bytes, fx: bytes, ms_fx: bytes | None = None) -> byt
     a.labels["kr_bg"], a.labels["unit_bg"] = k(BG_UNIT), BG_UNIT
     a.labels["kr_sa"] = k(SA_UNIT); a.labels["unit_sa"] = SA_UNIT
     fx_code(a)
-    engine_code(a, ms_fx is not None)
+    engine_code(a, eyes=True)
     a.org(CODE)
     tune_code(a)
-    if ms_fx is not None:
-        eyes_code(a)
+    eyes_code(a)
     blocks = a.resolve()
     limits = {FREE1 + len(table): FREE1_END, CODE: CODE_END}
     for origin, data in blocks:

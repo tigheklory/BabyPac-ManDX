@@ -74,7 +74,7 @@ class TuneBassTests(unittest.TestCase):
 import make_sound_rom as release  # noqa: E402
 
 PUCKMAN = ROOT / "roms/puckman.zip"
-RELEASE_EXPECTED = "a17f421a55118c5291e3e99ecfe6ce46ec3212a40f8508cfd7b4f8b459af54b6"  # sound-build-20
+RELEASE_EXPECTED = "025ab2ad2e6178806611969e5162c73737dd76eba40b69ad3d9687d40f85dda5"  # sound-build-27
 HYBRID_EXPECTED = "5568481bb5b3d9f1fd2f8c99c1a49d1693c64875cbbb2d6e04945d1e74f6c6a5"  # sound-build-26
 MSPACMAN = ROOT / "roms/mspacman.zip"
 
@@ -88,7 +88,7 @@ class SoundRomTests(unittest.TestCase):
         self.fx = release.find_fx(pac)
         self.new = release.build(self.original, self.prom, self.fx)
 
-    def test_reproduces_sound_build_20(self):
+    def test_reproduces_sound_build_27(self):
         self.assertEqual(hashlib.sha256(self.new).hexdigest(), RELEASE_EXPECTED)
 
     def test_rom_test_sum_still_passes(self):

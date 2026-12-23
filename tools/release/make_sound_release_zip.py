@@ -7,6 +7,9 @@ The zip holds make_sound_rom.py, README.txt (Releases/SOUND_README.md without it
 section) and CHECKSUMS.txt. No ROM data goes into it. The owner's ROMs are read only to build
 both versions with the script, check them against the accepted builds, and compute checksums.
 The zip is written reproducibly: fixed dates and file order.
+
+For Sound 1.0 it was run at tag sound-v1.0. Later scripts make later builds, so ACCEPTED must be
+updated (and VERSION raised) before it is run for a new release.
 """
 
 from __future__ import annotations

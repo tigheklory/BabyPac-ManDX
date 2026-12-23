@@ -642,3 +642,29 @@ checksums are wrong. `tests/test_sound_release.py` checks the zip.
 The packaged script, unpacked in a fresh folder, made both accepted U29s from MAME's
 `babypac.zip`, `puckman.zip` and `mspacman.zip`. Python: nothing newer than 3.8 is used, but it
 was run only on 3.13.
+
+## Pac-Man's eyes sound in the Pac-Man version: `sound-build-27_2026-12-22_2057`
+
+**Request (Tighe, 2026-12-22):** "I didn't realize that pac-man had returning eyes sounds as
+well and that Baby was missing them, can you do the same thing to build 20 that you did to 26,
+but use the Pac-Man returning eyes sound?"
+
+**Change** (`VERSION` "sound-9"): the eyes code of sound-build-26 now runs in both versions.
+- **Pac-Man version:** after a ghost-eaten sound, Pac-Man's own record 8 (voice 2 effect 6, the
+  eyes; `40 70 FA 10 00 00 0A 00`) plays for 2.0 s, then Pac-Man's frightened sound starts again.
+  In Pac-Man the eyes request (`$128B`) and its clearing (`$1112`) are the same code as in Ms.
+  Pac-Man.
+- **Hybrid:** unchanged, still byte-identical to sound-build-26.
+
+**Validation of sound-build-27** (MAME 0.276, DX 1.0, 334 s; runtime observations):
+- for 15 of the 17 ghosts eaten, the eyes began at +0.5 s and the frightened sound restarted
+  2.0 s later. The other two were eaten while eyes already played, and the eyes restarted after
+  their ghost-eaten sound;
+- frightened (22 runs) and eyes (16 runs, one restarted by a second ghost) match Pac-Man's records
+  frame by frame; all other effects match;
+- Baby Pac-Man's own sounds: all 353 windows identical to sound-build-17 on the same game;
+- unit tests OK. The released Sound 1.0 zip is still tested against its own script, which still
+  makes sound-builds 20 and 26.
+
+U29 checksum (GQ-4x4) `D5FF`, CRC32 `e6ec191a`. Not tested: Tighe's listening, and the cabinet.
+Not released: Sound 1.0 is unchanged.

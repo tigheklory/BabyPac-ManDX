@@ -1304,3 +1304,11 @@ Append-only. Dates use America/New_York.
 - `Releases/BabyPacManDX-Sound-v1.0.zip` (script, README, checksums; no ROM data), made by
   `tools/release/make_sound_release_zip.py`; `Releases/SOUND_README.md`; tests added. The packaged
   script reproduces both builds. Tag `sound-v1.0`.
+
+## 2026-12-22 — Sound patch: Pac-Man's eyes sound in the Pac-Man version (sound-build-27)
+
+- Tighe: add Pac-Man's returning-eyes sound to build 20, as done for the hybrid.
+- `sound-build-27_2026-12-22_2057`: Pac-Man's eyes record for 2.0 s after each ghost-eaten sound,
+  then frightened restarts. Hybrid unchanged (= sound-build-26). MAME: timing as designed,
+  records exact, Baby's own sounds identical. Release test now checks the released script
+  itself. Not tested by Tighe; Sound 1.0 unchanged.
