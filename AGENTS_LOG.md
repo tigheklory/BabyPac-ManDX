@@ -1280,3 +1280,11 @@ Append-only. Dates use America/New_York.
   sound-build-20's engine (22, 23 superseded); hybrid now Ms. Pac-Man frightened + ghost eaten:
   `sound-build-24_2026-12-22_2018`. MAME: Baby's own sounds identical (against 17, same game),
   effects exact. Unit tests OK. Not tested by Tighe.
+
+## 2026-12-22 — Sound patch: Ms. Pac-Man frightened restarts on ghost eaten (sound-build-25)
+
+- Tighe: in 24 the scared-ghost sound drifts from Ms. Pac-Man's when it plays long.
+- Her frightened record rises each repeat; in her game the eyes sound interrupts it and it
+  restarts. Hybrid now restarts it at each ghost eaten. `sound-build-25_2026-12-22_2036`; MAME:
+  restarts within a frame of each `$19`, effects exact, Baby's own sounds identical. Pac-Man
+  variant unchanged (= sound-build-20). Not tested by Tighe.

@@ -25,7 +25,8 @@ What changes (only the sound program in U29):
 - Pac-Man's sounds, played by a port of Pac-Man's own sound-effect engine: the siren (first
   stage), frightened ghosts, dots, fruit, ghost eaten, Baby's death and the credit sound.
   The dots, fruit and ghost sounds mix into the siren or frightened sound, as in Pac-Man.
-- With --hybrid: the same, but the frightened and ghost-eaten sounds are Ms. Pac-Man's.
+- With --hybrid: the same, but the frightened and ghost-eaten sounds are Ms. Pac-Man's (her
+  frightened sound starts again from the bottom when a ghost is eaten, as in her game).
 All other sounds are Baby Pac-Man's own.
 """
 
@@ -37,7 +38,7 @@ from pathlib import Path
 import sys
 import zipfile
 
-VERSION = "sound-6"   # sound-4 engine (sound-build-20); hybrid records 7 and 13
+VERSION = "sound-7"   # sound-4 engine (sound-build-20); hybrid: records 7 and 13, frightened restart
 U29 = "891-12-u29.764"
 U29_SHA256 = "8cc9631dfd97bae0f83dedc64a2b9d68cbc81e121b97ef1ae42de27545602f2d"
 PROM_SHA256 = "8e723ad91e46ef1a186b2ed3c99a8bf1c571786bc7ceae2b367cbfc80857a394"
@@ -302,7 +303,7 @@ def fx_code(a: Asm):
     a.op(0x04); a.op(0x04); a.op(0x04); a.op(0x04); a.op(0xE7, F["bias"]); a.op(0x39)   # LSRD x4
 
 
-def engine_code(a: Asm):
+def engine_code(a: Asm, hybrid: bool = False):
     r = RAM
     a.label("tick_d")                                      # D = cycles; C = 0 on a new frame
     a.op(0xD3, r["ftime"]); a.op(0x83, FRAME >> 8, FRAME & 0xFF); a.br(0x25, "tick_keep")
@@ -338,6 +339,14 @@ def engine_code(a: Asm):
     a.ext(0x7D, VB + F["act"]); a.br(0x27, "bg_accept")
     a.op(0xF1, (VB + F["recno"]) >> 8, (VB + F["recno"]) & 0xFF); a.br(0x25, "bg_frames")   # lower: drop
     a.label("bg_accept")
+    if hybrid:
+        # Ms. Pac-Man's frightened sound rises on every repeat. In her game it starts again from
+        # the bottom after a ghost is eaten (the eyes sound replaces it, then it restarts when
+        # the eyes are home); Baby Pac-Man sends no eyes command, so restart it here.
+        a.op(0xC1, REC_GHOST); a.br(0x26, "bg_accept_b")
+        a.ext(0xB6, VA + F["recno"]); a.op(0x81, REC_FRIGHT); a.br(0x26, "bg_accept_b")
+        a.op(0x37); a.op(0xC6, REC_FRIGHT); a.ext(0xCE, VA); a.ext(0xBD, "fx_start"); a.op(0x33)
+        a.label("bg_accept_b")
     a.ext(0xCE, VB); a.ext(0xBD, "fx_start")
     a.label("bg_frames")
     a.ext(0xCE, VA); a.ext(0xBD, "fx_frame")
@@ -516,7 +525,7 @@ def build(u29: bytes, prom: bytes, fx: bytes, ms_fx: bytes | None = None) -> byt
     a.labels["kr_bg"], a.labels["unit_bg"] = k(BG_UNIT), BG_UNIT
     a.labels["kr_sa"] = k(SA_UNIT); a.labels["unit_sa"] = SA_UNIT
     fx_code(a)
-    engine_code(a)
+    engine_code(a, ms_fx is not None)
     a.org(CODE)
     tune_code(a)
     blocks = a.resolve()

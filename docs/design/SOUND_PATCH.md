@@ -563,3 +563,32 @@ script's Pac-Man variant is again byte-identical to sound-build-20
 - unit tests OK (hash, records 7 and 13 only).
 
 U29 checksum (GQ-4x4) 00FF, CRC32 `AEDCEF30`. Not tested: Tighe's listening, and the cabinet.
+
+## Ms. Pac-Man's frightened sound restarts when a ghost is eaten: `sound-build-25_2026-12-22_2036`
+
+**Physical observation (Tighe, 2026-12-22):** in sound-build-24, if the scared-ghost sound plays
+long (eating a bunch of ghosts), it drifts away from how it sounds in Ms. Pac-Man.
+
+**Cause** (disassembly conclusions):
+- Ms. Pac-Man's record 7 raises its base by 2 on every repeat (8 frames) and repeats forever, so
+  the sound keeps rising.
+- In her game, eating a ghost sets voice 2's eyes request (`$128B`, bit 6). The engine plays the
+  highest request, so the eyes sound replaces the frightened sound. When the eyes are home, the
+  bit is cleared (`$1112`), and the frightened sound starts again from its first frame. Each
+  ghost eaten therefore restarts her rising sound.
+- Baby Pac-Man sends nothing when the eyes are home (runtime observation: after `$19` the next
+  commands are dots, `$15` or `$16`), and in build 24 the frightened sound kept rising.
+
+**Change (hybrid only):** when a ghost-eaten request is accepted while the frightened sound is the
+background, the frightened effect is started again from its first frame. Her game waits until
+the eyes are home; this restarts at the ghost eaten. The Pac-Man variant is unchanged and still
+byte-identical to sound-build-20 (Pac-Man's frightened record does not rise).
+
+**Validation** (MAME 0.276, DX 1.0, 334 s; runtime observations):
+- each of the 17 ghosts eaten restarted the frightened sound 2-19 ms later (within one frame);
+- the frightened sound, split at each restart (29 pieces), matches Ms. Pac-Man's record frame by
+  frame; every other effect matches the model;
+- Baby Pac-Man's own sounds: all 353 windows identical to sound-build-17 on the same game;
+- unit tests OK.
+
+U29 checksum (GQ-4x4) and CRC32: `F5FF 4564160E`. Not tested: Tighe's listening, and the cabinet.
