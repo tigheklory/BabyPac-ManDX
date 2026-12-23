@@ -26,7 +26,7 @@ DX_BUILD = "dx-build-14_2026-12-20_1450"
 DESCRIPTION = ("Sound: tune at Pac-Man pitch/speed with Pac-Man bass; Pac-Man siren (stage 1), frightened, dot, "
                "fruit, ghost eaten, death and credit sounds via a port of Pac-Man's effect engine; credit pitch "
                "fixed; stack reset where Baby Pac-Man enters a background sound or idle; U29 only")
-HYBRID_DESCRIPTION = ("Sound, hybrid: as the Pac-Man variant, but frightened and ghost eaten are Ms. Pac-Man's (from u7); sound-build-20 engine; frightened restarts when a ghost is eaten; "
+HYBRID_DESCRIPTION = ("Sound, hybrid: as the Pac-Man variant, but frightened, eyes and ghost eaten are Ms. Pac-Man's (from u7); sound-build-20 engine; after a ghost eaten, her eyes sound for 2 s, then frightened restarts; "
                       "U29 only")
 
 

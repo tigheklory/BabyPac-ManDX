@@ -75,7 +75,7 @@ import make_sound_rom as release  # noqa: E402
 
 PUCKMAN = ROOT / "roms/puckman.zip"
 RELEASE_EXPECTED = "a17f421a55118c5291e3e99ecfe6ce46ec3212a40f8508cfd7b4f8b459af54b6"  # sound-build-20
-HYBRID_EXPECTED = "dbef7b62a486c4c0a60815f48541ca7062f7aa0f6a77e0aea74b6fc98ec2cc05"  # sound-build-25
+HYBRID_EXPECTED = "5568481bb5b3d9f1fd2f8c99c1a49d1693c64875cbbb2d6e04945d1e74f6c6a5"  # sound-build-26
 MSPACMAN = ROOT / "roms/mspacman.zip"
 
 
@@ -142,13 +142,13 @@ class HybridSoundRomTests(unittest.TestCase):
         self.ms_fx = release.find_ms_fx(self.ms_files)
         self.new = release.build(self.original, self.prom, self.fx, self.ms_fx)
 
-    def test_reproduces_sound_build_25(self):
+    def test_reproduces_sound_build_26(self):
         self.assertEqual(hashlib.sha256(self.new).hexdigest(), HYBRID_EXPECTED)
 
-    def test_takes_only_frightened_and_ghost_eaten_from_ms_pacman(self):
+    def test_takes_only_frightened_eyes_and_ghost_eaten_from_ms_pacman(self):
         mixed, pure = release.effect_records(self.fx, self.ms_fx), release.effect_records(self.fx)
         changed = [n for n in range(16) if mixed[8 * n:8 * n + 8] != pure[8 * n:8 * n + 8]]
-        self.assertEqual(changed, [7, 13])
+        self.assertEqual(changed, [7, 8, 13])
         self.assertEqual(mixed[56:64], bytes.fromhex("2400060802000A00"))   # frightened
         self.assertEqual(mixed[104:112], bytes.fromhex("5600020A07030C00"))  # ghost eaten
 

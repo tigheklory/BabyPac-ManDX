@@ -592,3 +592,31 @@ byte-identical to sound-build-20 (Pac-Man's frightened record does not rise).
 - unit tests OK.
 
 U29 checksum (GQ-4x4) and CRC32: `F5FF 4564160E`. Not tested: Tighe's listening, and the cabinet.
+
+## Ms. Pac-Man's eyes sound for a fixed time: `sound-build-26_2026-12-22_2047`
+
+**Request (Tighe, 2026-12-22):** play the eyes-returning sound after the ghost-eaten sound, then
+reset the scared-ghost sound; "just play the eyes returning sound for a fixed amount of time like
+1-3 seconds". Baby Pac-Man sends no command when the eyes are home, so the time is fixed.
+
+**Design (hybrid only):**
+- Ms. Pac-Man's record 8 (voice 2 effect 6, the eyes; `36 07 87 6F 00 00 04 00`) is taken
+  from her table as well.
+- A ghost-eaten request accepted while voice A plays the frightened or eyes sound starts a wait.
+- When the ghost-eaten sound is over, voice A plays the eyes sound for 121 frames (2.0 s,
+  `EYES_FRAMES`). Then the frightened sound starts again from its first frame.
+- The code is two subroutines after the tune (`$FE00` block), called from the background
+  engine. The Pac-Man variant is still byte-identical to sound-build-20.
+
+**Validation** (MAME 0.276, DX 1.0, 334 s; runtime observations):
+- for every ghost eaten (17), the ghost-eaten sound ended at +0.47-0.48 s, the eyes sound began
+  at +0.50-0.52 s, and the frightened sound restarted at +2.50-2.52 s;
+- the eyes and frightened pieces (28 and 22) match Ms. Pac-Man's records frame by frame;
+- Baby Pac-Man's own sounds: all 353 windows identical to sound-build-17 on the same game;
+- unit tests OK.
+
+**Difference from Ms. Pac-Man:** when the frightened time ends while the eyes sound plays, Baby
+Pac-Man sends the siren command (`$15`), which ends the eyes sound (seen 7 times). In her game
+the eyes sound has priority over the siren until the eyes are home.
+
+U29 checksum (GQ-4x4) D5FF, CRC32 4B44C92D. Not tested: Tighe's listening, and the cabinet.

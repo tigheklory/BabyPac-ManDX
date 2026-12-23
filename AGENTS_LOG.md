@@ -1288,3 +1288,12 @@ Append-only. Dates use America/New_York.
   restarts. Hybrid now restarts it at each ghost eaten. `sound-build-25_2026-12-22_2036`; MAME:
   restarts within a frame of each `$19`, effects exact, Baby's own sounds identical. Pac-Man
   variant unchanged (= sound-build-20). Not tested by Tighe.
+
+## 2026-12-22 — Sound patch hybrid: Ms. Pac-Man's eyes sound for 2 s (sound-build-26)
+
+- Tighe: after the ghost-eaten sound, play the eyes sound for a fixed 1-3 s, then reset the
+  scared-ghost sound.
+- `sound-build-26_2026-12-22_2047`: her eyes record for 2.0 s after each ghost-eaten sound,
+  then frightened restarts. MAME: timing as designed for all 17 ghosts; records exact; Baby's own
+  sounds identical. The siren command ends the eyes early (differs from her game). Pac-Man
+  variant unchanged (= sound-build-20). Not tested by Tighe.
