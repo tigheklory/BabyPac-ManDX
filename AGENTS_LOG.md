@@ -1260,3 +1260,15 @@ Append-only. Dates use America/New_York.
   timing in the background engine (gaps of 144 and 384 cycles among 99-cycle samples);
   simulated off-harmonic energy 5-60%, about 1-12% with phase catch-up. Proposal recorded in
   `docs/design/SOUND_PATCH.md`; not built.
+
+## 2026-12-22 — Sound patch: even sample timing; hybrid with Ms. Pac-Man frightened and ghost (22, 23)
+
+- Tighe: make the timing fix on 20; hybrid = Pac-Man sounds except Ms. Pac-Man's scared-ghost and
+  ghost-eaten (her dot sound does not line up with the eating).
+- Engines rewritten for a fixed sample grid: the frame update in short pieces, each padded on
+  the 6803's free-running counter to whole sample periods with exact phase catch-up; volume
+  table at `$E8D7`. `sound-build-22_2026-12-22_2001` (Pac-Man), `sound-build-23_2026-12-22_2001`
+  (hybrid). MAME: pitch as Pac-Man's; effects exact against the model; Baby's own sounds
+  identical (against sound-build-17 on the same game; the run diverged from today's original
+  run at 102.6 s, see `docs/design/SOUND_PATCH.md`); stack normal; only new register access is
+  reading the counter. Unit tests OK. Not tested by Tighe.

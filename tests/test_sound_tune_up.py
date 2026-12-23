@@ -74,8 +74,8 @@ class TuneBassTests(unittest.TestCase):
 import make_sound_rom as release  # noqa: E402
 
 PUCKMAN = ROOT / "roms/puckman.zip"
-RELEASE_EXPECTED = "a17f421a55118c5291e3e99ecfe6ce46ec3212a40f8508cfd7b4f8b459af54b6"  # sound-build-20
-HYBRID_EXPECTED = "df18ad3b59dd5060aadd2d93a861723d24654b97b68a1fb691c5e816453bb5e8"  # sound-build-21
+RELEASE_EXPECTED = "e9d5095617570e186e82b217a0732166b554812691a318e4eef47af1c6fd4bee"  # sound-build-22
+HYBRID_EXPECTED = "ecdd98314e965e64f9a1e459e40a6ea29d0a847f9741bb9c748dfb87a928524c"  # sound-build-23
 MSPACMAN = ROOT / "roms/mspacman.zip"
 
 
@@ -88,7 +88,7 @@ class SoundRomTests(unittest.TestCase):
         self.fx = release.find_fx(pac)
         self.new = release.build(self.original, self.prom, self.fx)
 
-    def test_reproduces_sound_build_20(self):
+    def test_reproduces_sound_build_22(self):
         self.assertEqual(hashlib.sha256(self.new).hexdigest(), RELEASE_EXPECTED)
 
     def test_rom_test_sum_still_passes(self):
@@ -96,7 +96,7 @@ class SoundRomTests(unittest.TestCase):
 
     def test_changes_only_hooks_tune_area_and_free_space(self):
         allowed = [(0xE010, 0xE024), (0xE1AC, 0xE1AF), (0xE1D1, 0xE1D4), (0xE213, 0xE216),
-                   (0xE219, 0xE21C), (0xF600, 0xFA64), (0xFB00, 0xFFF0)]
+                   (0xE219, 0xE21C), (0xE8D7, 0xE900), (0xF600, 0xFA64), (0xFB00, 0xFFF0)]
         for offset, (a, b) in enumerate(zip(self.original, self.new)):
             if a != b:
                 address = release.BASE + offset
@@ -125,6 +125,11 @@ class SoundRomTests(unittest.TestCase):
         self.assertEqual(credit, [316.4, 257.8, 199.2, 140.6, 82.0, 23.4, 82.0, 140.6, 199.2,
                                   257.8, 316.4, 375.0, 433.6])
 
+    def test_volume_table(self):
+        table = self.new[0xE8D7 - release.BASE:0xE8F7 - release.BASE]
+        self.assertEqual(list(table[:16]), [v * 12 for v in range(16)])
+        self.assertEqual(list(table[16:]), [v * 90 >> 4 for v in range(16)])
+
     def test_idle_hook_restarts_the_stack(self):
         idle = int.from_bytes(self.new[0xE1D2 - release.BASE:0xE1D4 - release.BASE], "big")
         self.assertEqual(self.new[idle - release.BASE:idle - release.BASE + 3], b"\x8e\x00\xff")
@@ -142,14 +147,15 @@ class HybridSoundRomTests(unittest.TestCase):
         self.ms_fx = release.find_ms_fx(self.ms_files)
         self.new = release.build(self.original, self.prom, self.fx, self.ms_fx)
 
-    def test_reproduces_sound_build_21(self):
+    def test_reproduces_sound_build_23(self):
         self.assertEqual(hashlib.sha256(self.new).hexdigest(), HYBRID_EXPECTED)
 
-    def test_takes_only_dots_and_ghost_eaten_from_ms_pacman(self):
+    def test_takes_only_frightened_and_ghost_eaten_from_ms_pacman(self):
         mixed, pure = release.effect_records(self.fx, self.ms_fx), release.effect_records(self.fx)
         changed = [n for n in range(16) if mixed[8 * n:8 * n + 8] != pure[8 * n:8 * n + 8]]
-        self.assertEqual(changed, [10, 11, 13])
-        self.assertEqual(mixed[80:88], bytes.fromhex("1C708B0800010600"))   # dot
+        self.assertEqual(changed, [7, 13])
+        self.assertEqual(mixed[56:64], bytes.fromhex("2400060802000A00"))   # frightened
+        self.assertEqual(mixed[104:112], bytes.fromhex("5600020A07030C00"))  # ghost eaten
 
     def test_mspacman_zip_also_serves_as_the_pacman_input(self):
         self.assertEqual(release.find_fx(self.ms_files), self.fx)

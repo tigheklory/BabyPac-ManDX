@@ -25,7 +25,7 @@ What changes (only the sound program in U29):
 - Pac-Man's sounds, played by a port of Pac-Man's own sound-effect engine: the siren (first
   stage), frightened ghosts, dots, fruit, ghost eaten, Baby's death and the credit sound.
   The dots, fruit and ghost sounds mix into the siren or frightened sound, as in Pac-Man.
-- With --hybrid: the same, but the dot and ghost-eaten sounds are Ms. Pac-Man's.
+- With --hybrid: the same, but the frightened and ghost-eaten sounds are Ms. Pac-Man's.
 All other sounds are Baby Pac-Man's own.
 """
 
@@ -37,7 +37,7 @@ from pathlib import Path
 import sys
 import zipfile
 
-VERSION = "sound-4"
+VERSION = "sound-5"
 U29 = "891-12-u29.764"
 U29_SHA256 = "8cc9631dfd97bae0f83dedc64a2b9d68cbc81e121b97ef1ae42de27545602f2d"
 PROM_SHA256 = "8e723ad91e46ef1a186b2ed3c99a8bf1c571786bc7ceae2b367cbfc80857a394"
@@ -60,6 +60,7 @@ TUNE_TABLE = 0xF600
 FREE1, FREE1_END = 0xF600, 0xFA64  # tune table, records, code
 BASS_PAGE, MELODY_PAGE, WAVE_PAGE = 0xFB, 0xFC, 0xFD   # WAVE_PAGE: Pac-Man's 8 waveforms
 CODE, CODE_END = 0xFE00, 0xFFEF
+VOLUME_TABLE, VOLUME_TABLE_END = 0xE8D7, 0xE900   # 41 free bytes in the original program
 BALANCE = 0xFFEF                   # keeps U29's power-on ROM sum
 
 # Tune.
@@ -77,23 +78,32 @@ TUNE_PAD = 1
 REC_SIREN, REC_FRIGHT = 2, 7
 REC_DOT_A, REC_FRUIT, REC_GHOST, REC_DEATH_1, REC_DEATH_2, REC_CREDIT = 10, 12, 13, 14, 15, 1
 MIX = 0x80                         # a voice-3 effect: mixed into the siren or frightened sound
-HYBRID_RECORDS = (10, 11, 13)       # Ms. Pac-Man's dot (both halves) and ghost eaten
+HYBRID_RECORDS = (7, 13)           # Ms. Pac-Man's frightened and ghost-eaten sounds
 VOICE1_RECORDS = (0, 1)            # Pac-Man's voice 1 takes its frequency 4 bits lower
 TAKEOVER = [(0x01, MIX | REC_DOT_A), (0x02, MIX | REC_DEATH_1), (0x03, MIX | REC_DEATH_2),
             (0x08, MIX | REC_GHOST), (0x09, MIX | REC_FRUIT), (0x17, REC_CREDIT)]
 # internal sound number (after Baby Pac-Man's table $E149) -> Pac-Man record:
 # $01 dot (raw $12), $02/$03 death (raw $13/$14), $08 ghost eaten (raw $19),
 # $09 fruit (raw $1A), $17 credit (raw $00, from the pinball board).
-BG_CYCLES, SA_CYCLES, SAMPLES = 99, 54, 32
-BG_UNIT = SAMPLES * BG_CYCLES + 96   # cycles per 32 samples with ticks (estimate)
-SA_UNIT = SAMPLES * SA_CYCLES + 26
+# Even timing. Samples sit on a fixed grid of BG_CYCLES (or SA_CYCLES) cycles. The once-a-frame
+# effect update is done in short pieces between samples; each piece waits on the 6803's free-
+# running counter until it has used a whole number K of sample periods, and every voice's phase
+# is then moved on K steps, so the waveforms stay where they would have been.
+BG_CYCLES, SA_CYCLES = 99, 54      # per sample, background (two voices) and stand-alone
+BG_SLOTS = (75, 74)                # sample periods per half frame (149 x 99 = 60.67 Hz)
+BG_K, SA_K = 3, 5                  # sample periods one piece of the frame update takes
+SA_SLOTS = (137, 136)              # stand-alone, in two runs (273 x 54 = 60.71 Hz)
+SA_SPLIT = 5                       # cycles between the two stand-alone runs (LDAA #; STAA)
+BG_PREPOST, SA_PREPOST = 43, 46    # cycles of a piece outside the counter's window (measured)
+FRC = 0x09                         # free-running counter, high byte (low byte latched)
 VOLUME_K, BIAS_K = 12, 90          # sample x 16 x volume x 12 / 256 = 0.75 x sample x volume
 
 # RAM. Voice blocks (25 bytes): the 8-byte record, then the engine state.
 VB, VA = 0xA0, 0xC0
 F = {"cnt": 8, "cur": 9, "flag": 10, "vmode": 11, "vol": 12, "act": 13, "m": 14, "recno": 16,
      "bias": 17, "wpg": 18, "ph": 19, "st": 21, "wb": 23, "vk": 24}
-RAM = {"tmp": 0xB9, "cb": 0xBA, "cnt": 0xBB, "fcnt": 0xBC, "ftime": 0xBD, "rq": 0xBF,
+RAM = {"tmp": 0xB9, "cb": 0xBA, "cnt": 0xBB, "fcnt": 0xBC, "t0": 0xBD, "rq": 0xBF, "half": 0xDF,
+       "tgt": 0xE0, "n2": 0xE6, "vdirty": 0xE8,        # tgt shares src, n2 shares blk: fx_start's, never live at once
        "sflag": 0xD9, "toggle": 0xDA, "kr": 0xDB, "prio": 0xDD, "srec": 0xDE, "src": 0xE0,
        "dst": 0xE2, "n": 0xE4, "blk": 0xE5, "tmp2": 0xE7}
 
@@ -240,14 +250,10 @@ def fx_code(a: Asm):
         a.op(0x6F, F[f])
     a.op(0x6F, F["st"] + 1); a.op(0x86, WAVE_PAGE); a.op(0xA7, F["wpg"]); a.op(0x39)
     a.label("fx_start")                                    # B = record number
-    a.op(0xE7, F["recno"]); a.op(0xDF, r["blk"]); a.op(0xDF, r["dst"])
+    a.op(0xE7, F["recno"]); a.op(0xDF, r["blk"])
     a.op(0x58); a.op(0x58); a.op(0x58); a.ext(0xCE, "records"); a.op(0x3A); a.op(0xDF, r["src"])
-    a.op(0x86, 0x08); a.op(0x97, r["n"])
-    a.label("fx_copy")
-    a.op(0xDE, r["src"]); a.op(0xA6, 0x00); a.op(0x08); a.op(0xDF, r["src"])
-    a.op(0xDE, r["dst"]); a.op(0xA7, 0x00); a.op(0x08); a.op(0xDF, r["dst"])
-    a.ext(0x7A, r["n"]); a.br(0x26, "fx_copy")
-    a.op(0xDE, r["blk"])
+    for i in range(0, 8, 2):                               # the 8-byte record, 2 bytes at a time
+        a.op(0xDE, r["src"]); a.op(0xEC, i); a.op(0xDE, r["blk"]); a.op(0xED, i)
     a.op(0xA6, 0x03); a.op(0x84, 0x7F); a.op(0xA7, F["cnt"])         # count = length
     a.op(0xA6, 0x01); a.op(0xA7, F["cur"]); a.op(0x6F, F["flag"])    # current = base
     a.op(0xA6, 0x06); a.op(0x44); a.op(0x44); a.op(0x44); a.op(0x44); a.op(0xA7, F["vmode"])
@@ -263,7 +269,7 @@ def fx_code(a: Asm):
     a.label("fx_m")
     a.op(0xED, F["m"])
     a.op(0xA6, 0x00); a.op(0x84, 0x07); a.op(0x48); a.op(0x48); a.op(0x48); a.op(0x48); a.op(0x48)
-    a.op(0xA7, F["wb"]); a.op(0x86, WAVE_PAGE); a.op(0xA7, F["wpg"]); a.op(0x39)
+    a.op(0xA7, F["wb"]); a.op(0x86, WAVE_PAGE); a.op(0xA7, F["wpg"]); a.ext(0x7E, "fx_vol")
     a.label("fx_frame")
     a.op(0x6D, F["act"]); a.br(0x26, "fx_on"); a.ext(0x7E, "fx_silent")
     a.label("fx_on")
@@ -283,32 +289,107 @@ def fx_code(a: Asm):
     a.op(0xA6, 0x01); a.op(0xAB, 0x04); a.op(0xA7, 0x01); a.op(0xA7, F["cur"])
     a.op(0xA6, 0x06); a.op(0xAB, 0x07); a.op(0xA7, 0x06)
     a.op(0xE6, F["vmode"]); a.op(0xC5, 0x08); a.br(0x26, "fx_cur")
-    a.op(0xA7, F["vol"])
+    a.op(0xA7, F["vol"]); a.ext(0x7C, r["vdirty"])         # the volume changed
     a.label("fx_cur")
     a.op(0xA6, F["cur"]); a.op(0xAB, 0x02); a.op(0xA7, F["cur"])
     a.op(0xE6, F["m"] + 1); a.op(0x3D); a.op(0x97, r["tmp2"])       # cur x M low
     a.op(0xA6, F["cur"]); a.op(0xE6, F["m"]); a.op(0x3D)            # cur x M high
     a.op(0xDB, r["tmp2"]); a.op(0x89, 0x00); a.op(0xED, F["st"])     # step = cur x M / 256
-    a.op(0xE6, F["vmode"]); a.br(0x27, "fx_vol"); a.op(0xC1, 0x04); a.br(0x22, "fx_vol")
+    a.op(0xE6, F["vmode"]); a.br(0x27, "fx_chk"); a.op(0xC1, 0x04); a.br(0x22, "fx_chk")
     a.op(0x5A); a.op(0x86, 0x01)                           # mask = 2^(mode-1) - 1
     a.label("fx_mask")
     a.op(0x5D); a.br(0x27, "fx_mask_done"); a.op(0x48); a.op(0x5A); a.br(0x20, "fx_mask")
     a.label("fx_mask_done")
-    a.op(0x4A); a.op(0x94, r["fcnt"]); a.br(0x26, "fx_vol")
-    a.op(0xA6, F["vol"]); a.op(0x84, 0x0F); a.br(0x27, "fx_vol"); a.op(0x4A); a.op(0xA7, F["vol"])
-    a.label("fx_vol")
-    a.op(0xA6, F["vol"]); a.op(0x84, 0x0F); a.op(0xC6, VOLUME_K); a.op(0x3D); a.op(0xE7, F["vk"])
-    a.op(0xA6, F["vol"]); a.op(0x84, 0x0F); a.op(0xC6, BIAS_K); a.op(0x3D)
-    a.op(0x04); a.op(0x04); a.op(0x04); a.op(0x04); a.op(0xE7, F["bias"]); a.op(0x39)   # LSRD x4
+    a.op(0x4A); a.op(0x94, r["fcnt"]); a.br(0x26, "fx_chk")
+    a.op(0xA6, F["vol"]); a.op(0x84, 0x0F); a.br(0x27, "fx_chk"); a.op(0x4A); a.op(0xA7, F["vol"])
+    a.br(0x20, "fx_vol")
+    a.label("fx_chk")                                      # volume unchanged: nothing to compute
+    a.ext(0x7D, r["vdirty"]); a.br(0x26, "fx_dirty"); a.op(0x39)
+    a.label("fx_dirty")
+    a.ext(0x7F, r["vdirty"])
+    a.label("fx_vol")                                      # volume x 12 and its bias, from a table
+    a.op(0xE6, F["vol"]); a.op(0xC4, 0x0F); a.op(0x3C); a.ext(0xCE, VOLUME_TABLE); a.op(0x3A)
+    a.op(0xA6, 0x00); a.op(0xE6, 0x10); a.op(0x38); a.op(0xA7, F["vk"]); a.op(0xE7, F["bias"]); a.op(0x39)
+
+
+def tables_code(a: Asm):
+    a.label("take_table")
+    for number, record in TAKEOVER:
+        a.op(number, record)
+    a.op(0xFF, 0x00)
+    a.label("unused")
+    a.op(0x39)
+
+
+def sa_code(a: Asm):
+    r = RAM
+    # Stand-alone effect (B = record), a foreground sound like Baby Pac-Man's own.
+    a.label("sa_start")
+    a.op(0x37); a.ext(0xCC, "kr_sa"); a.op(0xDD, r["kr"]); a.op(0x33)
+    a.ext(0xCE, VA); a.ext(0xBD, "fx_start")
+    a.ext(0xBD, "sa_frame")
+    a.ext(0x7D, VA + F["act"]); a.br(0x27, "sa_end")
+    a.op(0x86, SA_SLOTS[0])
+    a.label("sa_go")
+    a.op(0x97, r["cnt"])
+    a.label("sa_loop0")                                    # 54 cycles
+    voice(a, VA); a.op(0x9B, r["cb"]); a.op(0x97, 0x02)
+    a.ext(0x7A, r["cnt"]); a.br(0x26, "sa_loop0")
+    a.op(0x86, SA_SLOTS[1]); a.op(0x97, r["cnt"])
+    a.label("sa_loop1")
+    voice(a, VA); a.op(0x9B, r["cb"]); a.op(0x97, 0x02)
+    a.ext(0x7A, r["cnt"]); a.br(0x26, "sa_loop1")
+    a.op(0xDC, FRC); a.op(0xDD, r["t0"])
+    a.ext(0x7C, r["fcnt"]); a.ext(0xBD, "sa_frame"); a.ext(0xBD, "sa_pad")
+    a.ext(0x7D, VA + F["act"]); a.br(0x27, "sa_end")
+    a.op(0x86, SA_SLOTS[0]); a.op(0x90, r["n"]); a.br(0x20, "sa_go")
+    a.label("sa_end")
+    a.op(0x86, 0x80); a.op(0x97, 0x02); a.op(0x39)
+    a.label("sa_frame")
+    a.ext(0xCE, VA); a.ext(0xBD, "fx_frame")
+    a.op(0x86, 0x80); a.op(0x90, VA + F["bias"]); a.op(0x97, r["cb"]); a.op(0x39)
+
+
+def pad(a: Asm, name: str, voices: tuple[int, ...], cycles: int, prepost: int, k: int):
+    """End of a piece of frame work begun with t0 = counter. Usually the piece fits in k sample
+    periods: every voice's phase is moved on k steps, then the piece waits until it has taken
+    exactly k periods. A longer piece (a new effect starting) counts its own K first."""
+    r = RAM
+    target = k * cycles - prepost
+    limit = target - (len(voices) * (13 + 5 * k) + 5 + 16 + 4)
+    a.label(name)
+    a.op(0xDC, FRC); a.op(0x93, r["t0"]); a.op(0x83, *limit.to_bytes(2, "big"))
+    a.br(0x24, name + "_long")                             # BCC: it took too long
+    for v in voices:
+        a.op(0xDC, v + F["ph"])
+        for _ in range(k):
+            a.op(0xD3, v + F["st"])
+        a.op(0x84, 0x1F); a.op(0x9A, v + F["wb"]); a.op(0xDD, v + F["ph"])
+    a.op(0x86, k); a.op(0x97, r["n"])
+    a.label(name + "_fw")
+    a.op(0xDC, FRC); a.op(0x93, r["t0"]); a.op(0x83, *target.to_bytes(2, "big")); a.br(0x25, name + "_fw")
+    a.op(0x39)
+    per_k = 13 + 15 * len(voices)                          # cycles each K costs below
+    fixed = 26 * len(voices) + 24 + 17 + 13 + 10           # cycles after the K count, not per K
+    a.label(name + "_long")
+    a.op(0xDC, FRC); a.op(0x93, r["t0"]); a.op(0xC3, *(prepost + fixed).to_bytes(2, "big"))
+    a.ext(0x7F, r["n"])
+    a.label(name + "_k")
+    a.ext(0x7C, r["n"]); a.op(0x83, *(cycles - per_k).to_bytes(2, "big")); a.br(0x24, name + "_k")
+    for v in voices:
+        a.ext(0xCE, v); a.op(0xD6, r["n"]); a.op(0xD7, r["n2"]); a.op(0xEC, F["ph"])
+        a.label(f"{name}_{v:X}")
+        a.op(0xE3, F["st"]); a.ext(0x7A, r["n2"]); a.br(0x26, f"{name}_{v:X}")
+        a.op(0x84, 0x1F); a.op(0xAA, F["wb"]); a.op(0xED, F["ph"])
+    a.op(0x96, r["n"]); a.op(0xC6, cycles); a.op(0x3D); a.op(0x83, *prepost.to_bytes(2, "big"))
+    a.op(0xDD, r["tgt"])
+    a.label(name + "_w")
+    a.op(0xDC, FRC); a.op(0x93, r["t0"]); a.op(0x93, r["tgt"]); a.br(0x25, name + "_w")
+    a.op(0x39)
 
 
 def engine_code(a: Asm):
     r = RAM
-    a.label("tick_d")                                      # D = cycles; C = 0 on a new frame
-    a.op(0xD3, r["ftime"]); a.op(0x83, FRAME >> 8, FRAME & 0xFF); a.br(0x25, "tick_keep")
-    a.op(0xDD, r["ftime"]); a.ext(0x7C, r["fcnt"]); a.op(0x0C); a.op(0x39)
-    a.label("tick_keep")
-    a.op(0xC3, FRAME >> 8, FRAME & 0xFF); a.op(0xDD, r["ftime"]); a.op(0x39)
     # Background: Pac-Man's siren or frightened sound on voice A, voice-3 effects on voice B.
     a.label("bg_siren")
     a.op(0xC6, REC_SIREN); a.br(0x20, "bg_start")
@@ -321,49 +402,37 @@ def engine_code(a: Asm):
     a.ext(0xCC, "kr_bg"); a.op(0xDD, r["kr"])
     a.ext(0xCE, VB); a.ext(0xBD, "fx_idle")
     a.op(0x33); a.ext(0xCE, VA); a.ext(0xBD, "fx_start")   # PULB
-    a.op(0xCC, (FRAME - 1) >> 8, (FRAME - 1) & 0xFF); a.op(0xDD, r["ftime"])
     a.ext(0x7F, r["rq"]); a.op(0x86, 0x01); a.op(0x97, r["sflag"])
-    a.label("bg_unit")
-    a.op(0x86, SAMPLES); a.op(0x97, r["cnt"])
-    a.ext(0xCC, "unit_bg"); a.ext(0xBD, "tick_d"); a.br(0x25, "bg_loop")
-    a.ext(0xBD, "bg_frame")
+    a.ext(0xBD, "bg_work1"); a.ext(0xBD, "bg_work2")       # the first frame, before any sample
+    a.op(0x86, 0xFF); a.op(0x97, r["half"]); a.op(0x86, BG_SLOTS[1])
+    a.label("bg_seg")
+    a.op(0x97, r["cnt"])
     a.label("bg_loop")                                     # 99 cycles
     voice(a, VA); a.op(0x97, r["tmp"])
     voice(a, VB); a.op(0x9B, r["tmp"]); a.op(0x9B, r["cb"]); a.op(0x97, 0x02)
     a.ext(0x7A, r["cnt"]); a.br(0x26, "bg_loop")
-    a.br(0x20, "bg_unit")
-    a.label("bg_frame")
-    a.op(0xD6, r["rq"]); a.br(0x27, "bg_frames")
+    a.op(0xDC, FRC); a.op(0xDD, r["t0"])                   # a piece of the frame update
+    a.ext(0x73, r["half"]); a.br(0x2B, "bg_second")
+    a.ext(0xBD, "bg_work1"); a.ext(0xBD, "bg_pad")
+    a.op(0x86, BG_SLOTS[0]); a.op(0x90, r["n"]); a.br(0x20, "bg_seg")
+    a.label("bg_second")
+    a.ext(0xBD, "bg_work2"); a.ext(0xBD, "bg_pad")
+    a.op(0x86, BG_SLOTS[1]); a.op(0x90, r["n"]); a.br(0x20, "bg_seg")
+    a.label("bg_work1")                                    # frame count, request, voice A
+    a.ext(0x7C, r["fcnt"])
+    a.op(0xD6, r["rq"]); a.br(0x27, "bg_a")
     a.ext(0x7F, r["rq"]); a.op(0x5A)
     a.ext(0x7D, VB + F["act"]); a.br(0x27, "bg_accept")
-    a.op(0xF1, (VB + F["recno"]) >> 8, (VB + F["recno"]) & 0xFF); a.br(0x25, "bg_frames")   # lower: drop
+    a.op(0xF1, (VB + F["recno"]) >> 8, (VB + F["recno"]) & 0xFF); a.br(0x25, "bg_a")   # lower: drop
     a.label("bg_accept")
     a.ext(0xCE, VB); a.ext(0xBD, "fx_start")
-    a.label("bg_frames")
-    a.ext(0xCE, VA); a.ext(0xBD, "fx_frame")
+    a.label("bg_a")
+    a.ext(0xCE, VA); a.ext(0xBD, "fx_frame"); a.br(0x20, "bg_cb")
+    a.label("bg_work2")                                    # voice B
     a.ext(0xCE, VB); a.ext(0xBD, "fx_frame")
+    a.label("bg_cb")
     a.op(0x86, 0x80); a.op(0x90, VA + F["bias"]); a.op(0x90, VB + F["bias"]); a.op(0x97, r["cb"])
     a.op(0x39)
-    # Stand-alone effect (B = record), a foreground sound like Baby Pac-Man's own.
-    a.label("sa_start")
-    a.op(0x37); a.ext(0xCC, "kr_sa"); a.op(0xDD, r["kr"]); a.op(0x33)
-    a.ext(0xCE, VA); a.ext(0xBD, "fx_start")
-    a.op(0x4F); a.op(0x5F); a.op(0xDD, r["ftime"])
-    a.ext(0xBD, "sa_frame")
-    a.label("sa_unit")
-    a.ext(0x7D, VA + F["act"]); a.br(0x27, "sa_end")
-    a.op(0x86, SAMPLES); a.op(0x97, r["cnt"])
-    a.ext(0xCC, "unit_sa"); a.ext(0xBD, "tick_d"); a.br(0x25, "sa_loop")
-    a.ext(0xBD, "sa_frame")
-    a.label("sa_loop")                                     # 54 cycles
-    voice(a, VA); a.op(0x9B, r["cb"]); a.op(0x97, 0x02)
-    a.ext(0x7A, r["cnt"]); a.br(0x26, "sa_loop")
-    a.br(0x20, "sa_unit")
-    a.label("sa_end")
-    a.op(0x86, 0x80); a.op(0x97, 0x02); a.op(0x39)
-    a.label("sa_frame")
-    a.ext(0xCE, VA); a.ext(0xBD, "fx_frame")
-    a.op(0x86, 0x80); a.op(0x90, VA + F["bias"]); a.op(0x97, r["cb"]); a.op(0x39)
     # Takeover (replaces LDS #$00FF at $E1AC; A = internal sound number, B = priority).
     a.label("take")
     a.op(0xD7, r["prio"]); a.ext(0xCE, "take_table")
@@ -396,12 +465,6 @@ def engine_code(a: Asm):
     a.ext(0x7F, r["sflag"]); a.op(0x96, 0x81); a.br(0x27, "idle_wait"); a.ext(0x7E, 0xE207)
     a.label("idle_wait")
     a.br(0x20, "idle_wait")
-    a.label("take_table")
-    for number, record in TAKEOVER:
-        a.op(number, record)
-    a.op(0xFF, 0x00)
-    a.label("unused")
-    a.op(0x39)
 
 
 def pacman_effect(table: bytes, address: int, frames: int = 400) -> list[float]:
@@ -508,23 +571,29 @@ def build(u29: bytes, prom: bytes, fx: bytes, ms_fx: bytes | None = None) -> byt
     table.append(0)
 
     # Rate constants: step = (current x (k << octave)) / 256, k = 256 x 12000 / sample rate.
-    k = lambda unit: round(256 * 12000 * unit / (SAMPLES * E_CLOCK))
+    k = lambda cycles: round(256 * 12000 * cycles / E_CLOCK)      # per-sample cycles
     a = Asm()
     a.org(FREE1 + len(table))
     a.label("records")
     a.op(*effect_records(fx, ms_fx))
-    a.labels["kr_bg"], a.labels["unit_bg"] = k(BG_UNIT), BG_UNIT
-    a.labels["kr_sa"] = k(SA_UNIT); a.labels["unit_sa"] = SA_UNIT
+    a.labels["kr_bg"] = k(BG_CYCLES)
+    a.labels["kr_sa"] = k(SA_CYCLES + SA_SPLIT / sum(SA_SLOTS))
     fx_code(a)
     engine_code(a)
+    pad(a, "sa_pad", (VA,), SA_CYCLES, SA_PREPOST, SA_K)
+    a.org(VOLUME_TABLE)
+    a.op(*[v * VOLUME_K for v in range(16)]); a.op(*[v * BIAS_K >> 4 for v in range(16)])
     a.org(CODE)
     tune_code(a)
+    sa_code(a)
+    pad(a, "bg_pad", (VA, VB), BG_CYCLES, BG_PREPOST, BG_K)
+    tables_code(a)
     blocks = a.resolve()
-    limits = {FREE1 + len(table): FREE1_END, CODE: CODE_END}
+    limits = {FREE1 + len(table): FREE1_END, CODE: CODE_END, VOLUME_TABLE: VOLUME_TABLE_END}
     for origin, data in blocks:
         if origin + len(data) > limits[origin]:
             raise Stop(f"internal error: block at ${origin:04X} does not fit ({len(data)} bytes)")
-    for address, data in [(p << 8, d) for p, d in pages.items()] + [b for b in blocks if b[0] >= CODE]:
+    for address, data in [(p << 8, d) for p, d in pages.items()] + [b for b in blocks if b[0] != FREE1 + len(table)]:
         if any(x != 0xFF for x in rom[at(address):at(address) + len(data)]):
             raise Stop(f"internal error: ${address:04X} is not free")
     rom[at(FREE1):at(FREE1_END)] = b"\xFF" * (FREE1_END - FREE1)   # the replaced engines

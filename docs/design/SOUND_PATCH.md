@@ -477,3 +477,60 @@ image was not burned as a control.
   The "even timing" column also shows the effect of the 8.8 kHz sample rate itself (aliasing),
   which is small for the siren and moderate for the dot.
 - **Proposal:** advance each voice's phase after a gap by the samples it missed. Not built yet.
+
+## Even sample timing, and the new hybrid: `sound-build-22_2026-12-22_2001` and `sound-build-23_2026-12-22_2001`
+
+**Request (Tighe, 2026-12-22):** make the timing fix on build 20; change the hybrid to Pac-Man's
+sounds except the scared-ghost and ghost-eaten sounds, which are Ms. Pac-Man's ("The MS pac-Man
+dot eating sounds don't line up with the eating quite right").
+
+**Variants** (`VERSION` "sound-5"):
+- **sound-build-22, Pac-Man:** build 20 with even sample timing.
+- **sound-build-23, hybrid:** the same, with Ms. Pac-Man's records 7 (frightened) and 13 (ghost
+  eaten). Disassembly conclusion: Ms. Pac-Man sets the frightened request with Pac-Man's own
+  code (`$1AC1`, `SET 5,($4EAC)`), so record 7 is her frightened sound. It differs from
+  Pac-Man's in one byte: the base frequency rises by 2 on each repeat.
+
+**Design (even timing).** Simulation first, using Pac-Man's waveforms:
+- The holds themselves cause most of the roughness, not only the phase. One long compensated
+  hold per frame barely helped the siren (5-10%). Several short holds with exact catch-up did:
+  two holds of 3 samples per frame gave 1.5-4.1% on the siren and about 10% on the dot.
+- So samples now sit on a fixed grid (99 cycles in the background engine, 54 in the stand-alone
+  engine). The frame update is done in pieces between samples: voice A (with the frame count and
+  any new request), then voice B.
+- Each piece reads the 6803's free-running counter (`$09`) at its start. At its end, it moves
+  every voice's phase on K steps and waits on the counter until it has taken exactly K sample
+  periods. Normally K = 3 (background) or 5 (stand-alone), on a short fixed path. A piece that
+  runs longer (a new effect starting) counts its own K.
+- A frame is 149 background periods (60.67 Hz) or 273 stand-alone periods (60.71 Hz).
+- To make the pieces short enough:
+  - the volume step uses a 32-byte table at `$E8D7` (free bytes in the original program);
+  - the volume is recomputed only when it changes (flag at RAM `$E8`);
+  - the 8-byte record is copied 2 bytes at a time.
+  The stand-alone engine and the takeover table moved after the tune at `$FE00`.
+
+**Validation** (MAME 0.276, DX 1.0; runtime observations):
+- **DAC timing** (125 s): nearly all background samples are 99 cycles apart. Frame pieces give
+  389 cycles (3 periods plus 1, target 396; the counter wait decides in 16-cycle steps). Longer
+  gaps remain for new effects (about 6 samples) and for Baby Pac-Man's command interrupts (its
+  handler reads the two nibbles, then the takeover search runs). Stand-alone pieces give 330
+  cycles (target 324).
+- **Pitch:** the siren's first frames are 422, 469, 515, 563, 609, 657, 703, 750, 797, 844 and
+  890 Hz, against Pac-Man's 422 … 891 Hz. Frame period: median 16.470 ms (Pac-Man 16.500).
+- **Effects, frame by frame against the engine model** (334 s): no wrong frames in either build,
+  except one frightened run that restarts on a new `$16` command.
+- **Baby Pac-Man's own sounds:** in this run the game diverged from today's original-ROM run at
+  102.6 s (889 against 1,003 commands). Builds 17, 22 and 23 all follow the 1,003-command game,
+  and the original ROM followed it in the build-17 session. Hypothesis: MAME's scheduling
+  between the CPUs depends slightly on the sound CPU's activity; the automatic player has no
+  random element. Results:
+  - before 102.5 s, against today's original run: commands identical; 112 windows identical
+    (14 within 2 samples); only the credit differs;
+  - the whole run, against sound-build-17 (same game): commands identical (1,003); all 353
+    windows identical.
+- **The stack:** low point `$F1` (original video) and `$F6` (DX) over 550 s, back to `$FF`.
+- **Register access:** the sound CPU now also reads `$09`/`$0A` (the free-running counter). It
+  writes no new register.
+- Unit tests OK: both hashes, the volume table, the hybrid taking only records 7 and 13.
+
+Not tested: Tighe's listening, and the cabinet.
