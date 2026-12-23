@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Baby Pac-Man DX sound upgrade: make a new sound ROM (U29) from your own ROMs.
+"""Baby Pac-Man DX Sound 1.0: make a new sound ROM (U29) from your own ROMs.
 
     python3 make_sound_rom.py BABYPAC PACMAN [OUTPUT_FOLDER]
     python3 make_sound_rom.py --hybrid MSPACMAN BABYPAC PACMAN [OUTPUT_FOLDER]

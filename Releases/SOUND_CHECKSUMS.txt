@@ -1,0 +1,56 @@
+Baby Pac-Man DX Sound 1.0 checksums
+
+1. FILES THE PROGRAM READS. It checks them itself, by SHA-256.
+
+891-12-u29.764  (Baby Pac-Man set 1, sound ROM U29, 8192 bytes)
+  CRC32   0b57fd5d
+  MD5     4533b5a0365fe6c318bc0f06c955a1db
+  SHA-1   43a03e6d16c87c3305adb04722484f992f23a1bd
+  SHA-256 8cc9631dfd97bae0f83dedc64a2b9d68cbc81e121b97ef1ae42de27545602f2d
+
+Pac-Man sound PROM: pm1-3.1m (puckman) or 82s126.1m (pacman, mspacman), 256 bytes
+  CRC32   a9cc86bf
+  MD5     ccfe14e6f085cf7dc8cbeaabe33be586
+  SHA-1   bbcec0570aeceb582ff8238a4bc8546a23430081
+  SHA-256 8e723ad91e46ef1a186b2ed3c99a8bf1c571786bc7ceae2b367cbfc80857a394
+
+Pac-Man effect table: 144 bytes at $3B30, inside pm1_prg8.6p (puckman, offset $330)
+or pacman.6j (pacman, mspacman, offset $B30)
+  SHA-256 54df8b9c4ae402dd6f0f8d5b507566c7ad08df218e0f763a12369578b9e15e81
+
+pm1_prg8.6p  (4096 bytes)
+  CRC32   17a88c13
+  MD5     ef82873cc3878a9c2d2afacec02df624
+  SHA-1   eb462de79f49b7aa8adb0cc6d31535b10550c0ce
+  SHA-256 cce2579fa744ecda7fb10a07f407b5cadab88571436a44346f088e9637369b79
+
+pacman.6j  (4096 bytes)
+  CRC32   817d94e3
+  MD5     33c0e197be4c787142af6c3be0d8f6b0
+  SHA-1   d4a70d56bb01d27d094d73db8667ffb00ca69cb9
+  SHA-256 03ee523c210e87fb8dd1d925b092ad269fdd753b5b7a20b3757b0ceee5f18679
+
+u7  (Ms. Pac-Man, 4096 bytes; hybrid only)
+  CRC32   c82cd714
+  MD5     6946d0145eed644ad884bbbbe760d3f2
+  SHA-1   1d8ac7ad03db2dc4c8c18ade466e12032673f874
+  SHA-256 1866f07add83e63156a23284ed1e39dfa88de70e7944dfbd9db655d2b8de3e22
+
+Ms. Pac-Man effect table (u7, decrypted, 144 bytes at $3B30)
+  SHA-256 c606354dbea88193b35b2599487423f904f657fafa22de7128af615d90f4dc76
+
+2. THE NEW U29 (891-12-u29.764, 8192 bytes). Yours must match.
+
+Pac-Man  (sound-build-20_2026-12-22_1738)
+  CRC32   c44b28b2
+  MD5     8ea322cf8761746d21642642830a9fbf
+  SHA-1   3433bb0e044a9ffa364126cb6697720b5bf7bef3
+  SHA-256 a17f421a55118c5291e3e99ecfe6ce46ec3212a40f8508cfd7b4f8b459af54b6
+  GQ-4x4 buffer checksum 00FF
+
+Hybrid  (sound-build-26_2026-12-22_2047)
+  CRC32   4b44c92d
+  MD5     3266afb7659a8cc0de1ca6bbf58bed6b
+  SHA-1   def6886cb363aac5929c7c9a21fea1519af34c85
+  SHA-256 5568481bb5b3d9f1fd2f8c99c1a49d1693c64875cbbb2d6e04945d1e74f6c6a5
+  GQ-4x4 buffer checksum D5FF

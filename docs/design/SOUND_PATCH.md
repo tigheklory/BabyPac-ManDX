@@ -620,3 +620,25 @@ Pac-Man sends the siren command (`$15`), which ends the eyes sound (seen 7 times
 the eyes sound has priority over the siren until the eyes are home.
 
 U29 checksum (GQ-4x4) D5FF, CRC32 4B44C92D. Not tested: Tighe's listening, and the cabinet.
+
+## Release: Baby Pac-Man DX Sound 1.0 (2026-12-22)
+
+**Acceptance (Tighe, 2026-12-22):** "OK Awesome version 20 and 26 are great! Let's make them
+official". He ran sound-build-20 on his cabinet earlier ("works great in the cabinet"). This
+record does not state whether his verdict on 26 followed MAME or the cabinet.
+
+| Version | Build | U29 SHA-256 | CRC32 | GQ-4x4 checksum |
+|---|---|---|---|---|
+| Pac-Man | `sound-build-20_2026-12-22_1738` | `a17f421a…54b6` | `c44b28b2` | `00FF` |
+| Hybrid | `sound-build-26_2026-12-22_2047` | `5568481b…c6a5` | `4b44c92d` | `D5FF` |
+
+**Distribution:** `Releases/BabyPacManDX-Sound-v1.0.zip` holds `make_sound_rom.py`, README.txt
+(from `Releases/SOUND_README.md`) and CHECKSUMS.txt (also `Releases/SOUND_CHECKSUMS.txt`). No
+ROM data and no patch file: the new U29 contains Pac-Man and Ms. Pac-Man data, so it is built
+from the user's own ROMs. `tools/release/make_sound_release_zip.py` writes the zip reproducibly.
+It refuses to build if the script no longer makes the two accepted builds, or if the README's
+checksums are wrong. `tests/test_sound_release.py` checks the zip.
+
+The packaged script, unpacked in a fresh folder, made both accepted U29s from MAME's
+`babypac.zip`, `puckman.zip` and `mspacman.zip`. Python: nothing newer than 3.8 is used, but it
+was run only on 3.13.

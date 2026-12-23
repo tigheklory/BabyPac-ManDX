@@ -4,6 +4,9 @@ Baby Pac-Man DX is a free upgrade for Bally's Baby Pac-Man. It replaces the 4 ga
 video board (the "Vidiot") and keeps everything else in the machine original. It has been played
 on a real Baby Pac-Man cabinet.
 
+**Sound upgrade:** a separate, optional new sound ROM (U29) with Pac-Man's (or Ms. Pac-Man's)
+sounds, for DX or the original game: see [SOUND_README.md](SOUND_README.md).
+
 New in DX:
 - the ghosts look where they are going;
 - a new title screen and a ghost names screen;

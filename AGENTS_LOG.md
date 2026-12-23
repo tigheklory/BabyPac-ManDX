@@ -1297,3 +1297,10 @@ Append-only. Dates use America/New_York.
   then frightened restarts. MAME: timing as designed for all 17 ghosts; records exact; Baby's own
   sounds identical. The siren command ends the eyes early (differs from her game). Pac-Man
   variant unchanged (= sound-build-20). Not tested by Tighe.
+
+## 2026-12-22 — Release: Baby Pac-Man DX Sound 1.0 (sound-builds 20 and 26)
+
+- Tighe accepted sound-build-20 (Pac-Man) and sound-build-26 (hybrid): "Let's make them official".
+- `Releases/BabyPacManDX-Sound-v1.0.zip` (script, README, checksums; no ROM data), made by
+  `tools/release/make_sound_release_zip.py`; `Releases/SOUND_README.md`; tests added. The packaged
+  script reproduces both builds. Tag `sound-v1.0`.
