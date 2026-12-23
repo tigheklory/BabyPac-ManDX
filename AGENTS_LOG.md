@@ -1252,3 +1252,11 @@ Append-only. Dates use America/New_York.
 - Checked in MAME: build 17 touches the same registers as the original and nothing outside RAM
   and ROM; the ROM self-test sum passes. Cause not found yet; asked Tighe for checks that
   separate the chip/socket from the code. Recorded in `docs/design/SOUND_PATCH.md`.
+
+## 2026-12-22 — Cabinet: sound-build-20 works; sounds "overdriven"
+
+- Tighe: sound-build-20 works great in the cabinet but sounds overamplified/overdriven.
+- Measured in MAME: not louder than the original and no clipping. Likely cause: uneven sample
+  timing in the background engine (gaps of 144 and 384 cycles among 99-cycle samples);
+  simulated off-harmonic energy 5-60%, about 1-12% with phase catch-up. Proposal recorded in
+  `docs/design/SOUND_PATCH.md`; not built.

@@ -448,3 +448,32 @@ Not tested: Tighe's listening, and the cabinet.
   Hypothesis, not yet narrowed down.
 
 Next: Tighe's checks (the original chip; the original image on the same EPROM type).
+
+## Cabinet test of sound-build-20 (2026-12-22)
+
+**Physical observation (Tighe):** `sound-build-20_2026-12-22_1738`, burned to an MBM2764 with
+the GQ-4x4 (buffer checked as build 20), "works great in the cabinet, although the audio seems
+overamplified/overdriven". Sound-build-17's chip had made no sound at all. Build 20 starts up
+the same way, so that chip, or its programming, is the likely cause (hypothesis); the original
+image was not burned as a control.
+
+**The "overdriven" sound, analysis** (MAME runtime observations, then a simulation):
+- **Not the level:** average loudness (RMS) of the new sounds is equal to Baby Pac-Man's or
+  lower (tune −2.0 dB, siren with dots −0.2 dB, ghost eaten −6.1 dB, credit −5.3 dB). The
+  engine's DAC values stay within 5-252 and the tune within 7-248, with no clipping; Baby
+  Pac-Man's own sounds use 0-255. On the siren alone, the DAC spread is 20.7 in build 20
+  against 64.5 in the original.
+- **Not the bass:** the bass change affects only the start tune.
+- **Uneven sample timing (likely cause):** DAC writes in the background engine come every 99
+  cycles, but every 32nd gap is 144 cycles (the frame check) and once per frame 384 cycles (the
+  pitch update). The waveform stops during those gaps. Simulated from Pac-Man's waveforms, the
+  share of energy below 4 kHz that is not a harmonic of the note:
+
+  | Sound | Even timing | Build 20 timing | Phase caught up after each gap |
+  |---|---|---|---|
+  | Siren (wave 6), 420 / 700 Hz | 0.2% / 0.2% | 5.1% / 12.9% | 0.8% / 1.6% |
+  | Dot (wave 2), 420 / 700 Hz | 3.7% / 7.6% | 44.0% / 60.3% | 5.8% / 12.4% |
+
+  The "even timing" column also shows the effect of the 8.8 kHz sample rate itself (aliasing),
+  which is small for the siren and moderate for the dot.
+- **Proposal:** advance each voice's phase after a gap by the samples it missed. Not built yet.
