@@ -1,0 +1,44 @@
+# Pac-Man diagnostic ROMs (side project)
+
+Tighe, 2026-12-23: "My Pac-Man arcade cabinet is glitching out like this, as a side sub
+project in this project I want to make a pac-man diagnostic ROM ... I want to be able to
+figure out the problem by swapping some ROMs." This is for his Pac-Man board, not Baby Pac-Man.
+
+## The fault in the photos
+
+**Method:** MAME's `pacman` set (assembled in scratch storage from Tighe's `pacman` and `puckman`
+zips) was run through attract mode, and video and color RAM were saved every 30 frames. A tile
+renderer was checked against MAME's screen: 0 differing pixels. The saved screens were then
+re-drawn under single-fault models: each tile-code bit stuck at 0 or 1, each video address bit
+stuck, and each tile-ROM row or half address line stuck. Pictures are in ignored
+`artifacts/pacman-diag/evidence/`.
+
+**Best match (simulation compared by eye with Tighe's photos):** the low four bits of
+every tile code read as 0 by the time they reach the tile ROM. That model reproduces:
+- "10 PTS" as "00 PPP" (`$31`→`$30`; `$5D-$5F`→`$50`);
+- "© 1980" as "P 0000";
+- the two blue double lines across the nickname screen (chase-track tile `$FC`→`$F0`);
+- the wavy maze walls (`$C0-$FF` collapse to four shapes);
+- dots that still look right (`$10` is unchanged).
+
+No single stuck bit matched. Sprites look right in the photos, which fits, because they come
+from another ROM (5F).
+
+**Hypothesis:** one part carrying tile code bits 0-3 from video RAM to the tile ROM's
+address inputs A4-A7 (for example, half of a latch or buffer) is failing, or 5E itself or its
+socket. The schematic has not been checked, so no part is named.
+
+## Tile-ID ROM
+
+`tools/pacman_diag/make_tile_id_rom.py` writes a tile ROM in which every tile shows its own code
+in hex, drawn in that file (no original art). Builds go to ignored `artifacts/pacman-diag/`:
+`pacman.5e` for one 2732, and the two 2716 halves for Namco-style 5E + 5H. MAME check (runtime
+observation): with it in 5E, `pacman` shows every tile's code upright, for example
+`3B 53 48 41 44 4F 57` for "-SHADOW".
+
+How to read it on the board:
+- every code ends in 0: the fault is upstream of 5E. Probe 5E's A4-A7.
+- codes look right: the path is fine and the original 5E chip or its socket is the suspect.
+- right codes in the wrong places: the video RAM address path.
+
+Not tested on Tighe's board yet.

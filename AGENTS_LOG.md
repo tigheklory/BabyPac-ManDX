@@ -1344,3 +1344,14 @@ Append-only. Dates use America/New_York.
   font everywhere text is drawn. Tests: `tests/test_namco_font.py`; full suite 143 OK.
 - 2026-12-23, physical observation: Tighe ran sound-build-27 (U29) and dx-font-build-01 (U12) on
   his cabinet: "everything works great!" Recorded in DX_BUILDS.md and SOUND_PATCH.md.
+
+## 2026-12-23 — Pac-Man diagnostic side project (Tighe's Pac-Man board, no prompt ID)
+
+- Physical observation (Tighe): Craftymech's test pattern generator looks good on the Baby Pac-Man
+  monitor, so the red-text ringing is on the Vidiot side.
+- Tighe's Pac-Man board shows garbled background tiles. MAME `pacman` VRAM dumps were re-rendered
+  (renderer 0 px different from MAME) under fault models. Best match: tile code bits 0-3 read as
+  0. See `docs/design/PACMAN_DIAGNOSTIC.md`.
+- New `tools/pacman_diag/make_tile_id_rom.py`: a tile ROM whose tiles show their own hex code;
+  checked in MAME. `tile-id-build-01_2026-12-23_1654`, 5E SHA-256 `83718ef1…64cc`, CRC32
+  `fde923f7`.
