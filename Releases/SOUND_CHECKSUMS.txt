@@ -1,4 +1,4 @@
-Baby Pac-Man DX Sound 1.0 checksums
+Baby Pac-Man DX Sound 1.1 checksums
 
 1. FILES THE PROGRAM READS. It checks them itself, by SHA-256.
 
@@ -41,12 +41,12 @@ Ms. Pac-Man effect table (u7, decrypted, 144 bytes at $3B30)
 
 2. THE NEW U29 (891-12-u29.764, 8192 bytes). Yours must match.
 
-Pac-Man  (sound-build-20_2026-12-22_1738)
-  CRC32   c44b28b2
-  MD5     8ea322cf8761746d21642642830a9fbf
-  SHA-1   3433bb0e044a9ffa364126cb6697720b5bf7bef3
-  SHA-256 a17f421a55118c5291e3e99ecfe6ce46ec3212a40f8508cfd7b4f8b459af54b6
-  GQ-4x4 buffer checksum 00FF
+Pac-Man  (sound-build-27_2026-12-22_2057)
+  CRC32   e6ec191a
+  MD5     ef5912ef8fce1a145b16a0d552471bb6
+  SHA-1   93d3ea95a3f6fdb785ab2c159b80c7337827306e
+  SHA-256 025ab2ad2e6178806611969e5162c73737dd76eba40b69ad3d9687d40f85dda5
+  GQ-4x4 buffer checksum D5FF
 
 Hybrid  (sound-build-26_2026-12-22_2047)
   CRC32   4b44c92d

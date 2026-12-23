@@ -4,10 +4,10 @@ import unittest
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "BabyPacManDX-Sound-v1.0"
+NAME = "BabyPacManDX-Sound-v1.1"
 ZIP = ROOT / f"Releases/{NAME}.zip"
-SCRIPT_SHA256 = "a5f54b77d2aca0ce202025d3f976a9b63b88a780fd08534427db101356d9d88a"
-ACCEPTED = ("a17f421a55118c5291e3e99ecfe6ce46ec3212a40f8508cfd7b4f8b459af54b6",   # sound-build-20
+SCRIPT_SHA256 = "61504cd1924bd0bf3907ce68929e062e09246e8b86e96b5f19b17eb3efd60252"
+ACCEPTED = ("025ab2ad2e6178806611969e5162c73737dd76eba40b69ad3d9687d40f85dda5",   # sound-build-27
             "5568481bb5b3d9f1fd2f8c99c1a49d1693c64875cbbb2d6e04945d1e74f6c6a5")   # sound-build-26
 
 
@@ -21,7 +21,7 @@ class SoundReleaseZipTests(unittest.TestCase):
                          sorted(f"{NAME}/{n}" for n in ("README.txt", "CHECKSUMS.txt", "make_sound_rom.py")))
 
     def test_script_is_the_released_one(self):
-        # tools/sound/make_sound_rom.py at tag sound-v1.0; the repository's copy has moved on.
+        # tools/sound/make_sound_rom.py at tag sound-v1.1 (the repository may move on).
         data = self.package.read(f"{NAME}/make_sound_rom.py")
         self.assertEqual(hashlib.sha256(data).hexdigest(), SCRIPT_SHA256)
 

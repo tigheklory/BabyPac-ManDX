@@ -1,4 +1,4 @@
-# Baby Pac-Man DX Sound 1.0
+# Baby Pac-Man DX Sound 1.1
 
 A free sound upgrade for Bally's Baby Pac-Man. It replaces **one chip, the sound ROM U29** on the
 video board, and works with the **original game or with DX**. It has been played on a real Baby
@@ -8,14 +8,20 @@ There are two versions; choose one:
 
 | Version | Sounds |
 |---|---|
-| **Pac-Man** | The start tune at Pac-Man's pitch and speed, with Pac-Man's bass. Pac-Man's siren, which keeps playing while you eat dots, and Pac-Man's scared-ghost, dot, fruit, ghost-eaten, death and credit sounds. |
-| **Hybrid** | The same, but the scared-ghost and ghost-eaten sounds are Ms. Pac-Man's. After a ghost is eaten, Ms. Pac-Man's eyes sound plays for 2 seconds, then her scared-ghost sound starts again. |
+| **Pac-Man** | The start tune at Pac-Man's pitch and speed, with Pac-Man's bass. Pac-Man's siren, which keeps playing while you eat dots, and Pac-Man's scared-ghost, dot, fruit, ghost-eaten, returning-eyes, death and credit sounds. |
+| **Hybrid** | The same, but the scared-ghost, ghost-eaten and returning-eyes sounds are Ms. Pac-Man's. |
+
+After a ghost is eaten, the returning-eyes sound plays for 2 seconds, then the scared-ghost sound
+starts again. (Baby Pac-Man doesn't tell the sound board when the eyes are home, so the time is
+fixed.)
+
+New in 1.1: Pac-Man's returning-eyes sound in the Pac-Man version.
 
 Baby Pac-Man's other sounds are its own.
 
 ## Download
 
-**[BabyPacManDX-Sound-v1.0.zip](BabyPacManDX-Sound-v1.0.zip)**: on the next page, click the
+**[BabyPacManDX-Sound-v1.1.zip](BabyPacManDX-Sound-v1.1.zip)**: on the next page, click the
 download button (the arrow at the top right).
 
 Inside the zip:
@@ -42,7 +48,7 @@ sound data, so the program reads it from **your own** ROMs each time.
 
 ## Make the new U29
 
-1. Unzip `BabyPacManDX-Sound-v1.0.zip`, and put your `babypac.zip`, `puckman.zip` (and, for
+1. Unzip `BabyPacManDX-Sound-v1.1.zip`, and put your `babypac.zip`, `puckman.zip` (and, for
    the hybrid, `mspacman.zip`) in the same folder as `make_sound_rom.py`. Leave them zipped.
 2. Open a command window in that folder:
    - **Windows:** open the folder, click the address bar, type `cmd`, press Enter.
@@ -77,9 +83,11 @@ The U29 file is the same either way.
 Your new `891-12-u29.764` should have these checksums. The MD5, SHA-1 and SHA-256 are in
 `CHECKSUMS.txt`.
 
+Both versions show the same GQ-4x4 checksum, so use the CRC32 to tell them apart.
+
 | Version | CRC32 | GQ-4x4 checksum |
 |---|---|---|
-| Pac-Man | `c44b28b2` | `00FF` |
+| Pac-Man | `e6ec191a` | `D5FF` |
 | Hybrid | `4b44c92d` | `D5FF` |
 
 ## Play it in MAME

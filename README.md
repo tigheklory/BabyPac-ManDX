@@ -3,8 +3,8 @@
 > **Want to play it?** Baby Pac-Man DX 1.0 is released. Go to the [Releases](Releases/) folder
 > and download `BabyPacManDX-v1.0.zip`. It has the patches, simple instructions and checksums.
 >
-> **New: Baby Pac-Man DX Sound 1.0**, a new sound ROM (U29) with Pac-Man's sounds, or a Pac-Man
-> and Ms. Pac-Man hybrid, for DX or the original game. Download `BabyPacManDX-Sound-v1.0.zip`
+> **New: Baby Pac-Man DX Sound 1.1**, a new sound ROM (U29) with Pac-Man's sounds, or a Pac-Man
+> and Ms. Pac-Man hybrid, for DX or the original game. Download `BabyPacManDX-Sound-v1.1.zip`
 > from [Releases](Releases/); see [Releases/SOUND_README.md](Releases/SOUND_README.md).
 
 Baby Pac-Man DX is a native ROM enhancement project for Bally Midway's 1982

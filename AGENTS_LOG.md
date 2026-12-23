@@ -1312,3 +1312,8 @@ Append-only. Dates use America/New_York.
   then frightened restarts. Hybrid unchanged (= sound-build-26). MAME: timing as designed,
   records exact, Baby's own sounds identical. Release test now checks the released script
   itself. Not tested by Tighe; Sound 1.0 unchanged.
+
+## 2026-12-22 — Release: Baby Pac-Man DX Sound 1.1 (sound-builds 27 and 26)
+
+- Tighe: "Yes 27 is perfect! Update it!" `Releases/BabyPacManDX-Sound-v1.1.zip` (Pac-Man =
+  sound-build-27, hybrid = sound-build-26) replaces the 1.0 zip; tests updated; tag `sound-v1.1`.

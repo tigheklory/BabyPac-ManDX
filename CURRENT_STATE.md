@@ -202,3 +202,7 @@ Details: `docs/design/SOUND_PATCH.md`. Awaiting Tighe's test.
 Appended 2026-12-22: Tighe accepted `sound-build-20_2026-12-22_1738` (Pac-Man) and
 `sound-build-26_2026-12-22_2047` (hybrid) as Baby Pac-Man DX Sound 1.0, released as
 `Releases/BabyPacManDX-Sound-v1.0.zip` (the script; users build U29 from their own ROMs).
+
+Appended 2026-12-22: Baby Pac-Man DX Sound 1.1 released: `sound-build-27_2026-12-22_2057`
+(Pac-Man, with the returning-eyes sound) and `sound-build-26_2026-12-22_2047` (hybrid),
+`Releases/BabyPacManDX-Sound-v1.1.zip`. It supersedes Sound 1.0 (tag `sound-v1.0`).

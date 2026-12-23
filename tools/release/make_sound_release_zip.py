@@ -8,7 +8,7 @@ section) and CHECKSUMS.txt. No ROM data goes into it. The owner's ROMs are read 
 both versions with the script, check them against the accepted builds, and compute checksums.
 The zip is written reproducibly: fixed dates and file order.
 
-For Sound 1.0 it was run at tag sound-v1.0. Later scripts make later builds, so ACCEPTED must be
+Sound 1.0 was made at tag sound-v1.0, Sound 1.1 at sound-v1.1. Later scripts make later builds, so ACCEPTED must be
 updated (and VERSION raised) before it is run for a new release.
 """
 
@@ -25,12 +25,12 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/sound"))
 import make_sound_rom as sound  # noqa: E402
 
-VERSION = "1.0"
+VERSION = "1.1"
 NAME = f"BabyPacManDX-Sound-v{VERSION}"
 DATE = (2026, 12, 22, 0, 0, 0)
 RELEASES = ROOT / "Releases"
 ACCEPTED = {  # accepted by Tighe on 2026-12-22
-    "Pac-Man": ("sound-build-20_2026-12-22_1738", "a17f421a55118c5291e3e99ecfe6ce46ec3212a40f8508cfd7b4f8b459af54b6"),
+    "Pac-Man": ("sound-build-27_2026-12-22_2057", "025ab2ad2e6178806611969e5162c73737dd76eba40b69ad3d9687d40f85dda5"),
     "Hybrid": ("sound-build-26_2026-12-22_2047", "5568481bb5b3d9f1fd2f8c99c1a49d1693c64875cbbb2d6e04945d1e74f6c6a5"),
 }
 
@@ -83,7 +83,7 @@ def main() -> int:
         if f"| {version} | `{zlib.crc32(data):08x}` | `{sum(data) & 0xFFFF:04X}` |" not in readme_md:
             raise SystemExit(f"SOUND_README.md does not show the checksums of the {version} version")
     readme = re.sub(r"\n## Download\n.*?(?=\n## )", "\n", readme_md, flags=re.S)
-    readme = readme.replace("Unzip `BabyPacManDX-Sound-v1.0.zip`, and put", "Put")
+    readme = readme.replace(f"Unzip `{NAME}.zip`, and put", "Put")
 
     entries = [("README.txt", readme.replace("\n", "\r\n").encode()),
                ("CHECKSUMS.txt", checksums.replace("\n", "\r\n").encode()),

@@ -668,3 +668,17 @@ but use the Pac-Man returning eyes sound?"
 
 U29 checksum (GQ-4x4) `D5FF`, CRC32 `e6ec191a`. Not tested: Tighe's listening, and the cabinet.
 Not released: Sound 1.0 is unchanged.
+
+## Release: Baby Pac-Man DX Sound 1.1 (2026-12-22)
+
+**Acceptance (Tighe, 2026-12-22):** "Yes 27 is perfect! Update it!" This record does not state
+whether he listened in MAME or on the cabinet.
+
+| Version | Build | U29 SHA-256 | CRC32 | GQ-4x4 checksum |
+|---|---|---|---|---|
+| Pac-Man | `sound-build-27_2026-12-22_2057` | `025ab2ad…dda5` | `e6ec191a` | `D5FF` |
+| Hybrid | `sound-build-26_2026-12-22_2047` | `5568481b…c6a5` | `4b44c92d` | `D5FF` |
+
+New in 1.1: Pac-Man's returning-eyes sound in the Pac-Man version. `Releases/BabyPacManDX-Sound-v1.1.zip`
+replaces the 1.0 zip in `Releases/`; Sound 1.0 stays at tag `sound-v1.0`. The packaged script,
+unpacked in a fresh folder, made both builds. Tag `sound-v1.1`.
