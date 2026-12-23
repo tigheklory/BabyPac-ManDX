@@ -54,3 +54,18 @@ and 4D pin 2 (corrupts sprites too, which does not fit here).
 RAM, so 4K or its socket or output path is the first suspect. Suggested test: swap 4K with 4L. If
 the tiles become right and colors go wrong, the 4K chip is bad; if nothing changes, probe 4K's data
 pins (2114 pins 11-14) and 5E A4-A7 (pins 4, 3, 2, 1).
+
+## Board locations (Midway assembly drawing, read 2026-12-23)
+
+Primary source: Midway "Pac-Man Parts and Operating Manual" (Dec 1980), page 33, Assembly Drawing
+A082-91375-A000 (archive.org item `ArcadeGameManualMidwaysPac-manPartsAndOperating`). The drawing
+is not committed; a marked copy is in ignored `artifacts/pacman-diag/evidence/`.
+
+Verified from the drawing: column 4 holds six 2114-2 RAMs at 4R, 4P, 4N, 4M, 4L, 4K (top to
+bottom as drawn); 4K is the lowest, just above row J. 5E and 5F are 24-pin "E" and "F" 2532 sockets;
+4D is a 74LS273. The manual's RAM test table lists "Bad V Ram-0 4K".
+
+**Hypothesis (revises the 4K-first ranking):** if the board passes its power-up RAM test, the CPU
+reads 4K correctly, so the chip itself is less likely and the fault is more likely on the video
+read path between the RAM and 5E (for example the 74LS273 at 4D, which the guide's 2732 retrofit
+note connects to 5E). Not yet checked against the schematic.

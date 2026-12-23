@@ -1355,3 +1355,6 @@ Append-only. Dates use America/New_York.
 - New `tools/pacman_diag/make_tile_id_rom.py`: a tile ROM whose tiles show their own hex code;
   checked in MAME. `tile-id-build-01_2026-12-23_1654`, 5E SHA-256 `83718ef1…64cc`, CRC32
   `fde923f7`.
+- Pac-Man diagnostic: found Midway's assembly drawing (manual p.33) and marked 4K, 4L, 4N, 5E on
+  it for Tighe (ignored `artifacts/pacman-diag/evidence/board_4K_marked.png`). Noted that a passed
+  power-up RAM test would point past 4K toward the video read path (4D 74LS273); hypothesis only.
