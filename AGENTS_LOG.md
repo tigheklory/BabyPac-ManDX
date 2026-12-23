@@ -1317,3 +1317,28 @@ Append-only. Dates use America/New_York.
 
 - Tighe: "Yes 27 is perfect! Update it!" `Releases/BabyPacManDX-Sound-v1.1.zip` (Pac-Man =
   sound-build-27, hybrid = sound-build-26) replaces the 1.0 zip; tests updated; tag `sound-v1.1`.
+
+## 2026-12-22 — Font comparison, Baby Pac-Man vs Pac-Man (no prompt ID, research only)
+
+- Disassembly conclusion: the Vidiot text routine `$8CEF` draws from a font at `$F252-$F4C1`
+  (U12), 39 glyphs of 16 bytes: `0-9`, `A-Z`, blank, `&`, `.`. Character codes map as: `$30-$39`
+  digits, `$41-$5A` letters, `$20` blank, `$00-$1F` used directly as glyph numbers. Each glyph is
+  two native 8×8 bitmap cells, so 8 wide × 16 tall on the portrait screen.
+- Measured from the ROMs: Baby glyphs are 7×10 pixels (Q 8×11), on rows 3-12 of the 8×16 cell.
+  Pac-Man (`puckman` `pm1_chg1.5e`/`pm1_chg2.5h`) glyphs are 7×7 in an 8×8 tile. Both use
+  2-pixel strokes.
+- Comparison sheet in ignored local storage: `artifacts/graphics/font-compare/font_compare.png`.
+  Nothing was changed in any ROM or build.
+- Follow-up mockups (local only, nothing built or committed): scratch copies of U12 with the font
+  at `$F252` replaced by the Namco 8×8 glyphs (from Tighe's `puckman` set), (a) doubled vertically
+  to 7×14 at cell rows 1-14 and (b) 1:1 at rows 4-10. Pac-Man has no `&` or `.`, so Baby's `&` was
+  kept and the period is a plain 2×2 dot. U12's compensation byte (offset 0) was reset so the
+  member sums to `$FF`; without it the Vidiot self-test leaves the screen blank. MAME captures of
+  the attract cycle: `artifacts/graphics/font-compare/attract_1..5.png` (original | tall | 1:1).
+  The small copyright lines are separate art and do not change.
+- Tighe: "make a build using the namco font vertically centered". Built
+  `dx-font-build-01_2026-12-22_2329` with new `tools/graphics/apply_namco_font.py` (font read from
+  the user's Pac-Man tile ROM at build time; no patch committed). Tighe recalled an `&` and `.` in
+  the Namco glyphs: checked Pac-Man, Galaga and Dig Dug. None has `&`; Galaga's period is the same
+  2×2 dot already used. The `&` was drawn in the Namco style. MAME attract and a started game show the
+  font everywhere text is drawn. Tests: `tests/test_namco_font.py`; full suite 143 OK.

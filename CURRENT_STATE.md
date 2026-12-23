@@ -206,3 +206,7 @@ Appended 2026-12-22: Tighe accepted `sound-build-20_2026-12-22_1738` (Pac-Man) a
 Appended 2026-12-22: Baby Pac-Man DX Sound 1.1 released: `sound-build-27_2026-12-22_2057`
 (Pac-Man, with the returning-eyes sound) and `sound-build-26_2026-12-22_2047` (hybrid),
 `Releases/BabyPacManDX-Sound-v1.1.zip`. It supersedes Sound 1.0 (tag `sound-v1.0`).
+
+Appended 2026-12-22: test build `dx-font-build-01_2026-12-22_2329` = dx-build-14 with the Namco
+8×8 font centred in Baby's 8×16 text cells (U12 only; built from the user's Pac-Man ROM by
+`tools/graphics/apply_namco_font.py`, no committed patch). MAME checked; awaiting Tighe's test.

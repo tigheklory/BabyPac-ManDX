@@ -448,3 +448,30 @@ cabinet) the acceptance followed.
 
 **Cabinet test (2026-12-20), physical observation:** Tighe ran `dx-build-14_2026-12-20_1450` on
 his Baby Pac-Man cabinet: "it runs great!" The details of what he played were not stated.
+
+## Namco font (`dx-font-build-01_2026-12-22_2329`)
+
+**Request (Tighe, 2026-12-22):** after comparing mockups, "make a build using the namco font
+vertically centered".
+
+**Evidence:**
+- Disassembly conclusion: the text routine `$8CEF` draws every character from the font
+  table at `$F252-$F4C1` in U12. It holds 39 glyphs of 16 bytes (0-9, A-Z, blank, `&`, `.`); each is
+  one 8×16 portrait cell. `$8D65` (`LDX #$F252`) is the table's only reference in dx-build-14,
+  whose table is unchanged from the original.
+- Measured: Baby's glyphs are 7×10 at cell rows 3-12. Pac-Man's (puckman tiles `$30-$39`,
+  `$41-$5A`) are 7×7.
+- Pac-Man, Galaga and Dig Dug (Tighe's sets) have no `&`. Galaga's period (tile `$2A`) is a
+  2×2 dot; Pac-Man has no period, only pellets.
+
+**Build:** `tools/graphics/apply_namco_font.py` applies the Namco glyphs to dx-build-14's U12 at
+columns 0-6, rows 4-10. It reads them at build time from the user's Pac-Man tile ROM (puckman,
+pacman or mspacman set, checked by the SHA-256 of the 36 glyphs). The period is the 2×2 dot,
+and the `&` was drawn here in the same 2-pixel style. U12's compensation byte `$E000` makes the
+chip sum to `$FF`. Only U12 changes (460 bytes). There is **no patch** in `patches/`, because a
+patch would contain Namco's glyphs. U12 SHA-256 `b3a43e9f…99f4`, CRC32 `68f58fb9`, 16-bit sum
+`D6FF`.
+
+**MAME runtime observation:** the new font shows on every attract screen, the difficulty menu,
+the PLAYER 1 screen and the in-game score and LEVEL line. The copyright lines are separate art
+and are unchanged. Not yet run on the cabinet.
