@@ -25,8 +25,8 @@ import make_sound_rom as sound  # noqa: E402
 DX_BUILD = "dx-build-14_2026-12-20_1450"
 DESCRIPTION = ("Sound: tune at Pac-Man pitch/speed with Pac-Man bass; Pac-Man siren (stage 1), frightened, dot, "
                "fruit, ghost eaten, death and credit sounds via a port of Pac-Man's effect engine; credit pitch "
-               "fixed; stack reset where Baby Pac-Man enters a background sound or idle; even sample timing with phase catch-up; U29 only")
-HYBRID_DESCRIPTION = ("Sound, hybrid: as the Pac-Man variant, but frightened and ghost eaten are Ms. Pac-Man's (from u7); even sample timing; "
+               "fixed; stack reset where Baby Pac-Man enters a background sound or idle; U29 only")
+HYBRID_DESCRIPTION = ("Sound, hybrid: as the Pac-Man variant, but frightened and ghost eaten are Ms. Pac-Man's (from u7); sound-build-20 engine; "
                       "U29 only")
 
 

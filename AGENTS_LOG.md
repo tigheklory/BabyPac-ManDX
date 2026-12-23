@@ -1272,3 +1272,11 @@ Append-only. Dates use America/New_York.
   identical (against sound-build-17 on the same game; the run diverged from today's original
   run at 102.6 s, see `docs/design/SOUND_PATCH.md`); stack normal; only new register access is
   reading the counter. Unit tests OK. Not tested by Tighe.
+
+## 2026-12-22 — Cabinet: 20 better than 22; hybrid rebuilt on 20's engine (sound-build-24)
+
+- Tighe: build 20 sounds better than 22; 22 has static when only the siren plays.
+- Likely cause: 22's catch-up jumps the waveform after each hold. Reverted the script to
+  sound-build-20's engine (22, 23 superseded); hybrid now Ms. Pac-Man frightened + ghost eaten:
+  `sound-build-24_2026-12-22_2018`. MAME: Baby's own sounds identical (against 17, same game),
+  effects exact. Unit tests OK. Not tested by Tighe.

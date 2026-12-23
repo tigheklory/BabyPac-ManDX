@@ -534,3 +534,32 @@ dot eating sounds don't line up with the eating quite right").
 - Unit tests OK: both hashes, the volume table, the hybrid taking only records 7 and 13.
 
 Not tested: Tighe's listening, and the cabinet.
+
+## Cabinet test of sound-build-22, and the hybrid on build 20's engine: `sound-build-24_2026-12-22_2018`
+
+**Physical observation (Tighe, 2026-12-22):** "20 sounds better than 22, when just the siren is
+playing there is static in 22."
+
+**Analysis:**
+- MAME shows build 22 doing what it was designed to do. During the siren alone, it uses the same
+  set of DAC values as build 20, and its only long gaps are the two 389-cycle frame pieces.
+- **Hypothesis:** the catch-up is the problem. After each 3-sample hold the waveform jumps 3
+  steps, about a third of its period at the siren's top (890 Hz), twice per frame (121 times a
+  second). Build 20's pauses only stall the waveform. The simulation's off-harmonic measure
+  favoured 22, but Tighe's listening on the cabinet outranks it.
+- **Decision:** go back to sound-build-20's engine. The even-timing code stays in the history
+  (commit `d514f3e`, sound-builds 22 and 23); 22 and 23 are superseded.
+
+**sound-build-24, hybrid** (`VERSION` "sound-6", the sound-4 engine): Pac-Man's sounds with
+Ms. Pac-Man's frightened (record 7) and ghost-eaten (record 13) sounds, as asked for 23. The
+script's Pac-Man variant is again byte-identical to sound-build-20
+(`a17f421a…54b6`).
+
+**Validation of sound-build-24** (MAME 0.276, DX 1.0, 334 s; runtime observations):
+- commands and Baby Pac-Man's own sounds: all 353 windows identical to sound-build-17 on the same
+  1,003-command game; before the 102.6 s split, identical to today's original run apart from the
+  credit;
+- effects: no wrong frames against the model, except a frightened run restarted by a new `$16`;
+- unit tests OK (hash, records 7 and 13 only).
+
+U29 checksum (GQ-4x4) 00FF, CRC32 `AEDCEF30`. Not tested: Tighe's listening, and the cabinet.
