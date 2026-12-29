@@ -135,6 +135,12 @@ dx-2p-rom:
 dx-rc-rom:
 	python3 tools/graphics/build_eyes.py build --spec specs/graphics/dx_09.json
 
+dx-normal-rom:
+	python3 tools/graphics/build_eyes.py build --spec specs/graphics/dx_10.json
+
+dx-stealth-rom:
+	python3 tools/graphics/build_eyes.py build --spec specs/graphics/dx_11.json
+
 mame-validate-eyes-display:
 	python3 tools/mame/validate_eyes_display.py $(BUILD)
 

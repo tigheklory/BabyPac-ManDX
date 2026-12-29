@@ -441,5 +441,52 @@ class EyesDisplay(unittest.TestCase):
         self.assertTrue(differing <= allowed, sorted(f"{a:04X}" for a in differing - allowed))
         self.assertEqual(nine[0x87B3 - 0x8000], 0x7E)
 
+    def _dx_images(self, names):
+        import build_eyes
+        import build_ghost_artwork as artwork
+        images = {}
+        for name in names:
+            spec = json.loads((ROOT / "specs/graphics" / name).read_text())
+            original, changes, report, listing = build_eyes.declared(spec)
+            images[name] = (artwork.declared_image(spec, original, changes), report, listing)
+        return images
+
+    def test_normal_menu_build_changes_only_code_and_says_normal(self):
+        images = self._dx_images(("dx_09.json", "dx_10.json"))
+        nine, (ten, report, listing) = images["dx_09.json"][0], images["dx_10.json"]
+        end = max(int(images[n][1]["loader_and_table"]["end"].lstrip("$"), 16) for n in images)
+        allowed = {0x8000, 0xA000, 0xC000, 0xE000, 0x8690, 0x8691, 0x8692, 0x8693, 0x87B4, 0x87B5,
+                   0x82DE, 0x82DF, 0x82F2, 0x82F3, 0x935D, 0x935E, 0x889E, 0x889F, 0x86DA, 0x86DB, 0x9502, 0x9503, 0x93C9, 0x93CA, 0x9076, 0x9077,
+                   0x92D2, 0x92D3, 0x8837, 0x8838, 0x92B9, 0x92BA, 0x8716, 0x8717} | set(range(0xD176, end + 1))
+        differing = {0x8000 + i for i, (a, b) in enumerate(zip(nine, ten)) if a != b}
+        self.assertTrue(differing <= allowed, sorted(f"{a:04X}" for a in differing - allowed))
+        self.assertIn(b"\x06NORMAL", ten)
+        self.assertNotIn(b"\x03PRO", ten)
+
+    def test_stealth_build_adds_only_its_two_hooks_and_has_no_start_menu(self):
+        import re
+        images = self._dx_images(("dx_09.json", "dx_11.json"))
+        nine, (stealth, report, listing) = images["dx_09.json"][0], images["dx_11.json"]
+        end = max(int(images[n][1]["loader_and_table"]["end"].lstrip("$"), 16) for n in images)
+        jsrs = (0x8715, 0x92B8, 0x8836, 0x92D1, 0x9075, 0x93C8, 0x9501, 0x86D9, 0x889D, 0x87B3)
+        allowed = ({0x8000, 0xA000, 0xC000, 0xE000, 0x8690, 0x8691, 0x8692, 0x8693,
+                    0x82DE, 0x82DF, 0x82F2, 0x82F3, 0x935D, 0x935E}
+                   | {a + k for a in jsrs for k in (1, 2)}
+                   | set(range(0xA0F1, 0xA0F4)) | set(range(0x829E, 0x82A1)) | set(range(0xD176, end + 1)))
+        differing = {0x8000 + i for i, (a, b) in enumerate(zip(nine, stealth)) if a != b}
+        self.assertTrue(differing <= allowed, sorted(f"{a:04X}" for a in differing - allowed))
+
+        def at(label):
+            return int(re.search(rf"^([0-9A-F]{{4}}) .*:\d+(?: \[\d+\])?\s+{label}\s", listing, re.M).group(1), 16)
+
+        self.assertEqual(stealth[0x8690 - 0x8000:0x8692 - 0x8000], at("SGAME1").to_bytes(2, "big"))
+        self.assertEqual(stealth[0x8692 - 0x8000:0x8694 - 0x8000], at("SGAME2").to_bytes(2, "big"))
+        self.assertEqual(stealth[0xA0F1 - 0x8000:0xA0F4 - 0x8000], b"\xbd" + at("SJOY").to_bytes(2, "big"))
+        self.assertEqual(stealth[0x829E - 0x8000:0x82A1 - 0x8000], b"\xbd" + at("SCHECK").to_bytes(2, "big"))
+        code = at("SCODE") - 0x8000
+        self.assertEqual(stealth[code:code + 8], bytes([0x80, 0x80, 0x40, 0x40, 0x20, 0x10, 0x20, 0x10]))
+        self.assertIn(b"\x12PUSH RIGHT TO SAVE", stealth)
+        self.assertIsNone(re.search(r"\sMENU1\s", listing))  # the start-up menu is not in this build
+
 if __name__ == "__main__":
     unittest.main()

@@ -213,3 +213,9 @@ Appended 2026-12-22: test build `dx-font-build-01_2026-12-22_2329` = dx-build-14
 
 Appended 2026-12-23: Tighe cabinet-tested `dx-font-build-01` (U12) with `sound-build-27` (U29):
 "everything works great!"
+
+Appended 2026-12-29: two DX test builds, from dx-build-14. `dx-build-15_2026-12-29_1827` is the
+menu version with PRO renamed NORMAL. `dx-build-17_2026-12-29_1828` is the stealth version: no
+start-up menu; in attract, the joystick code Up Up Down Down Left Right Left Right opens the mode
+menu (PUSH RIGHT TO SAVE); NORMAL after power-on; the saved mode lasts until power-off (the
+Vidiot has no battery RAM). dx-build-16 is superseded. MAME checked; awaiting Tighe's tests.

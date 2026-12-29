@@ -478,3 +478,60 @@ and are unchanged. Not yet run on the cabinet.
 
 **Cabinet test (2026-12-23), physical observation:** Tighe ran `dx-font-build-01_2026-12-22_2329`
 (U12) with `sound-build-27_2026-12-22_2057` (U29) on his cabinet: "everything works great!"
+
+## NORMAL menu and stealth version (`dx-build-15_2026-12-29_1827`, `dx-build-17_2026-12-29_1828`)
+
+**Request (Tighe, 2026-12-29):** a "stealth" version: hold P1 and P2 Start in attract to open
+the mode menu (Easy, "Normal" (Was called Pro), Video Only), "the same screen we saw on start-up
+but also says 'Press Player 1 Start to Save'"; no menu when a game starts. "We still want to keep
+the menu version as well."
+
+**Hardware limits, and Tighe's choices (2026-12-29):**
+- Start and Coin do not reach the Vidiot (runtime observation, above), so the menu opens with a
+  joystick code in attract, **Up, Up, Down, Down, Left, Right, Left, Right**, and saves with
+  Right: **PUSH RIGHT TO SAVE**. Seeing Start would need an MPU ROM change.
+- The Vidiot has no battery-backed RAM, and its power-on RAM test clears the saved mode. The
+  stealth version is therefore **NORMAL after power-on**, and a saved mode lasts until the power
+  is switched off.
+- PRO is renamed NORMAL in **both** versions.
+
+**dx-build-15 (menu version):** dx-build-14 with `specs/graphics/difficulty_menu5.asm`: only the
+text PRO becomes NORMAL (spec `dx_10.json`, `make dx-normal-rom`).
+
+**dx-build-17 (stealth version):** `specs/graphics/stealth_menu.asm` replaces the menu (spec
+`dx_11.json`, `make dx-stealth-rom`):
+- `$8690`/`$8692` (commands `$F1`/`$F2`): DIFF is set from the saved mode, VFRESH is set, and
+  the game's own start runs, with no menu.
+- `$A0F1` (`STB $3F,U`, the interrupt's stick store): outside games, the code is followed there.
+  The attract loop can miss up to 17 frames while a screen draws (runtime observation,
+  dx-build-14, `$829E` read tap), so a quick tap would be lost if the main loop checked the stick.
+  A wrong press starts again; Up after Up, Up keeps the place; 2 seconds without a press start again.
+- `$829E` (`LDA $2B,U`, the attract path, reached only when no MPU command is waiting): the menu
+  opens there. It is the start-up menu's screen plus PUSH RIGHT TO SAVE (x 24-167, cell y 200,
+  color 6). The marker starts at the saved mode. Up and Down move it; Right saves and shows the
+  choice for 30 frames; 10 seconds without a move close it without saving. The picture is then
+  cleared, and attract starts again from its first screen.
+- RAM `$62EB-$62EF` (in the area found unused): code position, last stick, idle frames, open
+  flag, saved mode (DIFF + 1; 0 = never saved = NORMAL).
+- `dx-build-16_2026-12-29_1828` is superseded: after the menu closed, PUSH RIGHT TO SAVE stayed
+  under the attract screens (runtime observation), because they do not repaint that line.
+
+**Validation (MAME 0.276, runtime observations):**
+
+| Check | Result |
+|---|---|
+| Menu version | the start-up menu reads EASY / NORMAL / VIDEO ONLY; Up then the timeout started an Easy game |
+| Code in attract (8-frame presses) | the menu opened with the marker at NORMAL; Up then Right saved EASY; attract restarted cleanly from its first screen; the next one-player game started at once in Easy (DIFF 0), level 1 |
+| Fast taps (2 frames on, 2 off) with an extra Up | opened |
+| Wrong order (Right before Left) | did not open |
+| Two moves, then no Right | closed after 10 s without saving (saved mode still 0) |
+| Two coins during the menu, VIDEO ONLY saved | saved; the coins were handled after the menu (credit page shown) |
+| Two-player start after saving VIDEO ONLY | DIFF 2: four energizers, closed escapes |
+| Code during a game | ignored |
+| Eyes display validator, both builds | the same single failure as the release dx-build-14 (title Baby attract timing, accepted 2026-12-20); every other check passed. Video interrupt median 956 cycles in the stealth build (933 in dx-build-14), longest 9,084 (9,272) |
+| Unit tests | 145 OK; the new tests check that only the declared hooks and code changed |
+
+Free ROM space after the stealth version: 504 bytes (690 after the menu version).
+
+Not tested: Tighe's MAME and cabinet tests. Neither build has the Namco font
+(`dx-font-build-01` was made from dx-build-14).

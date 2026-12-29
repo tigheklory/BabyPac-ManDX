@@ -1358,3 +1358,11 @@ Append-only. Dates use America/New_York.
 - Pac-Man diagnostic: found Midway's assembly drawing (manual p.33) and marked 4K, 4L, 4N, 5E on
   it for Tighe (ignored `artifacts/pacman-diag/evidence/board_4K_marked.png`). Noted that a passed
   power-up RAM test would point past 4K toward the video read path (4D 74LS273); hypothesis only.
+- 2026-12-29: NORMAL menu and stealth version (Tighe's request). Found two hardware limits:
+  the Vidiot cannot see Start, and it has no battery RAM. Tighe chose a joystick code, PUSH
+  RIGHT TO SAVE, NORMAL at power-on, and NORMAL in both versions. Built `dx-build-15` (menu
+  version, NORMAL) and `dx-build-17` (stealth: code read at the interrupt's stick store `$A0F1`,
+  menu opened at the attract path `$829E`). `dx-build-16` is superseded (save line left on the
+  attract screens). MAME: code, save, timeout, coins during the menu, fast taps, wrong order,
+  two players and in-game code all as designed. Validator: only the release's accepted attract
+  timing failure. 145 tests OK. See `docs/design/DX_BUILDS.md`.
