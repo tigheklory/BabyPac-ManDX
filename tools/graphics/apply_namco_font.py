@@ -36,7 +36,7 @@ EXPERIMENTS = ROOT / "artifacts/semantic/experiments"
 HISTORY = ROOT / "BUILD_HISTORY.md"
 BASE = EXPERIMENTS / "dx-build-14_2026-12-20_1450"
 PREFIX = "dx-font-build-"
-NOTE = "DX build 14 with the Namco 8x8 font, vertically centred in the 8x16 text cells"
+NOTE = "{base} with the Namco 8x8 font, vertically centred in the 8x16 text cells"
 
 U12 = "891-06-u12.764"
 FONT = 0xF252 - 0xE000          # offset of the font table in U12
@@ -154,8 +154,9 @@ def build(puckman: Path, base: Path, parent: Path = EXPERIMENTS) -> dict:
     now = datetime.now().astimezone()
     for _, existing in sorted((p.name, p) for p in parent.glob(PREFIX + "*")):
         old = existing / "manifest.json"
-        if old.exists() and json.loads(old.read_text())["u12_sha256"] == sha256(rom):
-            return {"output_directory": str(existing), **json.loads(old.read_text()), "status": "unchanged"}
+        record = json.loads(old.read_text()) if old.exists() else {}
+        if record.get("u12_sha256") == sha256(rom) and record.get("base_build") == base.name:
+            return {"output_directory": str(existing), **record, "status": "unchanged"}
     output = next_build(parent, now)
     (output / "roms").mkdir(parents=True)
     (output / "mame-roms").mkdir()
@@ -169,7 +170,7 @@ def build(puckman: Path, base: Path, parent: Path = EXPERIMENTS) -> dict:
     result = {
         "build": output.name,
         "built_at": now.isoformat(timespec="seconds"),
-        "description": NOTE,
+        "description": NOTE.format(base=base.name.split("_")[0]),
         "base_build": base.name,
         "base_u12_sha256": sha256(original_u12),
         "u12_sha256": sha256(rom),
@@ -187,7 +188,7 @@ def build(puckman: Path, base: Path, parent: Path = EXPERIMENTS) -> dict:
     (output / "manifest.json").write_text(json.dumps(result, indent=2) + "\n")
     if parent == EXPERIMENTS:
         with HISTORY.open("a") as stream:
-            stream.write(f"| {now.strftime('%Y-%m-%d %H:%M')} | `{output.name}` | {NOTE} | "
+            stream.write(f"| {now.strftime('%Y-%m-%d %H:%M')} | `{output.name}` | {result['description']} | "
                          f"U12 `{result['u12_sha256']}` | `{result['mame_archive_sha256']}` | "
                          "none: the font is read from the user's Pac-Man ROM at build time |\n")
     return {"output_directory": str(output), **result}

@@ -1366,3 +1366,11 @@ Append-only. Dates use America/New_York.
   attract screens). MAME: code, save, timeout, coins during the menu, fast taps, wrong order,
   two players and in-game code all as designed. Validator: only the release's accepted attract
   timing failure. 145 tests OK. See `docs/design/DX_BUILDS.md`.
+- 2026-12-29: MAME test sets for Tighe: `dx-font-build-02` (dx-build-15 + Namco font) and
+  `dx-font-build-03` (dx-build-17 + Namco font), each with sound-build-27 and sound-build-26, in
+  ignored `test-sets-01_2026-12-29_1847/` (new `tools/mame/make_test_sets.py`, which checks every
+  input against its build's recorded hash). Fixed `apply_namco_font.py`: it reused an existing
+  font build whenever U12 matched, which would have handed back dx-build-14's set; it now also
+  requires the same base build, and its description names the base. MAME: all four sets show the
+  Namco font on the menu and run the chosen U29 (sound CPU ROM hashes match). The font U12 is
+  byte-identical to dx-font-build-01's.
