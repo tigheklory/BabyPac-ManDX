@@ -1409,3 +1409,7 @@ Append-only. Dates use America/New_York.
   156 tests OK. Not tagged, not pushed, not cabinet-tested.
 - 2026-12-30: Tighe accepted DX 1.1 (MAME) for release; tagged `v1.1` at the release commit plus
   this note. Not pushed (Tighe pushes). Not cabinet-tested.
+- 2026-12-30: Speed-mode research (`docs/design/SPEED_MODE_RESEARCH.md`). pacmanf/mspacmnf
+  differ from Pac-Man only in `pacfast.6f` (2 bytes); `$180B` makes Pac-Man skip the dot delay
+  and speed pattern. MAME: Pac-Man 2.000 px/frame in both fast sets (0.89-0.90 normal); the red
+  ghost is unchanged (0.92-0.94). No ghost boost.
