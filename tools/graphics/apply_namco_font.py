@@ -2,6 +2,10 @@
 """Namco 8x8 font in Baby Pac-Man's text, vertically centred (Tighe, 2026-12-22).
 
     python3 tools/graphics/apply_namco_font.py [PUCKMAN_ZIP] [--base BUILD_DIR]
+    python3 tools/graphics/apply_namco_font.py --sheet SHEET.png [--base BUILD_DIR]
+
+With --sheet the whole font table comes from an edited PNG font sheet
+(tools/graphics/font_sheet.py) and no Pac-Man ROM is read (Tighe, 2026-12-30).
 
 Tighe: "make a build using the namco font vertically centered". The Vidiot's only text
 routine, $8CEF, draws each character from the font table at $F252-$F4C1 in U12: 39 glyphs
@@ -31,12 +35,16 @@ import sys
 import zipfile
 import zlib
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import font_sheet  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 EXPERIMENTS = ROOT / "artifacts/semantic/experiments"
 HISTORY = ROOT / "BUILD_HISTORY.md"
 BASE = EXPERIMENTS / "dx-build-14_2026-12-20_1450"
 PREFIX = "dx-font-build-"
 NOTE = "{base} with the Namco 8x8 font, vertically centred in the 8x16 text cells"
+SHEET_NOTE = "{base} with the font from the sheet {sheet}"
 
 U12 = "891-06-u12.764"
 FONT = 0xF252 - 0xE000          # offset of the font table in U12
@@ -133,7 +141,7 @@ def next_build(parent: Path, now: datetime) -> Path:
     return parent / f"{PREFIX}{max([0] + numbers) + 1:02d}_{now.strftime('%Y-%m-%d_%H%M')}"
 
 
-def build(puckman: Path, base: Path, parent: Path = EXPERIMENTS) -> dict:
+def build(puckman: Path | None, base: Path, parent: Path = EXPERIMENTS, sheet: Path | None = None) -> dict:
     manifest = json.loads((ROOT / "patches" / base.name / "manifest.json").read_text())
     expected = {p["filename"]: p["patched_sha256"] for p in manifest["patched"]}
     base_zip = base / "mame-roms/babypac.zip"
@@ -143,9 +151,14 @@ def build(puckman: Path, base: Path, parent: Path = EXPERIMENTS) -> dict:
         if sha256(members[name]) != digest:
             raise FontError(f"{base_zip}: {name} is not {base.name}'s")
     original_u12 = members[U12]
-    tiles = tile_rom(puckman)
+    if sheet is not None:
+        tiles = None
+        table = font_sheet.encode(font_sheet.read_sheet(sheet))
+    else:
+        tiles = tile_rom(puckman)
+        table = font_table(tiles)
     rom = bytearray(original_u12)
-    rom[FONT:FONT + GLYPHS * 16] = font_table(tiles)
+    rom[FONT:FONT + GLYPHS * 16] = table
     balance(rom)
     members[U12] = bytes(rom)
     changed = [FONT + i for i in range(GLYPHS * 16) if rom[FONT + i] != original_u12[FONT + i]]
@@ -170,19 +183,21 @@ def build(puckman: Path, base: Path, parent: Path = EXPERIMENTS) -> dict:
     result = {
         "build": output.name,
         "built_at": now.isoformat(timespec="seconds"),
-        "description": NOTE.format(base=base.name.split("_")[0]),
+        "description": (SHEET_NOTE.format(base=base.name.split("_")[0], sheet=sheet.name) if sheet is not None
+                        else NOTE.format(base=base.name.split("_")[0])),
         "base_build": base.name,
         "base_u12_sha256": sha256(original_u12),
         "u12_sha256": sha256(rom),
         "u12_crc32": f"{zlib.crc32(bytes(rom)):08x}",
         "u12_bytes_changed": len(changed),
         "u12_sum16": f"{sum(rom) & 0xFFFF:04X}",
-        "input_tiles_sha256": sha256(tiles),
-        "namco_glyphs_sha256": TILES_SHA256,
+        **({"font_sheet": sheet.name, "font_sheet_sha256": sha256(sheet.read_bytes())} if sheet is not None
+           else {"input_tiles_sha256": sha256(tiles), "namco_glyphs_sha256": TILES_SHA256}),
         "mame_archive_sha256": sha256(archive.read_bytes()),
         "other_files": "unchanged from the base build",
-        "font": {"table": "$F252-$F4C1", "rows": f"{TOP}-{TOP + 6}", "columns": "0-6",
-                 "authored": {"&": AMPERSAND, ".": PERIOD}},
+        "font": ({"table": "$F252-$F4C1", "source": "font sheet, all 39 cells"} if sheet is not None else
+                 {"table": "$F252-$F4C1", "rows": f"{TOP}-{TOP + 6}", "columns": "0-6",
+                  "authored": {"&": AMPERSAND, ".": PERIOD}}),
         "status": "created",
     }
     (output / "manifest.json").write_text(json.dumps(result, indent=2) + "\n")
@@ -190,7 +205,8 @@ def build(puckman: Path, base: Path, parent: Path = EXPERIMENTS) -> dict:
         with HISTORY.open("a") as stream:
             stream.write(f"| {now.strftime('%Y-%m-%d %H:%M')} | `{output.name}` | {result['description']} | "
                          f"U12 `{result['u12_sha256']}` | `{result['mame_archive_sha256']}` | "
-                         "none: the font is read from the user's Pac-Man ROM at build time |\n")
+                         + (f"none yet: the font is from `{sheet.name}` |\n" if sheet is not None else
+                            "none: the font is read from the user's Pac-Man ROM at build time |\n"))
     return {"output_directory": str(output), **result}
 
 
@@ -198,10 +214,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("puckman", nargs="?", type=Path, default=ROOT / "roms/puckman.zip")
     parser.add_argument("--base", type=Path, default=BASE)
+    parser.add_argument("--sheet", type=Path, help="build from this PNG font sheet instead of a Pac-Man ROM")
     args = parser.parse_args()
     try:
-        result = build(args.puckman, args.base.resolve())
-    except (FontError, OSError, KeyError, zipfile.BadZipFile) as error:
+        result = build(args.puckman, args.base.resolve(), sheet=args.sheet)
+    except (FontError, font_sheet.SheetError, OSError, KeyError, zipfile.BadZipFile) as error:
         parser.exit(2, f"font error: {error}\n")
     print(json.dumps(result, indent=2))
     print(f'\nPlay:\nmame babypac -rompath "{result["output_directory"]}/mame-roms" -window -skip_gameinfo')

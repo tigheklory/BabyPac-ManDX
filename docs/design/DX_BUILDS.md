@@ -575,3 +575,33 @@ next interrupt captures the table, as at a game's first interrupt. `eyes_rotate2
 
 Not tested: a Pacscalator reached by real play, the return from the pinball to the maze after
 it, and Tighe's MAME and cabinet tests. The bug is also in DX 1.0 (dx-build-14).
+
+## Font sheet (PNG source for the text font)
+
+**Prompt 0365 (Tighe, 2026-12-30):** a clarification that the ordinary 8×8 uppercase alphabet and
+numerals in Pac-Man (the "Atari font", first known in Kee Games' Quiz Show, 1976) are a typeface,
+which US law excludes from copyright (verified fact: 37 CFR § 202.1(e), "Typeface as typeface").
+The Namco font section above treated the glyphs as proprietary Namco artwork ("a patch would
+contain Namco's glyphs"); under US law that was wrong. Other jurisdictions may differ.
+
+**Request (Tighe, 2026-12-30):** "give me a file of the font exported from Pac-Man so I can edit
+it ... We will use my PNG file as the source going forward so we don't need the ROMs for the
+fonts. The only thing we would need the pac-man and ms-pac-man roms is for the sound ROM."
+
+**Tool:** `tools/graphics/font_sheet.py`
+- `export BUILD_DIR_OR_U12 SHEET.png [--preview ZOOM.png]` writes U12's whole font table
+  (`$F252-$F4C1`, 39 cells) as a 118×69 PNG: each cell upright, 8 wide × 16 tall, one pixel per
+  screen pixel, 13 per row (0-9; A-M; N-Z; blank & .) inside a 1-pixel grey (128,128,128) border.
+  Ink is pure white, paper pure black; any other colour inside a cell is refused.
+- `check SHEET.png` reads a sheet and reports problems.
+- `apply_namco_font.py --sheet SHEET.png [--base BUILD_DIR]` builds from the sheet, all 39 cells,
+  and reads no Pac-Man ROM.
+
+**Checks:** the sheet exported from `dx-font-build-01` (the cabinet's U12), built back with
+`--sheet` on dx-build-14 into a scratch folder, gave the same U12 SHA-256 (`b3a43e9f…99f4`) and
+the same MAME archive SHA-256. Unit tests: 151 OK (new `tests/test_font_sheet.py` uses random
+data only).
+
+**Pending:** Tighe's edited sheet (the `&` and other characters). When it comes back it is
+committed under `specs/graphics/` as the font source, and the font builds and test sets are made
+from it. The exported sheet stays in ignored `artifacts/font-sheets/` until then.

@@ -1389,3 +1389,12 @@ Append-only. Dates use America/New_York.
   `dx-build-19` (stealth); font builds 04/05; `test-sets-02`. A forced Pacscalator (test-only
   `$602C` bit 4 after 300 frames of maze play) showed the bug in dx-build-14 and Baby riding
   down in 18 and 19. Validator: only the release's accepted attract timing failure. 146 tests OK.
+- 2026-12-30: Prompt 0365 (Tighe): typeface clarification. Acknowledged that the ordinary 8×8
+  alphabet/numeral bitmaps are a typeface (37 CFR § 202.1(e), read on copyright.gov; the 1988/1992
+  Copyright Office decisions and Compendium § 313.3(D) could not be read here, as the PDFs are
+  scans). Corrected the earlier description of the font as proprietary Namco artwork. No changes.
+- 2026-12-30: Font sheet. Tighe will edit the font as a PNG and use it as the source; Pac-Man ROMs
+  are then needed only for sound. New `tools/graphics/font_sheet.py` (export/check) and
+  `apply_namco_font.py --sheet`. Exported `artifacts/font-sheets/dx_font_from_font-build-01.png`
+  (ignored) from the cabinet's U12; building it back gives the identical U12 and MAME archive.
+  151 tests OK. Waiting for Tighe's edited sheet.
