@@ -1374,3 +1374,12 @@ Append-only. Dates use America/New_York.
   requires the same base build, and its description names the base. MAME: all four sets show the
   Namco font on the menu and run the chosen U29 (sound CPU ROM hashes match). The font U12 is
   byte-identical to dx-font-build-01's.
+- 2026-12-29: Tighe found a bug (MAME, dx-build-14 and later): on the Pacscalator screen a ghost
+  rides down instead of Baby, and an eyes sprite moves along the top; directional-eyes-build-01
+  is correct. Disassembly conclusion: the Pacscalator is `$96A4` (called from `$90F3` when
+  `$602C` bit 4 is set). Its animation writes sprite 0 through `$A016` -> `$BC66` (the hooked
+  sprite-table writer), then writes the next byte straight to the VDP. Hypothesis, not yet
+  confirmed: the eyes shadow/display step from the later eyes builds takes over sprites 0-13
+  there. The autonomous player (bpdx0026) did not reach the screen in 40,000 frames on either
+  build, so, as Tighe asked, a trace script for his own play was written instead
+  (`tools/mame/pacscalator_trace.lua`).
