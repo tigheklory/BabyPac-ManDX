@@ -1430,3 +1430,4 @@ Append-only. Dates use America/New_York.
   Stealth = dx-font-build-10) with RELEASE_NOTES.txt; new `Releases/RELEASE_NOTES.md`; README,
   patches/README and top README now 1.2. 1.1 zip unchanged. 161 tests OK. Tagged `v1.2`; not
   pushed; not cabinet-tested.
+- 2026-12-30: Correction to the DX 1.2 release entry above: the test count was 163 OK, not 161.
