@@ -147,6 +147,10 @@ dx-normal-fix-rom:
 dx-stealth-fix-rom:
 	python3 tools/graphics/build_eyes.py build --spec specs/graphics/dx_13.json
 
+dx-settings-rom:
+	python3 tools/graphics/font_sheet.py extra-asm specs/graphics/dx_font.png specs/graphics/font_extra_glyphs.asm
+	python3 tools/graphics/build_eyes.py build --spec specs/graphics/dx_14.json
+
 mame-validate-eyes-display:
 	python3 tools/mame/validate_eyes_display.py $(BUILD)
 

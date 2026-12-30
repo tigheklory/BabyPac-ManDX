@@ -507,5 +507,48 @@ class EyesDisplay(unittest.TestCase):
             self.assertEqual(new[0x911A - 0x8000:0x911D - 0x8000], b"\xbd" + at.to_bytes(2, "big"))
             self.assertEqual(old[0x911A - 0x8000:0x911D - 0x8000], bytes.fromhex("bd96a4"))
 
+    def test_settings_build_changes_only_its_hooks_and_code(self):
+        import re
+        images = self._dx_images(("dx_13.json", "dx_14.json"))
+        old, (new, report, listing) = images["dx_13.json"][0], images["dx_14.json"]
+        end = max(int(images[n][1]["loader_and_table"]["end"].lstrip("$"), 16) for n in images)
+        spec = json.loads((ROOT / "specs/graphics/dx_14.json").read_text())
+        pointers = set()
+        for hook in spec["hooks"]:
+            at = int(hook["address"], 16)
+            pointers |= set(range(at, at + len(hook["original_hex"]) // 2))
+        allowed = {0x8000, 0xA000, 0xC000, 0xE000} | pointers | set(range(0xD176, end + 1))
+        differing = {0x8000 + i for i, (a, b) in enumerate(zip(old, new)) if a != b}
+        self.assertTrue(differing <= allowed, sorted(f"{a:04X}" for a in differing - allowed))
+        self.assertFalse(any(0xE000 <= a < 0x10000 and a != 0xE000 for a in differing), "U12 unchanged but its checksum")
+
+        def label(name):
+            return int(re.search(rf"^([0-9A-F]{{4}}) .*:\d+(?: \[\d+\])?\s+{name}\s", listing, re.M).group(1), 16)
+        self.assertEqual(new[0x8D57 - 0x8000], 0x61)                       # CMPB #$61
+        self.assertEqual(new[0x8D5B - 0x8000], 0x5D)                       # LDB #$5D kept: above $61 is '.'
+        self.assertEqual(new[0x8D65 - 0x8000:0x8D68 - 0x8000], b"\xbd" + label("FXSEL").to_bytes(2, "big"))
+        self.assertEqual(new[0xA6A4 - 0x8000:0xA6A7 - 0x8000], b"\x7e" + label("SGATE").to_bytes(2, "big"))
+        self.assertEqual(new[0xAA81 - 0x8000:0xAA84 - 0x8000], b"\xbd" + label("SFRAME").to_bytes(2, "big"))
+        # the extra glyphs in the ROM are the sheet's cells 39-42
+        sys.path.insert(0, str(ROOT / "tools/graphics"))
+        import font_sheet
+        cells = font_sheet.read_sheet(ROOT / "specs/graphics/dx_font.png")
+        at = label("FXTAB") - 0x8000
+        self.assertEqual(new[at:at + 64], font_sheet.encode(cells)[39 * 16:])
+        text = new
+        self.assertIn(b"\x13BABY PAC\x61MAN DX 1\x5d2", text)
+        for word in (b"\x05FRUIT", b"\x0fVIDEO ONLY MODE", b"\x05SPEED", b"\x09EXIT MENU", b"\x09ENERGIZER"):
+            self.assertIn(word, text)
+        self.assertNotIn(b"SELECT DIFFICULTY", text)
+
+    def test_generated_extra_glyph_source_matches_the_sheet(self):
+        sys.path.insert(0, str(ROOT / "tools/graphics"))
+        import font_sheet
+        import hashlib
+        sheet = ROOT / "specs/graphics/dx_font.png"
+        want = font_sheet.extra_asm(font_sheet.read_sheet(sheet), sheet.name, hashlib.sha256(sheet.read_bytes()).hexdigest())
+        self.assertEqual((ROOT / "specs/graphics/font_extra_glyphs.asm").read_text(), want,
+                         "run: python3 tools/graphics/font_sheet.py extra-asm specs/graphics/dx_font.png specs/graphics/font_extra_glyphs.asm")
+
 if __name__ == "__main__":
     unittest.main()

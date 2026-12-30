@@ -155,7 +155,7 @@ def build(puckman: Path | None, base: Path, parent: Path = EXPERIMENTS, sheet: P
     original_u12 = members[U12]
     if sheet is not None:
         tiles = None
-        table = font_sheet.encode(font_sheet.read_sheet(sheet))
+        table = font_sheet.encode(font_sheet.read_sheet(sheet))[:GLYPHS * 16]   # U12's 39; the extra 4 are code
     else:
         tiles = tile_rom(puckman)
         table = font_table(tiles)
@@ -197,7 +197,7 @@ def build(puckman: Path | None, base: Path, parent: Path = EXPERIMENTS, sheet: P
            else {"input_tiles_sha256": sha256(tiles), "namco_glyphs_sha256": TILES_SHA256}),
         "mame_archive_sha256": sha256(archive.read_bytes()),
         "other_files": "unchanged from the base build",
-        "font": ({"table": "$F252-$F4C1", "source": "font sheet, all 39 cells"} if sheet is not None else
+        "font": ({"table": "$F252-$F4C1", "source": "font sheet, its first 39 cells"} if sheet is not None else
                  {"table": "$F252-$F4C1", "rows": f"{TOP}-{TOP + 6}", "columns": "0-6",
                   "authored": {"&": AMPERSAND, ".": PERIOD}}),
         "status": "created",

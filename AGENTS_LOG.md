@@ -1413,3 +1413,11 @@ Append-only. Dates use America/New_York.
   differ from Pac-Man only in `pacfast.6f` (2 bytes); `$180B` makes Pac-Man skip the dot delay
   and speed pattern. MAME: Pac-Man 2.000 px/frame in both fast sets (0.89-0.90 normal); the red
   ghost is unchanged (0.92-0.94). No ghost boost.
+- 2026-12-30: DX 1.2 stealth version, `dx-build-21_2026-12-30_1236` (spec `dx_14.json`), font build
+  `dx-font-build-10_2026-12-30_1237`, test sets `test-sets-04_2026-12-30_1241`. Settings menu
+  (FRUIT, VIDEO ONLY MODE, SPEED, EXIT MENU; cyan names, yellow `< >` choice, gray other; exit only
+  by EXIT MENU), FAST speed (Baby 2 px per frame, ghosts unchanged), font characters `< > / -`
+  (sheet cells 39-42, drafts; generated `font_extra_glyphs.asm`). dx-build-20 superseded (menu moved
+  U, which the interrupt uses; menu hung). MAME: menu, settings, game start, FAST (2 steps per
+  moving frame, dots eaten), FRUIT both ways, interrupt longest 11,421/14,915 in FAST, validator
+  only the accepted failure. 158 tests OK. Noted: earlier test runs used Tighe's ~/.mame nvram.

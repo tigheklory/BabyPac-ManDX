@@ -644,3 +644,57 @@ MAME 0.276, both versions (runtime observation): boot, attract with the new font
 
 **Not done:** Tighe's review; MAME play of the release sets; the cabinet. The README no longer says
 the release was played on a real cabinet (1.0's did); add it back after the cabinet test. No tag.
+
+## DX 1.2 stealth version: settings menu, FAST, extra characters (`dx-build-21_2026-12-30_1236`)
+
+**Request (Tighe, 2026-12-30):** in the stealth version, a settings menu: "Baby Pac-Man DX 1.2
+Settings ... Fruits Normal / Energizer, Video Only Mode On / Off, Speed Normal / Fast, Exit Menu ...
+It also allows fruit behavior to be changes on the video only mode. The Speed should match the
+speed mod that pac-man and ms pac-man have." Then, from mock-ups 01 and 02
+(`artifacts/mockups/`): gray for the unselected value; "add the following characters if space is
+availiable < > / -. The < and > can wrap around the selected option"; "The menu should only exit
+using the 'Exit Menu' option"; "I like the cyan" (setting names). Left/Right sets a value was
+proposed and not objected to. The menu version is unchanged.
+
+**Design** (spec `specs/graphics/dx_14.json`, `make dx-settings-rom`; base: the 1.1 stealth spec
+`dx_13.json`):
+- `settings_menu.asm` replaces `stealth_menu.asm`. The same joystick code opens it. Up/Down move
+  the marker over FRUIT, VIDEO ONLY MODE, SPEED and EXIT MENU; on a setting, Left sets the left
+  value and Right the right one, at once; on EXIT MENU, Left or Right leaves. No timeout. The
+  chosen value is yellow inside `< >`, the other gray; names cyan; heading and instructions red.
+  Settings `SFRUIT $62F1`, `SVO $62F2`, `SSPEED $62F3` (0 = NORMAL / OFF / NORMAL after power-on;
+  RAM `$62F1-$62FA` used, in the area found unused). A game starts with DIFF 2 if VIDEO ONLY MODE
+  is ON, else DIFF 1.
+- `fruit_fright2.asm`: the fruit frightens when `SFRUIT` is 1, in either mode (was: DIFF 0).
+- `speed_fast.asm` + `eyes_returning2.asm` (FAST): see `docs/design/SPEED_MODE_RESEARCH.md`.
+  Disassembly conclusion, confirmed in MAME on the original ROMs: Baby's step is gated at `$A6A4`
+  (steps unless the frame count `$6002` ends in 0, or always while `$6008`'s low bits are set by an
+  energizer), moves 1 pixel, and every path of it ends at `$AA81`, where the ghosts' part begins.
+  FAST, during a game: the gate always steps (`SGATE`), and the first arrival at `$AA81` (DX's
+  `JSR EFRAME`, now `JSR SFRAME`) runs the step once more from `$A696`. Baby: 2 pixels per frame;
+  the ghosts' part still runs once per frame.
+- `font_extra.asm` + generated `font_extra_glyphs.asm`: character codes `$5E-$61` are `< > / -`
+  (the clamp at `$8D57` is `$61`; codes above `$61` are still the period), read by `FXSEL` from
+  `FXTAB` in the free area because Baby's sprite shapes follow the font table. The 4 glyphs are
+  cells 39-42 of `specs/graphics/dx_font.png` (drafts, for Tighe to redraw); `font_sheet.py
+  extra-asm` writes the source and a unit test checks that it matches the sheet. U12 is unchanged
+  from 1.1.
+- `dx-build-20_2026-12-30_1235` is superseded: its menu moved register U, which the video interrupt
+  uses as its `$6000` pointer (`STB $3F,U` at `$A0F1`), so the frame count stopped and the menu
+  hung (runtime observation). dx-build-21 keeps U at `$6000`.
+
+Free ROM after it: 42 bytes.
+
+**Checks (MAME 0.276, runtime observations; RAM pokes are test-only):**
+
+| Check | Result |
+|---|---|
+| Menu (code in attract) | as mock-up 02, with the new `< > / -`; Right on FRUIT, VIDEO ONLY MODE and SPEED set ENERGIZER, ON, FAST and redrew `< >`; the menu stayed open for a minute; Right on EXIT MENU left; the next one-player game started at once with DIFF 2 in the maze |
+| FAST (`SSPEED` set during the game, auto-player, 6,000 frames) | Baby made 2 steps on 1,338 maze frames (1 on 45; 0 when stopped); 1.38 px/frame against 0.78 in NORMAL; red ghost 0.51 against 0.58 px/frame (different games); dots eaten cleanly along Baby's path (screenshots) |
+| FRUIT (`SFRUIT` set during the game, fruit check, 30,000 frames) | ENERGIZER: the fruit eaten frightened the ghosts (right time, blue); NORMAL: it did not. One fruit eaten in each run |
+| Font | the 39 cells in U12 are 1.1's (U12 SHA-256 `7854fb5e…`); "CREDIT 8" and the attract text as in 1.1 |
+| Eyes display validator | the same single failure as releases 1.0 and 1.1 (title Baby attract timing, accepted); video interrupt median 958, longest 10,395 of 14,915 cycles (dx-build-19: 956, 9,084) |
+| Interrupt length, auto-player 20,000 frames (`bpdx0032_timing.lua`) | NORMAL: median 999, longest 9,015 cycles; FAST: median 999, longest 11,421 of 14,915; no missed interrupt in maze play (the frame count `$6002` rose by 1 every frame: 8,163 and 8,421 frames) |
+| Unit tests | 158 OK |
+
+Not tested: Tighe's MAME and cabinet tests; FAST beyond level 1 (the auto-player stayed on level 1); the menu left open for longer than a minute. MAME test sets: `test-sets-04_2026-12-30_1241/` (dx-font-build-10 with sound-builds 27 and 26). Test runs now use a scratch `-nvram_directory`; before that, this session's runs used Tighe's `~/.mame/nvram/babypac` (credits and high scores).
