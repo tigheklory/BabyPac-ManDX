@@ -1424,3 +1424,9 @@ Append-only. Dates use America/New_York.
 - 2026-12-30: Tighe accepted the DX 1.2 stealth version after MAME testing ("everything looks
   perfect!! I accept all the changes"): dx-font-build-10 (dx-build-21 + font sheet), including the
   draft `< > / -` glyphs. Not packaged as a release; not cabinet-tested.
+- 2026-12-30: DX 1.2 release, as Tighe asked ("add the releases of 1.1 and 1.2 ... notes for the
+  code to enter the menu and that we have swtiched to the updated font"). Patches for
+  dx-font-build-10; `Releases/BabyPacManDX-v1.2.zip` (`665cb76e86c4…`; Menu = 1.1's dx-font-build-07,
+  Stealth = dx-font-build-10) with RELEASE_NOTES.txt; new `Releases/RELEASE_NOTES.md`; README,
+  patches/README and top README now 1.2. 1.1 zip unchanged. 161 tests OK. Tagged `v1.2`; not
+  pushed; not cabinet-tested.

@@ -698,3 +698,20 @@ Free ROM after it: 42 bytes.
 | Unit tests | 158 OK |
 
 Not tested: Tighe's MAME and cabinet tests; FAST beyond level 1 (the auto-player stayed on level 1); the menu left open for longer than a minute. MAME test sets: `test-sets-04_2026-12-30_1241/` (dx-font-build-10 with sound-builds 27 and 26). Test runs now use a scratch `-nvram_directory`; before that, this session's runs used Tighe's `~/.mame/nvram/babypac` (credits and high scores).
+
+## DX 1.2 release
+
+**Request (Tighe, 2026-12-30):** "I want to add the releases of 1.1 and 1.2. Please add notes for
+the code to enter the menu and that we have swtiched to the updated font for the builds."
+
+- `Releases/BabyPacManDX-v1.2.zip` (SHA-256 `665cb76e86c4…`): `patches/menu/` = `dx-font-build-07` (the same
+  as DX 1.1's Menu version), `patches/stealth/` = `dx-font-build-10_2026-12-30_1237` (patches
+  written by `make_patches.py`, verified to reproduce the build). README.txt, CHECKSUMS.txt and the
+  new RELEASE_NOTES.txt. Two runs gave the same zip.
+- `Releases/RELEASE_NOTES.md` (new): 1.2, 1.1 and 1.0, with the joystick code to open the Stealth
+  menu (1.1 mode menu, 1.2 settings menu) and the switch to the updated font in 1.1 and 1.2.
+- `Releases/README.md` is now 1.2's (the code, the settings, the font note, the CRC32s);
+  `patches/README.md` and `README.md` point at 1.2. `BabyPacManDX-v1.1.zip` is unchanged (its
+  own README and CHECKSUMS inside); `Releases/CHECKSUMS.txt` is now 1.2's.
+- `tools/release/make_release_zip.py` makes 1.2; 1.0 and 1.1 were made at tags `v1.0` and `v1.1`.
+- Tag `v1.2`. Not cabinet-tested.

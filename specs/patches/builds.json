@@ -322,6 +322,11 @@
       "id": "dx-build-21_2026-12-30_1236",
       "built": "2026-12-30 12:36",
       "description": "DX build: 1.2 stealth version (settings menu, FAST speed, < > / - characters)"
+    },
+    {
+      "id": "dx-font-build-10_2026-12-30_1237",
+      "built": "2026-12-30 12:37",
+      "description": "DX font build: dx-build-21 (1.2 stealth version: settings menu FRUIT / VIDEO ONLY MODE / SPEED, FAST, < > / - characters) with Tighe's font sheet specs/graphics/dx_font.png"
     }
   ]
 }

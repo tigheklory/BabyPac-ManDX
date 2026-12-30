@@ -238,3 +238,7 @@ Appended 2026-12-30: Tighe tested the DX 1.2 stealth version in MAME (`dx-font-b
 accepted all the changes: "everything looks perfect!! I accept all the changes". Settings menu,
 FAST speed, characters `< > / -` (draft glyphs, accepted as drawn). Not yet packaged as a release;
 not cabinet-tested.
+
+Appended 2026-12-30: DX 1.2 released (tag `v1.2`): `Releases/BabyPacManDX-v1.2.zip`, Menu version
+`dx-font-build-07_2026-12-30_1007` (as 1.1), Stealth version `dx-font-build-10_2026-12-30_1237`
+(settings menu). Release notes for 1.0-1.2: `Releases/RELEASE_NOTES.md`. Not cabinet-tested.

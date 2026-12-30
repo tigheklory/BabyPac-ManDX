@@ -1,8 +1,9 @@
 # Baby Pac-Man DX
 
-> **Want to play it?** Baby Pac-Man DX 1.1 is released, in a Menu version and a Stealth version.
-> Go to the [Releases](Releases/) folder and download `BabyPacManDX-v1.1.zip`. It has the patches,
-> simple instructions and checksums.
+> **Want to play it?** Baby Pac-Man DX 1.2 is released, in a Menu version and a Stealth version
+> (with a settings menu: FRUIT, VIDEO ONLY MODE, SPEED). Go to the [Releases](Releases/) folder
+> and download `BabyPacManDX-v1.2.zip`. It has the patches, simple instructions and checksums.
+> What changed in each release: [Releases/RELEASE_NOTES.md](Releases/RELEASE_NOTES.md).
 >
 > **New: Baby Pac-Man DX Sound 1.1**, a new sound ROM (U29) with Pac-Man's sounds, or a Pac-Man
 > and Ms. Pac-Man hybrid, for DX or the original game. Download `BabyPacManDX-Sound-v1.1.zip`

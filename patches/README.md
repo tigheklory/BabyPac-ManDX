@@ -6,18 +6,20 @@
 
 ## Which patch to use
 
-**For the current release, Baby Pac-Man DX 1.1, use one of these folders:**
+**For the current release, Baby Pac-Man DX 1.2, use one of these folders:**
 
 > ## `dx-font-build-07_2026-12-30_1007`: Menu version
-> ## `dx-font-build-08_2026-12-30_1007`: Stealth version
+> ## `dx-font-build-10_2026-12-30_1237`: Stealth version
 
-The two versions are described in [Releases/README.md](../Releases/README.md). DX 1.0 was
+The two versions are described in [Releases/README.md](../Releases/README.md); every release in
+[Releases/RELEASE_NOTES.md](../Releases/RELEASE_NOTES.md). DX 1.1 was `dx-font-build-07…`
+(Menu) and `dx-font-build-08_2026-12-30_1007` (Stealth); DX 1.0 was
 `dx-build-14_2026-12-20_1450`. Ignore every other folder here. They are older test builds, kept only as a record.
 In particular, **`directional-eyes-build-16` is not newer**. Despite its higher number, it's an
 earlier stage that the DX builds were based on. Build numbers only count within their own name
 (`dx-build-…`, `directional-eyes-build-…`, and so on).
 
-DX 1.1 changes **4 chips** on the video
+DX 1.2 changes **4 chips** on the video
 board (the "Vidiot"): **U9, U10, U11 and U12**. The other chips stay as they are: the pinball
 board's U2 and U6, and the sound chip U29.
 
@@ -29,7 +31,7 @@ that your originals are the right ones before it writes anything.
 | What | Where to get it |
 |---|---|
 | **Your original Baby Pac-Man ROMs, set 1.** Either MAME's `babypac.zip` or the seven chip files. Set 2 (`babypac2`) will not work. | Read them from your own chips, or use your own MAME set. |
-| **This project's files** | [Download v1.1 as a ZIP](https://github.com/tigheklory/BabyPac-ManDX/archive/refs/tags/v1.1.zip), then unzip it. |
+| **This project's files** | [Download v1.2 as a ZIP](https://github.com/tigheklory/BabyPac-ManDX/archive/refs/tags/v1.2.zip), then unzip it. |
 | **Python 3** (free; version 3.8 or newer) | Windows and Mac: [python.org/downloads](https://www.python.org/downloads/). Linux: usually already installed. |
 
 Nothing else is needed to make the files.
@@ -66,7 +68,7 @@ the tool creates. It must not exist yet.
 **Windows:**
 
 ```bat
-py patches\apply_patch.py dx-font-build-07_2026-12-30_1007 C:\roms\babypac.zip C:\BabyPacDX-1.1
+py patches\apply_patch.py dx-font-build-07_2026-12-30_1007 C:\roms\babypac.zip C:\BabyPacDX-1.2
 ```
 
 If `py` isn't found, type `python` instead.
@@ -74,10 +76,10 @@ If `py` isn't found, type `python` instead.
 **Mac or Linux:**
 
 ```sh
-python3 patches/apply_patch.py dx-font-build-07_2026-12-30_1007 ~/roms/babypac.zip ~/BabyPacDX-1.1
+python3 patches/apply_patch.py dx-font-build-07_2026-12-30_1007 ~/roms/babypac.zip ~/BabyPacDX-1.2
 ```
 
-That makes the Menu version. For the Stealth version, use `dx-font-build-08_2026-12-30_1007`
+That makes the Menu version. For the Stealth version, use `dx-font-build-10_2026-12-30_1237`
 instead.
 
 Instead of a zip file, you can give a folder that holds the seven original chip files.
@@ -108,10 +110,10 @@ The new folder holds:
 Use `-rompath` so MAME uses the new set, not your original one:
 
 ```sh
-mame babypac -rompath "C:\BabyPacDX-1.1"
+mame babypac -rompath "C:\BabyPacDX-1.2"
 ```
 
-On Mac or Linux, give your own folder, such as `~/BabyPacDX-1.1`.
+On Mac or Linux, give your own folder, such as `~/BabyPacDX-1.2`.
 
 MAME will warn that the checksums are wrong. That's expected for a modified set. Continue past
 the warning.
@@ -147,13 +149,13 @@ the warning.
 
 ## Checking the files yourself (optional)
 
-After programming, check each file's SHA-256 against this table. These are the DX 1.1 results:
+After programming, check each file's SHA-256 against this table. These are the DX 1.2 results:
 
 | Chip | Menu version SHA-256 | Stealth version SHA-256 |
 |---|---|---|
-| U9 `891-16-u09.764` | `6e88577a8677e4f9e0a93b669a69812716da061d5ad968ad95b3bca07408394d` | `2759425dcb32d7932f3b1d2d39a2572e3a7bf21291ff3b044669a6c8a0a80ff8` |
-| U10 `891-11-u10.764` | `5c84c4e6f1492977ace6346e02934376c16d9d43ba64c8df58ab7c3e3c64a461` | `4d200f79e33a7bbd620ec9ca740b5ca0dd78f175192310ca4b520a3815e92019` |
-| U11 `891-05-u11.764` | `bd39e22ec5b9f61976666496bfb3db74c691e30a390444b220850dd9e877f896` | `ba20801ab82ecc873a282b220d1b5bff61bf58cbddc7ef9b8e0f355f4020be4e` |
+| U9 `891-16-u09.764` | `6e88577a8677e4f9e0a93b669a69812716da061d5ad968ad95b3bca07408394d` | `182b7859cf24b430f04f1d0b44b2e91fc30987c4fca842eb6cb789a7cf4505be` |
+| U10 `891-11-u10.764` | `5c84c4e6f1492977ace6346e02934376c16d9d43ba64c8df58ab7c3e3c64a461` | `31d34d016b9c2ec43c757cdc51ec12b365b8ac6bf770d89a7ececef9b39f03c7` |
+| U11 `891-05-u11.764` | `bd39e22ec5b9f61976666496bfb3db74c691e30a390444b220850dd9e877f896` | `6489e2cac82edbdbc6a4505dbd4c618bbe9872ed58791857a7ad81d121425646` |
 | U12 `891-06-u12.764` | `7854fb5e6e12a8fd306f3b0423ac97631f360a0eff225ad7f7f506d4eb8782b0` | `7854fb5e6e12a8fd306f3b0423ac97631f360a0eff225ad7f7f506d4eb8782b0` |
 
 To print a file's SHA-256:

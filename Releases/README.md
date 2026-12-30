@@ -1,4 +1,4 @@
-# Baby Pac-Man DX 1.1
+# Baby Pac-Man DX 1.2
 
 Baby Pac-Man DX is a free upgrade for Bally's Baby Pac-Man. It replaces the 4 game chips on the
 video board (the "Vidiot") and keeps everything else in the machine original.
@@ -6,24 +6,41 @@ video board (the "Vidiot") and keeps everything else in the machine original.
 **Sound upgrade:** a separate, optional new sound ROM (U29) with Pac-Man's (or Ms. Pac-Man's)
 sounds, for DX or the original game: see [SOUND_README.md](SOUND_README.md).
 
-There are two versions of DX 1.1; choose one:
+There are two versions of DX 1.2; choose one:
 
-| Version | How EASY, NORMAL or VIDEO ONLY is chosen |
+| Version | How the game is set up |
 |---|---|
-| **Menu** | After Start, a menu asks at every game. |
-| **Stealth** | No menu at Start. The owner opens the menu with a joystick code in attract mode and saves a mode for every game. |
+| **Menu** | After Start, a menu asks at every game: EASY, NORMAL or VIDEO ONLY. Unchanged from DX 1.1. |
+| **Stealth** | No menu at Start. The owner opens a **settings menu** with a joystick code in attract mode: FRUIT, VIDEO ONLY MODE and SPEED. |
 
-New in 1.1:
-- **two versions**, Menu and Stealth (see "Choosing a mode" below);
+**Code to open the Stealth settings menu:** in attract mode (no game being played), push the
+joystick **Up, Up, Down, Down, Left, Right, Left, Right**.
+
+**Font:** both versions use the updated arcade-style font, in the style of Pac-Man's, for all the
+game's text (with a redrawn `&`).
+
+New in 1.2 (Stealth version):
+- a **settings menu**, "BABY PAC-MAN DX 1.2 SETTINGS", with three settings, each changed on its
+  own: **FRUIT** (NORMAL or ENERGIZER), **VIDEO ONLY MODE** (OFF or ON) and **SPEED** (NORMAL or
+  FAST). The fruit can now frighten the ghosts in VIDEO ONLY mode too;
+- **FAST speed**, like the Pac-Man and Ms. Pac-Man speed-up: Baby moves twice as fast; the ghosts
+  keep their normal speed;
+- the font has four new characters, `< > / -`, used on the settings menu.
+
+New in 1.1 (both versions):
+- **two versions**, Menu and Stealth;
 - PRO is now called **NORMAL**;
-- an **arcade-style font**, in the style of Pac-Man's, for all the game's text;
+- the arcade-style font;
 - **Pacscalator fix:** when Baby rides the Pacscalator from the maze back to the playfield, Baby
   is shown riding it again. In DX 1.0 a ghost was shown instead.
+
+All releases: see [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 Still in DX:
 - the ghosts look where they are going;
 - a new title screen and a ghost names screen;
-- EASY mode: eating the fruit frightens the ghosts, as an energizer does;
+- EASY mode (Menu version) or FRUIT ENERGIZER (Stealth version): eating the fruit frightens the
+  ghosts, as an energizer does;
 - VIDEO ONLY mode: the escape doors stay closed, all four energizers are lit on every maze, and
   the fruit changes each level;
 - the level number is shown at the top right;
@@ -31,7 +48,7 @@ Still in DX:
 
 ## Download
 
-**[BabyPacManDX-v1.1.zip](BabyPacManDX-v1.1.zip)**: on the next page, click the download button
+**[BabyPacManDX-v1.2.zip](BabyPacManDX-v1.2.zip)**: on the next page, click the download button
 (the arrow at the top right).
 
 Inside the zip:
@@ -45,26 +62,31 @@ DX ROMs.
 
 ## Choosing a mode
 
+**Menu version.** After you press Start, the menu shows EASY, NORMAL and VIDEO ONLY, with Baby
+on NORMAL. Push the joystick up or down to move Baby, then push right to start in that mode. If
+you do nothing, the game starts after 10 seconds in the mode Baby is on.
+
 - **EASY:** eating the fruit frightens the ghosts, as an energizer does.
 - **NORMAL:** the fruit only scores points, as in the original game (called PRO in DX 1.0).
 - **VIDEO ONLY:** for playing just the video part. The escape doors stay closed, so Baby never
   goes to the pinball.
 
-**Menu version.** After you press Start, the menu shows EASY, NORMAL and VIDEO ONLY, with Baby
-on NORMAL. Push the joystick up or down to move Baby, then push right to start in that mode. If
-you do nothing, the game starts after 10 seconds in the mode Baby is on.
-
-**Stealth version.** Games start at once, in the saved mode.
+**Stealth version.** Games start at once, with the saved settings.
 1. In attract mode (no game being played), push the joystick **Up, Up, Down, Down, Left, Right,
    Left, Right**. Let it go back to the middle after each push. If you stop for 2 seconds, start
    the code again.
-2. The mode menu opens, with **PUSH RIGHT TO SAVE** at the bottom. Push up or down to choose a
-   mode, then push **right** to save it.
-3. If you don't push right within 10 seconds of your last move, the menu closes and nothing is
-   saved.
+2. The settings menu opens. Push **up or down** to move Baby to a setting. Push **left or right**
+   to choose its value; the chosen value is shown in yellow between `< >`. It takes effect at once.
+3. To leave, move Baby to **EXIT MENU** and push left or right. The menu stays open until you do.
 
-The saved mode lasts **until the machine is switched off**. At power-on it is always NORMAL. (The
-video board has no memory that keeps a setting through power-off.)
+| Setting | Values |
+|---|---|
+| FRUIT | NORMAL: the fruit only scores points. ENERGIZER: eating the fruit frightens the ghosts. |
+| VIDEO ONLY MODE | OFF: the normal game. ON: the escape doors stay closed, so Baby never goes to the pinball; all four energizers on every maze. |
+| SPEED | NORMAL: Baby's normal speed. FAST: Baby moves twice as fast (2 pixels every frame), like the Pac-Man speed-up; the ghosts keep their normal speed. |
+
+The settings last **until the machine is switched off**. At power-on they are always NORMAL,
+OFF, NORMAL. (The video board has no memory that keeps a setting through power-off.)
 
 ## What you need
 
@@ -111,16 +133,17 @@ Leave Rom Patcher JS's other options as they are.
 ## Step 3: check the results (recommended)
 
 Load each finished file into Rom Patcher JS as the ROM file. Its CRC32 should match the
-"Finished" column for your version below. If all four match, your files are exactly DX 1.1.
+"Finished" column for your version below. If all four match, your files are exactly DX 1.2.
 
 | Chip | File | Original CRC32 | Finished CRC32, Menu | Finished CRC32, Stealth |
 |---|---|---|---|---|
-| U9 | `891-16-u09.764` | `781e90e9` | `a9800762` | `7a9eb781` |
-| U10 | `891-11-u10.764` | `28f4df8b` | `8eb966e0` | `1412fd1e` |
-| U11 | `891-05-u11.764` | `0a5967a4` | `9c8f395e` | `81021d30` |
+| U9 | `891-16-u09.764` | `781e90e9` | `a9800762` | `ea9e1d3c` |
+| U10 | `891-11-u10.764` | `28f4df8b` | `8eb966e0` | `2ae75ac5` |
+| U11 | `891-05-u11.764` | `0a5967a4` | `9c8f395e` | `4d7070d7` |
 | U12 | `891-06-u12.764` | `58cfe542` | `cca8d133` | `cca8d133` |
 
-The finished U12 is the same in both versions.
+The finished U12 is the same in both versions, and the same as in DX 1.1. The Menu version's
+files are the same as DX 1.1's.
 
 The MD5, SHA-1 and SHA-256 checksums for every file are in `CHECKSUMS.txt`.
 
@@ -149,7 +172,10 @@ message.
 5. **Replace all four together, from the same version.** The chips work only as a set: mixing DX
    chips with original chips, or Menu chips with Stealth chips, won't work.
 
-**Upgrading from DX 1.0:** all four chips change, so program all four again.
+**Upgrading:**
+- from DX 1.0: all four chips change, so program all four again;
+- from DX 1.1 Stealth to 1.2 Stealth: U9, U10 and U11 change; U12 stays the same;
+- DX 1.1 Menu is the same as DX 1.2 Menu: nothing to change.
 
 ## Problems
 
@@ -159,7 +185,7 @@ message.
   file, from your version's folder. Then patch the original again, not an already-patched file.
 - **MAME runs the old game:** your original `babypac.zip` is being found first. Use `-rompath`
   pointing at the DX folder, as in the MAME steps above.
-- **The stealth menu doesn't open:** it opens only in attract mode, not during a game. Push each
+- **The Stealth settings menu doesn't open:** it opens only in attract mode, not during a game. Push each
   direction firmly and let the joystick return to the middle between pushes.
 
 You can also make the files with the Python tool in this project; see

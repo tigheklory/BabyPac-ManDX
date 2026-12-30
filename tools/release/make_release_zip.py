@@ -3,8 +3,8 @@
 
     python3 tools/release/make_release_zip.py ORIGINAL_BABYPAC_ZIP
 
-The zip holds README.txt (Releases/README.md without its download section), CHECKSUMS.txt
-and, for each version, its four BPS patches in patches/<version>/. No ROM data goes into it. The original set is read only to
+The zip holds README.txt (Releases/README.md without its download section), CHECKSUMS.txt,
+RELEASE_NOTES.txt (Releases/RELEASE_NOTES.md) and, for each version, its four BPS patches in patches/<version>/. No ROM data goes into it. The original set is read only to
 check it against the manifest and to compute the checksums of the originals and of the
 finished files; every patched result must match the manifest's SHA-256. The zip is written
 reproducibly: fixed dates and file order.
@@ -25,14 +25,15 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "patches"))
 from apply_patch import bps_apply  # noqa: E402
 
-VERSION = "1.1"
-# DX 1.0 (dx-build-14_2026-12-20_1450, one version) was made with this script at tag v1.0.
+VERSION = "1.2"
+# DX 1.0 (dx-build-14_2026-12-20_1450, one version) was made with this script at tag v1.0, and
+# DX 1.1 (menu dx-font-build-07, stealth dx-font-build-08) at tag v1.1.
 VERSIONS = {  # zip folder -> (build, name in CHECKSUMS.txt)
-    "menu": ("dx-font-build-07_2026-12-30_1007", "Menu version"),
-    "stealth": ("dx-font-build-08_2026-12-30_1007", "Stealth version"),
+    "menu": ("dx-font-build-07_2026-12-30_1007", "Menu version (the same as DX 1.1)"),
+    "stealth": ("dx-font-build-10_2026-12-30_1237", "Stealth version"),
 }
 NAME = f"BabyPacManDX-v{VERSION}"
-DATE = (2026, 12, 30, 0, 0, 0)
+DATE = (2026, 12, 30, 12, 0, 0)
 RELEASES = ROOT / "Releases"
 
 
@@ -112,9 +113,14 @@ def main() -> int:
     readme = re.sub(r"\n## Download\n.*?(?=\n## )", "\n", readme_md, flags=re.S)
     readme = readme.replace("[patches/README.md](../patches/README.md)",
                             "patches/README.md in the project on GitHub")
+    readme = readme.replace("[RELEASE_NOTES.md](RELEASE_NOTES.md)", "RELEASE_NOTES.txt")
+    notes = (RELEASES / "RELEASE_NOTES.md").read_text()
+    notes = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", notes)  # links -> their text
+    notes = notes.replace("README.md", "README.txt")
 
     entries = [("README.txt", readme.replace("\n", "\r\n").encode()),
-               ("CHECKSUMS.txt", checksums.replace("\n", "\r\n").encode())]
+               ("CHECKSUMS.txt", checksums.replace("\n", "\r\n").encode()),
+               ("RELEASE_NOTES.txt", notes.replace("\n", "\r\n").encode())]
     for key, (_, patches, _) in loaded.items():
         entries += [(f"patches/{key}/{name}", data) for name, data in patches.items()]
     target = RELEASES / f"{NAME}.zip"
