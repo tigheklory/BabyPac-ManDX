@@ -1383,3 +1383,9 @@ Append-only. Dates use America/New_York.
   there. The autonomous player (bpdx0026) did not reach the screen in 40,000 frames on either
   build, so, as Tighe asked, a trace script for his own play was written instead
   (`tools/mame/pacscalator_trace.lua`).
+- 2026-12-29: Pacscalator fix. Tighe chose a fix without a trace. The escape sequence's
+  `JSR $96A4` at `$911A` now runs with the eyes display step standing aside (SPAUSE, new
+  `eyes_rotate2.asm` + `pacscalator_fix.asm`). Builds: `dx-build-18` (menu, NORMAL) and
+  `dx-build-19` (stealth); font builds 04/05; `test-sets-02`. A forced Pacscalator (test-only
+  `$602C` bit 4 after 300 frames of maze play) showed the bug in dx-build-14 and Baby riding
+  down in 18 and 19. Validator: only the release's accepted attract timing failure. 146 tests OK.

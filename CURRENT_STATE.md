@@ -219,3 +219,8 @@ menu version with PRO renamed NORMAL. `dx-build-17_2026-12-29_1828` is the steal
 start-up menu; in attract, the joystick code Up Up Down Down Left Right Left Right opens the mode
 menu (PUSH RIGHT TO SAVE); NORMAL after power-on; the saved mode lasts until power-off (the
 Vidiot has no battery RAM). dx-build-16 is superseded. MAME checked; awaiting Tighe's tests.
+
+Appended 2026-12-29: Pacscalator bug (a ghost rode down instead of Baby; in DX 1.0 too) fixed in
+`dx-build-18_2026-12-29_1911` (menu version, NORMAL) and `dx-build-19_2026-12-29_1911` (stealth
+version). They supersede dx-builds 15 and 17 for testing. With the Namco font and Sound 1.1:
+`test-sets-02_2026-12-29_1918/`. MAME checked with a forced Pacscalator; awaiting Tighe's tests.

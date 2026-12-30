@@ -535,3 +535,43 @@ Free ROM space after the stealth version: 504 bytes (690 after the menu version)
 
 Not tested: Tighe's MAME and cabinet tests. Neither build has the Namco font
 (`dx-font-build-01` was made from dx-build-14).
+
+## Pacscalator fix (`dx-build-18_2026-12-29_1911`, `dx-build-19_2026-12-29_1911`)
+
+**Report (Tighe, 2026-12-29, MAME):** on the Pacscalator screen a ghost rides down instead of
+Baby, and an eyes sprite moves along the top. Seen in the DX 1.0 set (dx-build-14) and in the
+new test sets; `directional-eyes-build-01` is correct.
+
+**Cause (disassembly conclusion, then runtime observation):** the escape sequence `$90F3` parks
+the sprites (`$85F6`) and calls the Pacscalator at `$911A` (`JSR $96A4`). The Pacscalator
+moves Baby in sprite 0: the Y through WRITE (`$A016` -> `$BC66`), the X, pattern and color
+straight to the VDP port. During a game the eyes display step (from the directional-eyes
+builds) keeps sprites 0-13 in its shadow, takes direct writes only for sprites 4-8, and rebuilds
+the table every frame. So sprite 0 kept ghost 0's pattern and color, with its eyes. Reproduced in
+MAME by setting `$602C` bit 4 (test-only, from the test script) after 300 frames of maze play
+under the automatic player: dx-build-14 shows a frightened ghost riding down.
+
+**Fix:** `specs/graphics/pacscalator_fix.asm` hooks `$911A`. Before the Pacscalator it sets
+SPAUSE (`$62F0`) and waits until the display step has handed the table back (FLAG `$6260`
+cleared, the same path as after a game). It runs the Pacscalator as the original game does,
+parks the sprites again (`$85F6`, which the sequence calls next anyway), and clears SPAUSE. The
+next interrupt captures the table, as at a game's first interrupt. `eyes_rotate2.asm` is
+`eyes_rotate.asm` with that one SPAUSE test in the display step; the release's
+`eyes_rotate.asm` is unchanged.
+
+- `dx-build-18` = dx-build-15 (menu version, NORMAL) + fix (spec `dx_12.json`, `make dx-normal-fix-rom`).
+- `dx-build-19` = dx-build-17 (stealth version) + fix (spec `dx_13.json`, `make dx-stealth-fix-rom`).
+- Font builds: `dx-font-build-04` (from 18), `dx-font-build-05` (from 19). MAME test sets with
+  sound-build-27 and sound-build-26: `test-sets-02_2026-12-29_1918/`.
+
+**Validation (MAME 0.276, runtime observations):**
+
+| Check | Result |
+|---|---|
+| Forced Pacscalator, dx-build-14 | a ghost rides down (the bug) |
+| Forced Pacscalator, dx-builds 18 and 19 | Baby rides down; SPAUSE set for the Pacscalator (about 110 frames), then the display step resumes; the pinball screen follows as before |
+| Eyes display validator, both | the same single failure as the release (title Baby attract timing, accepted); video interrupt median and maximum equal to dx-builds 15 and 17 |
+| Unit tests | 146 OK; the new test checks that only `$911A`, moved hook pointers and code changed |
+
+Not tested: a Pacscalator reached by real play, the return from the pinball to the maze after
+it, and Tighe's MAME and cabinet tests. The bug is also in DX 1.0 (dx-build-14).

@@ -141,6 +141,12 @@ dx-normal-rom:
 dx-stealth-rom:
 	python3 tools/graphics/build_eyes.py build --spec specs/graphics/dx_11.json
 
+dx-normal-fix-rom:
+	python3 tools/graphics/build_eyes.py build --spec specs/graphics/dx_12.json
+
+dx-stealth-fix-rom:
+	python3 tools/graphics/build_eyes.py build --spec specs/graphics/dx_13.json
+
 mame-validate-eyes-display:
 	python3 tools/mame/validate_eyes_display.py $(BUILD)
 

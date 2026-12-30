@@ -488,5 +488,24 @@ class EyesDisplay(unittest.TestCase):
         self.assertIn(b"\x12PUSH RIGHT TO SAVE", stealth)
         self.assertIsNone(re.search(r"\sMENU1\s", listing))  # the start-up menu is not in this build
 
+    def test_pacscalator_fix_adds_only_its_hook_and_code(self):
+        import re
+        for before, after in (("dx_10.json", "dx_12.json"), ("dx_11.json", "dx_13.json")):
+            images = self._dx_images((before, after))
+            old, (new, report, listing) = images[before][0], images[after]
+            end = max(int(images[n][1]["loader_and_table"]["end"].lstrip("$"), 16) for n in images)
+            # every hook pointing into the code area may move; the fix adds only $911A
+            pointers = set()
+            spec = json.loads((ROOT / "specs/graphics" / after).read_text())
+            for hook in spec["hooks"]:
+                at = int(hook["address"], 16)
+                pointers |= set(range(at, at + len(hook["original_hex"]) // 2))
+            allowed = {0x8000, 0xA000, 0xC000, 0xE000} | pointers | set(range(0xD176, end + 1))
+            differing = {0x8000 + i for i, (a, b) in enumerate(zip(old, new)) if a != b}
+            self.assertTrue(differing <= allowed, (after, sorted(f"{a:04X}" for a in differing - allowed)))
+            at = int(re.search(r"^([0-9A-F]{4}) .*:\d+(?: \[\d+\])?\s+SCALW\s", listing, re.M).group(1), 16)
+            self.assertEqual(new[0x911A - 0x8000:0x911D - 0x8000], b"\xbd" + at.to_bytes(2, "big"))
+            self.assertEqual(old[0x911A - 0x8000:0x911D - 0x8000], bytes.fromhex("bd96a4"))
+
 if __name__ == "__main__":
     unittest.main()
