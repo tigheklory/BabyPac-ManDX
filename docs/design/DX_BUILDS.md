@@ -620,3 +620,27 @@ Compared with the cabinet's dx-font-build-01 U12, only `$F4A4`, `$F4A5`, `$F4AC`
 cell `$F4A2-$F4B1`) and the compensation byte `$E000` differ; the chip sums to `$FF`. MAME test sets
 with sound-builds 27 and 26: ignored `test-sets-03_2026-12-30_1007/`. Not tested: the new `&` on
 screen in MAME, and on the cabinet.
+
+## DX 1.1 release candidate (for Tighe's review)
+
+**Request (Tighe, 2026-12-30):** "I want it added [the font patches]. I want this all packaged for
+a 1.1 release for my review."
+
+**Contents:** two versions in one zip, `Releases/BabyPacManDX-v1.1.zip` (SHA-256 `ee7d0b276ced…`).
+- `patches/menu/`: `dx-font-build-07_2026-12-30_1007` (dx-build-18: menu with EASY, NORMAL, VIDEO
+  ONLY; Pacscalator fix; Tighe's font).
+- `patches/stealth/`: `dx-font-build-08_2026-12-30_1007` (dx-build-19: stealth menu by joystick
+  code; Pacscalator fix; Tighe's font).
+- Patches written by `tools/patches/make_patches.py` into `patches/dx-font-build-07…/` and `…08…/`;
+  each was applied to the original set and reproduced its build exactly.
+- `tools/release/make_release_zip.py` now makes 1.1 (1.0 was made at tag `v1.0`). It checks every
+  patch and result against the manifests and the README's CRC32s. Two runs gave the same zip.
+- `Releases/README.md` (end-user instructions) rewritten for 1.1; `patches/README.md` and
+  `README.md` point at 1.1. `Releases/CHECKSUMS.txt` is now 1.1's (1.0's is in its zip).
+
+**Checks:** the zip's patches applied to the original set reproduce both builds byte for byte.
+MAME 0.276, both versions (runtime observation): boot, attract with the new font, the new `&` in
+"ADVANCE FRUITS & TUNNEL". 156 tests OK.
+
+**Not done:** Tighe's review; MAME play of the release sets; the cabinet. The README no longer says
+the release was played on a real cabinet (1.0's did); add it back after the cabinet test. No tag.

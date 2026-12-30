@@ -1402,3 +1402,8 @@ Append-only. Dates use America/New_York.
   font builder's default source. Built `dx-font-build-06/07/08` on dx-builds 14/18/19 (one U12,
   `7854fb5e…`; differs from the cabinet's font U12 only in the `&` cell and `$E000`) and
   `test-sets-03_2026-12-30_1007` with sound-builds 27/26. 152 tests OK. Not checked on screen.
+- 2026-12-30: DX 1.1 release candidate for Tighe's review. Patches for dx-font-build-07 (menu) and
+  -08 (stealth), verified to reproduce the builds. `Releases/BabyPacManDX-v1.1.zip` (`ee7d0b276ced…`)
+  with `patches/menu/` and `patches/stealth/`, a 1.1 `Releases/README.md`, and updated
+  `patches/README.md` and `README.md`. MAME: both versions boot and show the new font and `&`.
+  156 tests OK. Not tagged, not pushed, not cabinet-tested.

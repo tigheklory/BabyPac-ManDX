@@ -26,7 +26,6 @@ class ReleaseZipTests(unittest.TestCase):
 
     def test_checksums_list_every_manifest_hash(self):
         text = self.package.read("BabyPacManDX-v1.0/CHECKSUMS.txt").decode()
-        self.assertEqual(text.replace("\r\n", "\n"), (ROOT / "Releases/CHECKSUMS.txt").read_text())
         for item in self.manifest["original_set"]:
             self.assertIn(item["sha256"], text)
         for item in self.manifest["patched"]:
@@ -36,6 +35,56 @@ class ReleaseZipTests(unittest.TestCase):
     def test_sha256_file_matches_the_zip(self):
         recorded = (ROOT / "Releases/BabyPacManDX-v1.0.zip.sha256").read_text().split()[0]
         self.assertEqual(recorded, hashlib.sha256(ZIP.read_bytes()).hexdigest())
+
+
+class Release11Tests(unittest.TestCase):
+    """DX 1.1: two versions, each in its own patches/ folder (Releases/README.md)."""
+    VERSIONS = {"menu": "dx-font-build-07_2026-12-30_1007", "stealth": "dx-font-build-08_2026-12-30_1007"}
+    ZIP = ROOT / "Releases/BabyPacManDX-v1.1.zip"
+
+    def setUp(self):
+        self.package = zipfile.ZipFile(self.ZIP)
+        self.addCleanup(self.package.close)
+        self.manifests = {v: json.loads((ROOT / "patches" / b / "manifest.json").read_text())
+                          for v, b in self.VERSIONS.items()}
+
+    def test_holds_only_text_and_both_versions_patches(self):
+        expected = ["BabyPacManDX-v1.1/README.txt", "BabyPacManDX-v1.1/CHECKSUMS.txt"]
+        for version, manifest in self.manifests.items():
+            self.assertEqual(sorted(i["socket"] for i in manifest["patched"]),
+                             ["Vidiot U10", "Vidiot U11", "Vidiot U12", "Vidiot U9"])
+            for item in manifest["patched"]:
+                name = f"BabyPacManDX-v1.1/patches/{version}/{item['patch']}"
+                expected.append(name)
+                data = self.package.read(name)
+                self.assertEqual(data, (ROOT / "patches" / self.VERSIONS[version] / item["patch"]).read_bytes())
+                self.assertEqual(data[:4], b"BPS1")
+        self.assertEqual(sorted(self.package.namelist()), sorted(expected))
+
+    def test_checksums_list_every_manifest_hash(self):
+        text = self.package.read("BabyPacManDX-v1.1/CHECKSUMS.txt").decode()
+        self.assertEqual(text.replace("\r\n", "\n"), (ROOT / "Releases/CHECKSUMS.txt").read_text())
+        for manifest in self.manifests.values():
+            for item in manifest["original_set"]:
+                self.assertIn(item["sha256"], text)
+            for item in manifest["patched"]:
+                for key in ("original_sha256", "patch_sha256", "patched_sha256"):
+                    self.assertIn(item[key], text)
+
+    def test_readme_and_patches_readme_show_the_finished_hashes(self):
+        readme = self.package.read("BabyPacManDX-v1.1/README.txt").decode()
+        self.assertTrue(readme.startswith("# Baby Pac-Man DX 1.1"))
+        self.assertNotIn("## Download", readme)
+        patches_readme = (ROOT / "patches/README.md").read_text()
+        for build in self.VERSIONS.values():
+            self.assertIn(build, patches_readme)
+        for manifest in self.manifests.values():
+            for item in manifest["patched"]:
+                self.assertIn(item["patched_sha256"], patches_readme)
+
+    def test_sha256_file_matches_the_zip(self):
+        recorded = (ROOT / "Releases/BabyPacManDX-v1.1.zip.sha256").read_text().split()[0]
+        self.assertEqual(recorded, hashlib.sha256(self.ZIP.read_bytes()).hexdigest())
 
 
 if __name__ == "__main__":

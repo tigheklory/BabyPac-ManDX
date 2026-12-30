@@ -6,16 +6,18 @@
 
 ## Which patch to use
 
-**For the current release, Baby Pac-Man DX 1.0, use this folder:**
+**For the current release, Baby Pac-Man DX 1.1, use one of these folders:**
 
-> ## `dx-build-14_2026-12-20_1450`
+> ## `dx-font-build-07_2026-12-30_1007`: Menu version
+> ## `dx-font-build-08_2026-12-30_1007`: Stealth version
 
-Ignore every other folder here. They are older test builds, kept only as a record.
+The two versions are described in [Releases/README.md](../Releases/README.md). DX 1.0 was
+`dx-build-14_2026-12-20_1450`. Ignore every other folder here. They are older test builds, kept only as a record.
 In particular, **`directional-eyes-build-16` is not newer**. Despite its higher number, it's an
 earlier stage that the DX builds were based on. Build numbers only count within their own name
 (`dx-build-…`, `directional-eyes-build-…`, and so on).
 
-DX 1.0 has been played on a real Baby Pac-Man cabinet. It changes **4 chips** on the video
+DX 1.1 changes **4 chips** on the video
 board (the "Vidiot"): **U9, U10, U11 and U12**. The other chips stay as they are: the pinball
 board's U2 and U6, and the sound chip U29.
 
@@ -27,7 +29,7 @@ that your originals are the right ones before it writes anything.
 | What | Where to get it |
 |---|---|
 | **Your original Baby Pac-Man ROMs, set 1.** Either MAME's `babypac.zip` or the seven chip files. Set 2 (`babypac2`) will not work. | Read them from your own chips, or use your own MAME set. |
-| **This project's files** | [Download v1.0 as a ZIP](https://github.com/tigheklory/BabyPac-ManDX/archive/refs/tags/v1.0.zip), then unzip it. |
+| **This project's files** | [Download v1.1 as a ZIP](https://github.com/tigheklory/BabyPac-ManDX/archive/refs/tags/v1.1.zip), then unzip it. |
 | **Python 3** (free; version 3.8 or newer) | Windows and Mac: [python.org/downloads](https://www.python.org/downloads/). Linux: usually already installed. |
 
 Nothing else is needed to make the files.
@@ -64,7 +66,7 @@ the tool creates. It must not exist yet.
 **Windows:**
 
 ```bat
-py patches\apply_patch.py dx-build-14_2026-12-20_1450 C:\roms\babypac.zip C:\BabyPacDX-1.0
+py patches\apply_patch.py dx-font-build-07_2026-12-30_1007 C:\roms\babypac.zip C:\BabyPacDX-1.1
 ```
 
 If `py` isn't found, type `python` instead.
@@ -72,8 +74,11 @@ If `py` isn't found, type `python` instead.
 **Mac or Linux:**
 
 ```sh
-python3 patches/apply_patch.py dx-build-14_2026-12-20_1450 ~/roms/babypac.zip ~/BabyPacDX-1.0
+python3 patches/apply_patch.py dx-font-build-07_2026-12-30_1007 ~/roms/babypac.zip ~/BabyPacDX-1.1
 ```
+
+That makes the Menu version. For the Stealth version, use `dx-font-build-08_2026-12-30_1007`
+instead.
 
 Instead of a zip file, you can give a folder that holds the seven original chip files.
 
@@ -82,7 +87,7 @@ Instead of a zip file, you can give a folder that holds the seven original chip 
 If it worked, it prints:
 
 ```
-Built dx-build-14_2026-12-20_1450 in ...
+Built dx-font-build-07_2026-12-30_1007 in ...
 Replace these EPROMs on the Vidiot board:
   Vidiot U9 891-16-u09.764  ...
   Vidiot U10 891-11-u10.764  ...
@@ -103,10 +108,10 @@ The new folder holds:
 Use `-rompath` so MAME uses the new set, not your original one:
 
 ```sh
-mame babypac -rompath "C:\BabyPacDX-1.0"
+mame babypac -rompath "C:\BabyPacDX-1.1"
 ```
 
-On Mac or Linux, give your own folder, such as `~/BabyPacDX-1.0`.
+On Mac or Linux, give your own folder, such as `~/BabyPacDX-1.1`.
 
 MAME will warn that the checksums are wrong. That's expected for a modified set. Continue past
 the warning.
@@ -131,7 +136,7 @@ the warning.
 
 ### EPROM programmer software
 
-- **GQ-4x4 (used for the cabinet-tested chips):**
+- **GQ-4x4:**
   - Software: GQUSBprg, from [mcumall.com](https://www.mcumall.com/). It runs on Windows.
   - Device setting: choose the exact maker and part number printed on your chip.
   - Load the file, Write, then Verify.
@@ -142,14 +147,14 @@ the warning.
 
 ## Checking the files yourself (optional)
 
-After programming, check each file's SHA-256 against this table. These are the DX 1.0 results:
+After programming, check each file's SHA-256 against this table. These are the DX 1.1 results:
 
-| Chip | SHA-256 |
-|---|---|
-| U9 `891-16-u09.764` | `795876f43f7514db142c836b4bd76ab9b2596ea555ff9c76799a18074dd0a1da` |
-| U10 `891-11-u10.764` | `ca3bbb395f824d9df0aa3c6def329b8f3e53ab772f43d08661b0666f2eade776` |
-| U11 `891-05-u11.764` | `63e6635a9c81b3084960f26a872a64fd65d0ff93431c29435cf0e1beefcfa3a1` |
-| U12 `891-06-u12.764` | `2a931a8002c1b977adb7b63d01f40b3f6ffe121cfdab547e3f15061bd8678c6e` |
+| Chip | Menu version SHA-256 | Stealth version SHA-256 |
+|---|---|---|
+| U9 `891-16-u09.764` | `6e88577a8677e4f9e0a93b669a69812716da061d5ad968ad95b3bca07408394d` | `2759425dcb32d7932f3b1d2d39a2572e3a7bf21291ff3b044669a6c8a0a80ff8` |
+| U10 `891-11-u10.764` | `5c84c4e6f1492977ace6346e02934376c16d9d43ba64c8df58ab7c3e3c64a461` | `4d200f79e33a7bbd620ec9ca740b5ca0dd78f175192310ca4b520a3815e92019` |
+| U11 `891-05-u11.764` | `bd39e22ec5b9f61976666496bfb3db74c691e30a390444b220850dd9e877f896` | `ba20801ab82ecc873a282b220d1b5bff61bf58cbddc7ef9b8e0f355f4020be4e` |
+| U12 `891-06-u12.764` | `7854fb5e6e12a8fd306f3b0423ac97631f360a0eff225ad7f7f506d4eb8782b0` | `7854fb5e6e12a8fd306f3b0423ac97631f360a0eff225ad7f7f506d4eb8782b0` |
 
 To print a file's SHA-256:
 - **Windows:** `certutil -hashfile file SHA256`

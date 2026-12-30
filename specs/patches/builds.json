@@ -302,6 +302,16 @@
       "id": "dx-build-19_2026-12-29_1911",
       "built": "2026-12-29 19:11",
       "description": "DX build: stealth version, Pacscalator fix"
+    },
+    {
+      "id": "dx-font-build-07_2026-12-30_1007",
+      "built": "2026-12-30 10:07",
+      "description": "DX font build: dx-build-18 (menu version: EASY, NORMAL, VIDEO ONLY; Pacscalator fix) with Tighe's font sheet specs/graphics/dx_font.png"
+    },
+    {
+      "id": "dx-font-build-08_2026-12-30_1007",
+      "built": "2026-12-30 10:07",
+      "description": "DX font build: dx-build-19 (stealth version: menu by joystick code in attract; Pacscalator fix) with Tighe's font sheet specs/graphics/dx_font.png"
     }
   ]
 }

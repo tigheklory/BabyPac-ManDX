@@ -1,16 +1,29 @@
-# Baby Pac-Man DX 1.0
+# Baby Pac-Man DX 1.1
 
 Baby Pac-Man DX is a free upgrade for Bally's Baby Pac-Man. It replaces the 4 game chips on the
-video board (the "Vidiot") and keeps everything else in the machine original. It has been played
-on a real Baby Pac-Man cabinet.
+video board (the "Vidiot") and keeps everything else in the machine original.
 
 **Sound upgrade:** a separate, optional new sound ROM (U29) with Pac-Man's (or Ms. Pac-Man's)
 sounds, for DX or the original game: see [SOUND_README.md](SOUND_README.md).
 
-New in DX:
+There are two versions of DX 1.1; choose one:
+
+| Version | How EASY, NORMAL or VIDEO ONLY is chosen |
+|---|---|
+| **Menu** | After Start, a menu asks at every game. |
+| **Stealth** | No menu at Start. The owner opens the menu with a joystick code in attract mode and saves a mode for every game. |
+
+New in 1.1:
+- **two versions**, Menu and Stealth (see "Choosing a mode" below);
+- PRO is now called **NORMAL**;
+- an **arcade-style font**, in the style of Pac-Man's, for all the game's text;
+- **Pacscalator fix:** when Baby rides the Pacscalator from the maze back to the playfield, Baby
+  is shown riding it again. In DX 1.0 a ghost was shown instead.
+
+Still in DX:
 - the ghosts look where they are going;
 - a new title screen and a ghost names screen;
-- after Start, choose EASY, PRO or VIDEO ONLY;
+- EASY mode: eating the fruit frightens the ghosts, as an energizer does;
 - VIDEO ONLY mode: the escape doors stay closed, all four energizers are lit on every maze, and
   the fruit changes each level;
 - the level number is shown at the top right;
@@ -18,16 +31,40 @@ New in DX:
 
 ## Download
 
-**[BabyPacManDX-v1.0.zip](BabyPacManDX-v1.0.zip)**: on the next page, click the download button
+**[BabyPacManDX-v1.1.zip](BabyPacManDX-v1.1.zip)**: on the next page, click the download button
 (the arrow at the top right).
 
 Inside the zip:
 - `README.txt`: these instructions;
 - `CHECKSUMS.txt`: checksums for your original files, the patches and the finished files;
-- `patches/`: four small patch files, one per chip.
+- `patches/menu/` and `patches/stealth/`: four small patch files in each, one per chip. Use the
+  folder of the version you chose.
 
 **No game ROMs are included.** The patches turn **your own** original Baby Pac-Man ROMs into the
 DX ROMs.
+
+## Choosing a mode
+
+- **EASY:** eating the fruit frightens the ghosts, as an energizer does.
+- **NORMAL:** the fruit only scores points, as in the original game (called PRO in DX 1.0).
+- **VIDEO ONLY:** for playing just the video part. The escape doors stay closed, so Baby never
+  goes to the pinball.
+
+**Menu version.** After you press Start, the menu shows EASY, NORMAL and VIDEO ONLY, with Baby
+on NORMAL. Push the joystick up or down to move Baby, then push right to start in that mode. If
+you do nothing, the game starts after 10 seconds in the mode Baby is on.
+
+**Stealth version.** Games start at once, in the saved mode.
+1. In attract mode (no game being played), push the joystick **Up, Up, Down, Down, Left, Right,
+   Left, Right**. Let it go back to the middle after each push. If you stop for 2 seconds, start
+   the code again.
+2. The mode menu opens, with **PUSH RIGHT TO SAVE** at the bottom. Push up or down to choose a
+   mode, then push **right** to save it.
+3. If you don't push right within 10 seconds of your last move, the menu closes and nothing is
+   saved.
+
+The saved mode lasts **until the machine is switched off**. At power-on it is always NORMAL. (The
+video board has no memory that keeps a setting through power-off.)
 
 ## What you need
 
@@ -55,14 +92,15 @@ DX ROMs.
 
 ## Step 2: patch each of the four files
 
-Do this four times, once for each row of the table above.
+Do this four times, once for each row of the table above. Use the patches from **one** folder
+only: `patches/menu/` or `patches/stealth/`.
 
 1. Open **https://www.marcrobledo.com/RomPatcher.js/**
 2. **ROM file:** choose the original file, for example `891-16-u09.764`.
 3. Check that the **CRC32** shown matches the "Original" value in the table below. If it
    doesn't, you have the wrong file or the wrong version, and the patch won't work.
-4. **Patch file:** choose the patch with the **same name** plus `.bps`, from the zip's `patches`
-   folder. For example, `891-16-u09.764.bps`.
+4. **Patch file:** choose the patch with the **same name** plus `.bps`, from your version's
+   folder. For example, `patches/menu/891-16-u09.764.bps`.
 5. Click **Apply patch**. Your browser saves the new file.
 6. **Rename the saved file to exactly the original name**, for example `891-16-u09.764`.
    Remove anything the patcher added, such as ` (patched)`. Keep the new files in a **separate
@@ -73,14 +111,16 @@ Leave Rom Patcher JS's other options as they are.
 ## Step 3: check the results (recommended)
 
 Load each finished file into Rom Patcher JS as the ROM file. Its CRC32 should match the
-"Finished" column below. If all four match, your files are exactly DX 1.0.
+"Finished" column for your version below. If all four match, your files are exactly DX 1.1.
 
-| Chip | File | Original CRC32 | Finished CRC32 |
-|---|---|---|---|
-| U9 | `891-16-u09.764` | `781e90e9` | `c918f9f0` |
-| U10 | `891-11-u10.764` | `28f4df8b` | `b6d81578` |
-| U11 | `891-05-u11.764` | `0a5967a4` | `c91e1ba6` |
-| U12 | `891-06-u12.764` | `58cfe542` | `ae743f67` |
+| Chip | File | Original CRC32 | Finished CRC32, Menu | Finished CRC32, Stealth |
+|---|---|---|---|---|
+| U9 | `891-16-u09.764` | `781e90e9` | `a9800762` | `7a9eb781` |
+| U10 | `891-11-u10.764` | `28f4df8b` | `8eb966e0` | `1412fd1e` |
+| U11 | `891-05-u11.764` | `0a5967a4` | `9c8f395e` | `81021d30` |
+| U12 | `891-06-u12.764` | `58cfe542` | `cca8d133` | `cca8d133` |
+
+The finished U12 is the same in both versions.
 
 The MD5, SHA-1 and SHA-256 checksums for every file are in `CHECKSUMS.txt`.
 
@@ -100,23 +140,27 @@ message.
 1. Program each finished file into a blank **2764 or 27C64** EPROM, and **verify** it. In your
    programmer's software, choose the part number printed on your chip.
 2. Programmer software:
-   - **GQ-4x4** (used for the cabinet-tested chips): GQUSBprg, from mcumall.com.
+   - **GQ-4x4**: GQUSBprg, from mcumall.com.
    - **TL866 / T48:** Xgpro, from xgecu.com, on Windows; minipro on Mac or Linux.
    - Any other programmer: the software that came with it.
 3. **Label each chip** with its socket: U9, U10, U11, U12.
 4. **Power off.** Note which way each chip faces, then replace the four chips on the video board.
    **Keep your originals.**
-5. **Replace all four together.** The game's self-test checks every chip, so mixing DX chips with
-   original chips won't work.
+5. **Replace all four together, from the same version.** The chips work only as a set: mixing DX
+   chips with original chips, or Menu chips with Stealth chips, won't work.
+
+**Upgrading from DX 1.0:** all four chips change, so program all four again.
 
 ## Problems
 
 - **The CRC32 of your original doesn't match:** your ROM is a different version, or the wrong
   file. You need Baby Pac-Man set 1.
 - **The finished CRC32 doesn't match:** check that you used the patch with the same name as the
-  file. Then patch the original again, not an already-patched file.
+  file, from your version's folder. Then patch the original again, not an already-patched file.
 - **MAME runs the old game:** your original `babypac.zip` is being found first. Use `-rompath`
   pointing at the DX folder, as in the MAME steps above.
+- **The stealth menu doesn't open:** it opens only in attract mode, not during a game. Push each
+  direction firmly and let the joystick return to the middle between pushes.
 
 You can also make the files with the Python tool in this project; see
 [patches/README.md](../patches/README.md).

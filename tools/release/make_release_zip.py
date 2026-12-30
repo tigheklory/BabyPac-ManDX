@@ -4,7 +4,7 @@
     python3 tools/release/make_release_zip.py ORIGINAL_BABYPAC_ZIP
 
 The zip holds README.txt (Releases/README.md without its download section), CHECKSUMS.txt
-and the four BPS patches. No ROM data goes into it. The original set is read only to
+and, for each version, its four BPS patches in patches/<version>/. No ROM data goes into it. The original set is read only to
 check it against the manifest and to compute the checksums of the originals and of the
 finished files; every patched result must match the manifest's SHA-256. The zip is written
 reproducibly: fixed dates and file order.
@@ -25,10 +25,14 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "patches"))
 from apply_patch import bps_apply  # noqa: E402
 
-VERSION = "1.0"
-BUILD = "dx-build-14_2026-12-20_1450"
+VERSION = "1.1"
+# DX 1.0 (dx-build-14_2026-12-20_1450, one version) was made with this script at tag v1.0.
+VERSIONS = {  # zip folder -> (build, name in CHECKSUMS.txt)
+    "menu": ("dx-font-build-07_2026-12-30_1007", "Menu version"),
+    "stealth": ("dx-font-build-08_2026-12-30_1007", "Stealth version"),
+}
 NAME = f"BabyPacManDX-v{VERSION}"
-DATE = (2026, 12, 20, 0, 0, 0)
+DATE = (2026, 12, 30, 0, 0, 0)
 RELEASES = ROOT / "Releases"
 
 
@@ -44,39 +48,40 @@ def sums(data: bytes, crc: bool = True) -> list[str]:
     return lines
 
 
+def load(folder: Path, originals: dict[str, bytes]) -> tuple[dict, dict, dict]:
+    """A build's manifest, patches and patched files; every hash must match the manifest."""
+    manifest = json.loads((folder / "manifest.json").read_text())
+    patches, finished = {}, {}
+    for item in manifest["patched"]:
+        patches[item["patch"]] = (folder / item["patch"]).read_bytes()
+        if hashlib.sha256(patches[item["patch"]]).hexdigest() != item["patch_sha256"]:
+            raise SystemExit(f"{folder.name}/{item['patch']} does not match the manifest")
+        finished[item["filename"]] = bps_apply(originals[item["filename"]], patches[item["patch"]])
+        if hashlib.sha256(finished[item["filename"]]).hexdigest() != item["patched_sha256"]:
+            raise SystemExit(f"{folder.name} {item['filename']}: patched result does not match the manifest")
+    return manifest, patches, finished
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("original", type=Path, help="your original babypac.zip (set 1)")
     args = parser.parse_args()
 
-    folder = ROOT / "patches" / BUILD
-    manifest = json.loads((folder / "manifest.json").read_text())
+    first = json.loads((ROOT / "patches" / VERSIONS["menu"][0] / "manifest.json").read_text())
     with zipfile.ZipFile(args.original) as package:
         listed = {Path(info.filename).name: info.filename for info in package.infolist()}
-        originals = {item["filename"]: package.read(listed[item["filename"]]) for item in manifest["original_set"]}
-    for item in manifest["original_set"]:
+        originals = {item["filename"]: package.read(listed[item["filename"]]) for item in first["original_set"]}
+    for item in first["original_set"]:
         if hashlib.sha256(originals[item["filename"]]).hexdigest() != item["sha256"]:
             raise SystemExit(f"{item['filename']} is not the verified original")
+    loaded = {key: load(ROOT / "patches" / build, originals) for key, (build, _) in VERSIONS.items()}
+    patched_names = {item["filename"] for manifest, _, _ in loaded.values() for item in manifest["patched"]}
 
-    patches, finished = {}, {}
-    for item in manifest["patched"]:
-        patches[item["patch"]] = (folder / item["patch"]).read_bytes()
-        if hashlib.sha256(patches[item["patch"]]).hexdigest() != item["patch_sha256"]:
-            raise SystemExit(f"{item['patch']} does not match the manifest")
-        finished[item["filename"]] = bps_apply(originals[item["filename"]], patches[item["patch"]])
-        if hashlib.sha256(finished[item["filename"]]).hexdigest() != item["patched_sha256"]:
-            raise SystemExit(f"{item['filename']}: patched result does not match the manifest")
-
-    out = [
-        f"Baby Pac-Man DX {VERSION} checksums",
-        f"Build {BUILD}",
-        "",
-        "1. ORIGINAL FILES (Baby Pac-Man set 1, MAME babypac). Yours must match.",
-        "",
-    ]
-    changed = {item["filename"]: item for item in manifest["patched"]}
-    for item in manifest["original_set"]:
-        note = "patched" if item["filename"] in changed else "not changed, used as is"
+    out = [f"Baby Pac-Man DX {VERSION} checksums", ""]
+    out += [f"{label}: build {VERSIONS[key][0]}, folder patches/{key}" for key, (_, label) in VERSIONS.items()]
+    out += ["", "1. ORIGINAL FILES (Baby Pac-Man set 1, MAME babypac). Yours must match.", ""]
+    for item in first["original_set"]:
+        note = "patched" if item["filename"] in patched_names else "not changed, used as is"
         out.append(f"{item['filename']}  ({item['socket']}, {item['size']} bytes, {note})")
         out += sums(originals[item["filename"]]) + [""]
     out += [
@@ -85,26 +90,33 @@ def main() -> int:
         "   constant (2144df1c). It is not listed; use MD5, SHA-1 or SHA-256 instead.",
         "",
     ]
-    for item in manifest["patched"]:
-        out.append(f"patches/{item['patch']}  ({len(patches[item['patch']])} bytes)")
-        out += sums(patches[item["patch"]], crc=False) + [""]
+    for key, (manifest, patches, _) in loaded.items():
+        for item in manifest["patched"]:
+            out.append(f"patches/{key}/{item['patch']}  ({len(patches[item['patch']])} bytes)")
+            out += sums(patches[item["patch"]], crc=False) + [""]
     out += ["3. FINISHED FILES (after patching). These are DX " + VERSION + ".", ""]
-    for item in manifest["patched"]:
-        out.append(f"{item['filename']}  ({item['socket']}, 8192 bytes)")
-        out += sums(finished[item["filename"]]) + [""]
+    for key, (manifest, _, finished) in loaded.items():
+        out += [f"{VERSIONS[key][1]}:", ""]
+        for item in manifest["patched"]:
+            out.append(f"{item['filename']}  ({item['socket']}, 8192 bytes)")
+            out += sums(finished[item["filename"]]) + [""]
     checksums = "\n".join(out).rstrip() + "\n"
 
     readme_md = (RELEASES / "README.md").read_text()
-    for name, data in list(originals.items()) + list(finished.items()):
-        if name in changed and f"`{zlib.crc32(data):08x}`" not in readme_md:
-            raise SystemExit(f"README.md does not show the CRC32 of {name}")
+    if f"# Baby Pac-Man DX {VERSION}\n" not in readme_md:
+        raise SystemExit(f"README.md is not the DX {VERSION} README")
+    for _, _, finished in loaded.values():
+        for name, data in list(originals.items()) + list(finished.items()):
+            if name in patched_names and f"`{zlib.crc32(data):08x}`" not in readme_md:
+                raise SystemExit(f"README.md does not show the CRC32 of {name}")
     readme = re.sub(r"\n## Download\n.*?(?=\n## )", "\n", readme_md, flags=re.S)
     readme = readme.replace("[patches/README.md](../patches/README.md)",
                             "patches/README.md in the project on GitHub")
 
     entries = [("README.txt", readme.replace("\n", "\r\n").encode()),
                ("CHECKSUMS.txt", checksums.replace("\n", "\r\n").encode())]
-    entries += [(f"patches/{name}", data) for name, data in patches.items()]
+    for key, (_, patches, _) in loaded.items():
+        entries += [(f"patches/{key}/{name}", data) for name, data in patches.items()]
     target = RELEASES / f"{NAME}.zip"
     with zipfile.ZipFile(target, "w") as package:
         for name, data in entries:
