@@ -229,3 +229,6 @@ Appended 2026-12-30: DX 1.1 release candidate, waiting for Tighe's review:
 `Releases/BabyPacManDX-v1.1.zip`, Menu version `dx-font-build-07_2026-12-30_1007` and Stealth
 version `dx-font-build-08_2026-12-30_1007` (both with the Pacscalator fix and Tighe's font sheet
 `specs/graphics/dx_font.png`). Not tagged; not cabinet-tested.
+
+Appended 2026-12-30: Tighe accepted DX 1.1 for release after MAME testing ("1.1 version looks
+great, let's release it"). Tag `v1.1`. Not yet cabinet-tested.

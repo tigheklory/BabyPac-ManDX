@@ -1407,3 +1407,5 @@ Append-only. Dates use America/New_York.
   with `patches/menu/` and `patches/stealth/`, a 1.1 `Releases/README.md`, and updated
   `patches/README.md` and `README.md`. MAME: both versions boot and show the new font and `&`.
   156 tests OK. Not tagged, not pushed, not cabinet-tested.
+- 2026-12-30: Tighe accepted DX 1.1 (MAME) for release; tagged `v1.1` at the release commit plus
+  this note. Not pushed (Tighe pushes). Not cabinet-tested.
