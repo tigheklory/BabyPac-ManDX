@@ -1431,3 +1431,9 @@ Append-only. Dates use America/New_York.
   patches/README and top README now 1.2. 1.1 zip unchanged. 161 tests OK. Tagged `v1.2`; not
   pushed; not cabinet-tested.
 - 2026-12-30: Correction to the DX 1.2 release entry above: the test count was 163 OK, not 161.
+- 2026-12-30: Research for Tighe's questions on the link and MPU battery RAM
+  (`docs/design/MPU_BATTERY_RAM_AND_SCORE_LINK.md`). MAME: per dot the Vidiot sends `$B1` and
+  the MPU answers `$D1` (hypothesis: the MPU keeps the score; the Vidiot's display follows the
+  `$D0-$D3` increments). MPU battery RAM is a 5101L 256 x 4 (MAME driver byvid.cpp); after
+  power-up 202 of 256 cells were used in 40,000 frames, 54 untouched (not proven unused). No
+  known command lets the Vidiot store a value there and get it back.
