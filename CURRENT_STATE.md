@@ -232,3 +232,9 @@ version `dx-font-build-08_2026-12-30_1007` (both with the Pacscalator fix and Ti
 
 Appended 2026-12-30: Tighe accepted DX 1.1 for release after MAME testing ("1.1 version looks
 great, let's release it"). Tag `v1.1`. Not yet cabinet-tested.
+
+Appended 2026-12-30: Tighe tested the DX 1.2 stealth version in MAME (`dx-font-build-10_2026-12-30_1237`
+= `dx-build-21_2026-12-30_1236` + his font sheet; test sets `test-sets-04_2026-12-30_1241`) and
+accepted all the changes: "everything looks perfect!! I accept all the changes". Settings menu,
+FAST speed, characters `< > / -` (draft glyphs, accepted as drawn). Not yet packaged as a release;
+not cabinet-tested.

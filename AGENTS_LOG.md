@@ -1421,3 +1421,6 @@ Append-only. Dates use America/New_York.
   U, which the interrupt uses; menu hung). MAME: menu, settings, game start, FAST (2 steps per
   moving frame, dots eaten), FRUIT both ways, interrupt longest 11,421/14,915 in FAST, validator
   only the accepted failure. 158 tests OK. Noted: earlier test runs used Tighe's ~/.mame nvram.
+- 2026-12-30: Tighe accepted the DX 1.2 stealth version after MAME testing ("everything looks
+  perfect!! I accept all the changes"): dx-font-build-10 (dx-build-21 + font sheet), including the
+  draft `< > / -` glyphs. Not packaged as a release; not cabinet-tested.
