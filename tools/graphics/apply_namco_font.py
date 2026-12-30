@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Namco 8x8 font in Baby Pac-Man's text, vertically centred (Tighe, 2026-12-22).
 
-    python3 tools/graphics/apply_namco_font.py [PUCKMAN_ZIP] [--base BUILD_DIR]
-    python3 tools/graphics/apply_namco_font.py --sheet SHEET.png [--base BUILD_DIR]
+    python3 tools/graphics/apply_namco_font.py [--sheet SHEET.png] [--base BUILD_DIR]
+    python3 tools/graphics/apply_namco_font.py --from-rom [PUCKMAN_ZIP] [--base BUILD_DIR]
 
-With --sheet the whole font table comes from an edited PNG font sheet
-(tools/graphics/font_sheet.py) and no Pac-Man ROM is read (Tighe, 2026-12-30).
+Default (Tighe, 2026-12-30): the whole font table comes from Tighe's PNG font sheet
+specs/graphics/dx_font.png (tools/graphics/font_sheet.py) and no Pac-Man ROM is read.
+--from-rom is the original method below, kept for reference.
 
 Tighe: "make a build using the namco font vertically centered". The Vidiot's only text
 routine, $8CEF, draws each character from the font table at $F252-$F4C1 in U12: 39 glyphs
@@ -42,9 +43,10 @@ ROOT = Path(__file__).resolve().parents[2]
 EXPERIMENTS = ROOT / "artifacts/semantic/experiments"
 HISTORY = ROOT / "BUILD_HISTORY.md"
 BASE = EXPERIMENTS / "dx-build-14_2026-12-20_1450"
+SHEET = ROOT / "specs/graphics/dx_font.png"      # Tighe's font (2026-12-30)
 PREFIX = "dx-font-build-"
 NOTE = "{base} with the Namco 8x8 font, vertically centred in the 8x16 text cells"
-SHEET_NOTE = "{base} with the font from the sheet {sheet}"
+SHEET_NOTE = "{base} with Tighe's font sheet {sheet} (Namco-style font, his &)"
 
 U12 = "891-06-u12.764"
 FONT = 0xF252 - 0xE000          # offset of the font table in U12
@@ -212,12 +214,13 @@ def build(puckman: Path | None, base: Path, parent: Path = EXPERIMENTS, sheet: P
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("puckman", nargs="?", type=Path, default=ROOT / "roms/puckman.zip")
+    parser.add_argument("--from-rom", nargs="?", type=Path, const=ROOT / "roms/puckman.zip", metavar="PUCKMAN_ZIP",
+                        help="read the glyphs from a Pac-Man tile ROM instead of the sheet")
     parser.add_argument("--base", type=Path, default=BASE)
-    parser.add_argument("--sheet", type=Path, help="build from this PNG font sheet instead of a Pac-Man ROM")
+    parser.add_argument("--sheet", type=Path, default=SHEET, help="PNG font sheet (default: %(default)s)")
     args = parser.parse_args()
     try:
-        result = build(args.puckman, args.base.resolve(), sheet=args.sheet)
+        result = build(args.from_rom, args.base.resolve(), sheet=None if args.from_rom else args.sheet)
     except (FontError, font_sheet.SheetError, OSError, KeyError, zipfile.BadZipFile) as error:
         parser.exit(2, f"font error: {error}\n")
     print(json.dumps(result, indent=2))

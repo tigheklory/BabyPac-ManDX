@@ -1398,3 +1398,7 @@ Append-only. Dates use America/New_York.
   `apply_namco_font.py --sheet`. Exported `artifacts/font-sheets/dx_font_from_font-build-01.png`
   (ignored) from the cabinet's U12; building it back gives the identical U12 and MAME archive.
   151 tests OK. Waiting for Tighe's edited sheet.
+- 2026-12-30: Tighe's font sheet `specs/graphics/dx_font.png` (only the `&` changed) is now the
+  font builder's default source. Built `dx-font-build-06/07/08` on dx-builds 14/18/19 (one U12,
+  `7854fb5e…`; differs from the cabinet's font U12 only in the `&` cell and `$E000`) and
+  `test-sets-03_2026-12-30_1007` with sound-builds 27/26. 152 tests OK. Not checked on screen.

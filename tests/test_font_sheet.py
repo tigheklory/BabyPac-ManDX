@@ -58,5 +58,12 @@ class SheetTests(unittest.TestCase):
                 sheet.read_sheet(path)
 
 
+    def test_tighes_sheet_is_the_builders_default_and_reads(self):
+        self.assertEqual(font.SHEET, ROOT / "specs/graphics/dx_font.png")
+        cells = sheet.read_sheet(font.SHEET)
+        self.assertEqual(len(sheet.encode(cells)), sheet.GLYPHS * 16)
+        self.assertFalse(any(any(row) for row in cells[36]))   # the blank stays blank
+
+
 if __name__ == "__main__":
     unittest.main()

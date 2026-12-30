@@ -605,3 +605,18 @@ data only).
 **Pending:** Tighe's edited sheet (the `&` and other characters). When it comes back it is
 committed under `specs/graphics/` as the font source, and the font builds and test sets are made
 from it. The exported sheet stays in ignored `artifacts/font-sheets/` until then.
+
+**Tighe's sheet (2026-12-30):** `specs/graphics/dx_font.png` (SHA-256 `551cce2e…5c74`), Tighe's
+edit of the export, saved as `…-tighe.png`. Only the `&` changed (a narrower, 1-pixel-stroke
+upper loop). It is now `apply_namco_font.py`'s default source; `--from-rom` keeps the old method.
+
+| Build | Base | U12 SHA-256 |
+|---|---|---|
+| `dx-font-build-06_2026-12-30_1007` | dx-build-14 (DX 1.0) | `7854fb5e6e12…` |
+| `dx-font-build-07_2026-12-30_1007` | dx-build-18 (menu, NORMAL, Pacscalator fix) | same |
+| `dx-font-build-08_2026-12-30_1007` | dx-build-19 (stealth, Pacscalator fix) | same |
+
+Compared with the cabinet's dx-font-build-01 U12, only `$F4A4`, `$F4A5`, `$F4AC` (inside the `&`
+cell `$F4A2-$F4B1`) and the compensation byte `$E000` differ; the chip sums to `$FF`. MAME test sets
+with sound-builds 27 and 26: ignored `test-sets-03_2026-12-30_1007/`. Not tested: the new `&` on
+screen in MAME, and on the cabinet.
