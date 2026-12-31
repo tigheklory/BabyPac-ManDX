@@ -1469,3 +1469,11 @@ Append-only. Dates use America/New_York.
   $9FEA/$BFED/$E346): worse than the exact check (median interrupt +1,000 cycles, 780/1,072
   frames over, many more bitmap ghosts; stack reached $63BF, next to the strip counts). Kept as a
   record; dx-build-26 stays the base. 163 tests OK.
+- 2026-12-31: Ghidra decompile of TI-99/4A Pac-Man (Tighe: "create a gyhidra script that does not
+  use AI ... how many times a second does the ti-99 version update the screen"). Generated TMS9900
+  SLEIGH (tools/ghidra/tms9900), seeds from unidasm (tools/analysis/ti99_seeds.py), SeedTI99/
+  FixTI99Flow/ExportTI99 scripts, pipeline tools/analysis/decompile-ti99-pacman.sh; listing check
+  against unidasm: 2,266 compared, 0 disagree. Finding: the eyes are flipped (XOR) into the bitmap
+  by >7028 via the drawing routine >7096 (mode >F142, 4-row patterns at >771E), erased by flipping
+  again, no color change; ghosts move about 11.4 times a second (screen 60 Hz). Not committed:
+  cartridge, outputs.

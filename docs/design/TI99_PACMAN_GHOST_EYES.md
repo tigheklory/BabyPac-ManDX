@@ -330,3 +330,74 @@ sprite stays if neither strip of its eyes lines holds four. Small pieces moved i
   built.
 
 The exact per-line check (dx-build-26) stays the base for further work.
+
+## Ghidra decompile of TI-99/4A Pac-Man, and how its eyes are drawn (2026-12-31)
+
+Tighe: "create a gyhidra script that does not use AI usage like we did with Baby Pac-Man to
+decompile the ti-99 version to see code so we can figure out how Atari soft implemented there
+background eyes code. also how many times a second does the ti-99 version update the screen is it
+60 or 30?"
+
+### Pipeline (`tools/analysis/decompile-ti99-pacman.sh`), deterministic, no AI
+
+- Ghidra 12.0.4 has no TMS9900 processor.
+  - `tools/ghidra/tms9900/make_tms9900_sleigh.py` generates one (446 SLEIGH constructors, from
+    the TMS 9900 data manual's instruction formats).
+  - The pipeline compiles it with Ghidra's `support/sleigh` into the project-local Ghidra
+    settings (`.ghidra/config/...`). The Ghidra install is not changed.
+  - Simplifications, stated in the generator:
+    - registers are modeled as CPU registers, not as RAM at WP;
+    - BLWP is shown as a call through its vector, RTWP as a return;
+    - parity is not computed;
+    - CRU instructions are p-code operations.
+- `tools/analysis/ti99_seeds.py` reads the two banks from the `.rpk` and disassembles them with
+  MAME's unidasm. It writes seeds:
+  - the program entry and the jump tables;
+  - calls followed by inline data, sized by the routine's `*R11+` reads before its first branch;
+  - the far-call stub `BL @>6020` + target word, the bank swap;
+  - returns, `B @>6036`.
+- `SeedTI99.java` adds the console memory map, I/O labels, the inline data words and the
+  entries. `FixTI99Flow.java` sets fall-throughs and returns, then reanalyzes. `ExportTI99.java`
+  writes every function's C and the listing.
+- `tools/analysis/check_ti99_listing.py` compares Ghidra's listing with unidasm, address by
+  address.
+  - Result: 2,266 instructions compared, **0 disagree**.
+  - 6 are not comparable: unidasm's linear sweep decoded inline data there.
+- Output (git-ignored): `artifacts/ghidra/ti99-pacman/`. Bank 0 has 26 functions and bank 1 has
+  22, all decompiled.
+- Limitation: routines that loop by pushing a continuation address and leaving through
+  `B @>6036` (the drawing routine at `>7096`) decompile without their loop. Their listing is
+  exact.
+
+### The eyes (disassembly conclusion, matching the runtime trace above)
+
+- `>7096`, entered from `>6856`, `>7058` and `>7552`, is a general bitmap drawing routine.
+  - Its operands are R1 (position), R2 (a table of 16-pixel rows), R15 (mode).
+  - Mode R15 low bits 0-1: 0 copy, 1 set (`SOC`), 2 flip (`XOR`), 3 clear (`SZC`); decoded at
+    `>7176`-`>719E`.
+  - Mode bit 3: also write R15's high byte as the color byte, `>2000` further in VRAM
+    (`>71A6`-`>71C0`).
+  - The high nibble of the low byte counts rows, decremented by `>10` at `>7154`. A row steps
+    one line, or `>F8` more at a cell boundary (`>7160`-`>716C`). Each row is shifted by
+    X & 7 across two byte columns.
+- `>7028`-`>705C` draws a ghost's eyes:
+  - `R15 = >F142`: flip (XOR), 4 rows, no color write; `>F146` when R9 = 2.
+  - `R2 = >771E + 8 × R9`: four 4-row eye patterns, one per direction, matching the shapes found
+    in the bitmap.
+  - In some positions it uses `>7AE0` instead, all zero, which draws nothing. Which positions has
+    not been worked out.
+- So TI-99 Pac-Man needs no save buffer and changes no color. It flips the eye pattern into the
+  bitmap, and flipping it again at the same place restores the background. The eyes show in the
+  bitmap's existing ink.
+- How often (runtime observation, level 1, about 49 s of play in MAME): the screen refreshes at
+  60 Hz, but ghosts move only every 4-6 frames (about 11.4 times a second, 1-2 pixels a step)
+  and Pac-Man every 4-5 frames (about 13 times a second, 2 pixels). The eyes are redrawn only
+  when a ghost moves.
+
+### What this suggests for DX (proposal)
+
+Flipping (XOR) instead of saving and restoring would remove the save lists and roughly halve the
+cost per byte. Costs:
+- the eyes would take the corridor's ink (light yellow on maze 1), not white;
+- pellet pixels under an eye show inverted while it is there;
+- Baby's pellet test would still need its guard (a flipped pixel reads differently).
