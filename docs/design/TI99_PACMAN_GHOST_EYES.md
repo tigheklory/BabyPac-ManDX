@@ -79,3 +79,102 @@ any build:
 5. **Pupils.** Tighe's eye art would need its pupils as background holes, as on the TI.
 
 Not done: any change to DX; any physical test.
+
+## Follow-up: could DX draw the eyes into the bitmap? (2026-12-30)
+
+Tighe: "I want to explore this creative solution more and see if we could cram it into baby
+Pac-Man ... please continue with your investigation and propose an experiment to try this out."
+
+Measured on DX 1.2 stealth `dx-build-21_2026-12-30_1236` in MAME 0.276 with the 0026 automatic
+player. The scripts only read memory. Runs: 40,000 and 15,000 frames.
+
+### The game reads the bitmap back (runtime observation + disassembly conclusion)
+
+Every read of the VDP data port was logged with its VRAM address and the reading instruction:
+
+| Reader | VRAM | What it is |
+|---|---|---|
+| `$E100`, `$E126` | all 16 KB, at power-up only | RAM test |
+| `$BC65`, DX `$D5A8`/`$D5C2` | `$1B00` sprite table | the sprite routines; DX's shadow capture |
+| `$BF9D` (routine `$BF80`), `$BFCD` (`$BFB0`) | bitmap `$2000-$37FF` | **Baby's pellet test.** `$AA11-$AA3B` tests the pixel at Baby's centre (sprite Y+7, X+8). If it is set, it clears a 2×2 pellet, then `INC $47,U` and `DEC $3E,U` (the pellet count; zero ends the level). |
+| `$961F`, `$9637` (routine `$9609`) | bitmap | Reads every pellet position and its mirror twin and packs the bits into RAM: the saved pellet state. Called from `$907D` and `$9104`. Before `$907D` the ghosts are moved off screen (`$A016` with Y=`$CF`). |
+| `$959F`, `$95AF` | bitmap | Read-modify-write that draws or clears pellet pixels |
+
+Consequence: an eye pixel under Baby's centre would be eaten as a pellet, and the level would end
+one pellet early. Eye pixels present during `$9609` would be saved as pellets. Both need guards.
+
+### Size, color and clash (runtime observation)
+
+- DX's eye art in native coordinates is 9 rows tall and about 5 pixels wide. The portrait
+  rotation helps: native rows run along the cabinet's vertical. Each set of eyes covers 1-2
+  bitmap bytes per row. Average 9.6 bytes, at most 22.
+- Ink under the eye pixels: light yellow `$B` 67% (maze 1's pellet and door color), white 14%,
+  dark blue `$4` 13%, then others. Only 88 of 110,308 eye bytes already had white ink. The
+  eyes must therefore also change the color byte's ink to white.
+- If those bytes were turned white, 89% would change no other visible pixel. 11% would turn
+  other visible pixels white too (on average 1.2 pixels): wall or pellet pixels that are not
+  under any ghost body.
+- Energizers are drawn once and blink by color only. An eye that recolors an energizer's byte
+  would fight the blink, and could show an eaten energizer again on restore.
+
+### Budget (estimate, to be measured)
+
+- Each moving ghost needs one combined pass: restore the old bits, save the new ones, draw.
+  About 10-22 pattern bytes plus their color bytes, using the VDP's auto-increment down each
+  8-row cell.
+- Estimate: 1,500-2,500 cycles per moving ghost; 6,000-10,000 if all four move in one frame.
+- Measured so far: the interrupt's median is about 960 cycles, but its worst case is 9,084
+  (NORMAL) and 11,421 (FAST), of 14,915. An unconditional four-ghost redraw would overrun on
+  the worst frames.
+- ROM: 42 bytes free. Most of the about 550 bytes of `eyes_rotate2.asm` (shadow, composer, eye
+  rotation, `$D4D6-$D6F9`) would no longer be needed.
+
+## Proposed experiment: `bitmap-eyes` builds (MAME only, nothing for the cabinet yet)
+
+Base: DX 1.2 stealth (dx-build-21 + font). Each step is a numbered build that Tighe can look at.
+
+1. **Measure first (no ROM change).** Use the real cycle cost of a bitmap-eye update in a
+   stand-alone routine run by Lua in a scratch copy. Then get the full distribution of
+   interrupt lengths in NORMAL and FAST, not only median and maximum.
+2. **Build 01: eyes in the bitmap, all four ghosts.**
+   - Remove the eye sprites 9-12 and the sprite shadow. The game writes the table directly
+     again, as the original does.
+   - The directional bodies stay. Every body pattern a game can show holds the holed no-eyes
+     body.
+   - The returning eyes stay sprites: they have no body, so there is nothing to clash with.
+   - New routine at the end of each video interrupt, for each ghost whose body has eyes:
+     - if its position or direction changed, restore only the bits and colors it changed last
+       time, and keep anything the game changed in between;
+     - save what is under the new spot;
+     - draw the white eye pixels and set those bytes' ink to white;
+     - never recolor an energizer's byte.
+   - Guards:
+     - `$BF80`/`$BFB0` see and clear the pixel under any eye, not the eye;
+     - all eyes are erased before `$9609` (at `$907D`, `$9104`), at screen changes (the `$9037`
+       copy hook) and at game end;
+     - a ghost's eyes are erased when it turns frightened or is eaten.
+3. **Build 02 variants, only if build 01 overruns or looks wrong:**
+   - **A:** update at most two ghosts per frame, in rotation. A ghost waiting its turn keeps its
+     eyes in place for one frame.
+   - **B:** hold the four bodies' Y/X one frame behind, so the body and its bitmap eyes always
+     match.
+     - Why: sprites change during blanking, while the bitmap is written mid-frame. Without B,
+       some scanlines can show a body that has moved over its eyes' old spot for a frame.
+4. **Checks (automatic, MAME):**
+   - every frame, each ghost's bitmap eyes match its body's holes and direction;
+   - once eyes have moved on, the bitmap is exactly maze + pellets, with no stray pixels;
+   - pellets eaten, pellet count, score events and level ends are identical to a dx-build-21
+     replay;
+   - two-player pellet saves are identical;
+   - no missed interrupts, and the full length distribution;
+   - energizers blink as before;
+   - attract mode is unchanged.
+5. **Tighe's MAME look test**, then the CRT. Only the CRT can judge the 1.2 visible pixels per
+   clashing byte and any one-frame tearing.
+
+Known risks:
+- **CPU time:** worst frames, FAST mode especially.
+- **Clash:** pixels beside a passing ghost briefly turn white.
+- **Interactions:** with the Pacscalator (`pacscalator_fix.asm`) and video-only mode.
+- **ROM space:** if the routine plus guards do not fit in the freed space, the experiment needs a
+  further cut. Any such cut would be named before building.

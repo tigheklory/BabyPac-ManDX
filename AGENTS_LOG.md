@@ -1443,3 +1443,9 @@ Append-only. Dates use America/New_York.
   five sprites only in a fixed order; the eyes are white pixels drawn into the background
   bitmap under holes in the ghost sprites, in four directions. A proposal for DX is listed with
   its open questions; nothing built.
+- 2026-12-30: Bitmap-eyes feasibility for DX (appended to `docs/design/TI99_PACMAN_GHOST_EYES.md`).
+  MAME on dx-build-21, read-only: Baby's pellet test reads the bitmap (`$BF80`, from `$AA15`;
+  pixel at Baby's centre; `$603E` pellet count), and `$9609` reads every pellet to save the
+  pellet state; both need guards. Eye bytes: average 9.6, at most 22; 88 of 110,308 already
+  white ink; recoloring white changes other visible pixels in 11% of bytes (1.2 px average).
+  Proposed a staged MAME-only experiment; nothing built.
