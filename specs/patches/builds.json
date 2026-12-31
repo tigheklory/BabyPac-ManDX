@@ -362,6 +362,21 @@
       "id": "dx-build-27_2026-12-31_0032",
       "built": "2026-12-31 00:32",
       "description": "Experiment: hybrid bitmap ghost eyes version 5 (column check) on dx-15; MAME only"
+    },
+    {
+      "id": "dx-build-28_2026-12-31_0159",
+      "built": "2026-12-31 01:59",
+      "description": "Experiment: hybrid bitmap ghost eyes version 6 (XOR) on dx-15; MAME only"
+    },
+    {
+      "id": "dx-build-29_2026-12-31_0210",
+      "built": "2026-12-31 02:10",
+      "description": "Experiment: XOR bitmap eyes, one move per frame, on dx-15; MAME only"
+    },
+    {
+      "id": "dx-build-30_2026-12-31_0220",
+      "built": "2026-12-31 02:20",
+      "description": "Experiment: XOR bitmap eyes version 7 (IRQ-safe put-back), one move per frame, on dx-15; MAME only"
     }
   ]
 }

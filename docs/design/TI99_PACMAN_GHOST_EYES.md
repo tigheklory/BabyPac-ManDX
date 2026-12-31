@@ -401,3 +401,35 @@ cost per byte. Costs:
 - the eyes would take the corridor's ink (light yellow on maze 1), not white;
 - pellet pixels under an eye show inverted while it is there;
 - Baby's pellet test would still need its guard (a flipped pixel reads differently).
+
+## XOR bitmap eyes (2026-12-31)
+
+Tighe: "yes try the XOR method for the eyes".
+
+`eyes_bitmap6.asm`, then `eyes_bitmap7.asm`:
+- each slot keeps its list of bytes (address, mask); drawing and putting back flip the same list;
+- no color changes; overlaps allowed (flips commute);
+- the pellet test reads a pixel under an eye inverted back; clearing a pellet there sets the
+  flipped pixel;
+- the exact per-line selection is kept.
+
+The MAME checker (read-only) keeps the true background, updated by every write except the flips
+(game writes to an eye byte are stored flipped back). It requires every touched byte to equal
+the background flipped by the eyes masks, and every color byte to be unchanged.
+
+| Build (spec) | Moves per frame | Game frames | Pixel / color faults (NORMAL, FAST) | Frames over 14,915 (NORMAL, FAST) | Interrupt p99, NORMAL |
+|---|---|---:|---|---|---:|
+| dx-build-28 (dx_21) | 2 | about 28,800 | 0, 0 / 0, 0 | 472, 557 | 16,943 |
+| dx-build-29 (dx_22) | 1 | about 27,000 | 301, 0 / 0, 0 | 136, 323 | 14,385 |
+| dx-build-30_2026-12-31_0220 (dx_23) | 1 | 36,836 / 36,845 | 0, 0 / 0, 0 | 219, 575 | 14,498 (FAST 15,506) |
+
+- dx-build-29's stray pixels came from a race. `eyes_copy_07.asm` puts the eyes back before the
+  copy masks IRQ, so the display step could interrupt a put-back halfway on the same slots.
+  Version 7's BEALL masks IRQ itself. This is probably also version 4's one unexplained fault.
+- With one move per frame, a second bitmap ghost waits a frame, its body held with its eyes.
+- RAM: slots `$62FB-$6364`. The lowest stack write seen (dx-build-28, 8,000 frames) was
+  `$63C1`; the power-on RAM test also writes there.
+- ROM: about 120 bytes free.
+- For comparison, DX 1.2 stealth (dx-build-21) overran on about 1 game frame in 27,000.
+
+Not done: Tighe's look test in MAME; any cabinet test.

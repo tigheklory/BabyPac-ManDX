@@ -1477,3 +1477,8 @@ Append-only. Dates use America/New_York.
   by >7028 via the drawing routine >7096 (mode >F142, 4-row patterns at >771E), erased by flipping
   again, no color change; ghosts move about 11.4 times a second (screen 60 Hz). Not committed:
   cartridge, outputs.
+- 2026-12-31: XOR bitmap eyes (Tighe: "yes try the XOR method for the eyes"): eyes_bitmap6/7.asm,
+  dx_21-23, dx-build-28/29/dx-build-30_2026-12-31_0220. MAME checker on dx-build-30_2026-12-31_0220 (36,836 / 36,845 game frames, NORMAL/FAST):
+  0 pixel and 0 color faults; 219 / 575 frames over the interrupt budget (DX 1.2: about 1 in
+  27,000). Fixed a put-back race (BEALL now masks IRQ). 163 tests OK. MAME only, for Tighe's look
+  test.
