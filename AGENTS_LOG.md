@@ -1465,3 +1465,7 @@ Append-only. Dates use America/New_York.
   $BB28-$BB5E). MAME checker on -26: NORMAL 1 pixel fault (unexplained), FAST none; but about
   2% of game frames overrun the interrupt (p99 15,479, max 21,921). 0 bytes free. Not yet for
   Tighe's look test. 163 tests OK.
+- 2026-12-31: Tighe's column check as dx-build-27 (eyes_bitmap5.asm, dx_20.json; pieces in $FF fill
+  $9FEA/$BFED/$E346): worse than the exact check (median interrupt +1,000 cycles, 780/1,072
+  frames over, many more bitmap ghosts; stack reached $63BF, next to the strip counts). Kept as a
+  record; dx-build-26 stays the base. 163 tests OK.

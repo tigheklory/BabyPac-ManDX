@@ -1,0 +1,97 @@
+{
+  "build": "dx-build-27_2026-12-31_0032",
+  "built": "2026-12-31 00:32",
+  "description": "Experiment: hybrid bitmap ghost eyes version 5 (column check) on dx-15; MAME only",
+  "format": "BPS (byuu). Every input and result is also checked by SHA-256.",
+  "original_set": [
+    {
+      "socket": "MPU U2",
+      "filename": "891-u2.732",
+      "size": 4096,
+      "sha256": "18208e4c9a72bd24d5922bb3f7cf1d7330eadb76da9d05b48b66423e1ecae954"
+    },
+    {
+      "socket": "MPU U6",
+      "filename": "891-u6.732",
+      "size": 4096,
+      "sha256": "878a53d418a33d998c75d921c2ca8ab938bd0bb1715743838de0890854df7ac2"
+    },
+    {
+      "socket": "Vidiot U9",
+      "filename": "891-16-u09.764",
+      "size": 8192,
+      "sha256": "b80e79a5661d4cef39d6956d216b47646814a79d0e1aff111033681b91cc9810"
+    },
+    {
+      "socket": "Vidiot U10",
+      "filename": "891-11-u10.764",
+      "size": 8192,
+      "sha256": "ec0986073df17adcb9a38a77a9d5e7a8294def9b0144adaa14942335a145e379"
+    },
+    {
+      "socket": "Vidiot U11",
+      "filename": "891-05-u11.764",
+      "size": 8192,
+      "sha256": "dbf6327e882b3c764225c09fa4ab1f5a783ab7cda87da0eba0f2be8e3d0a9852"
+    },
+    {
+      "socket": "Vidiot U12",
+      "filename": "891-06-u12.764",
+      "size": 8192,
+      "sha256": "3addad9cbcdc90534633bb4c18bd84795d370b4b5451166d448037f0663e04dc"
+    },
+    {
+      "socket": "Vidiot U29",
+      "filename": "891-12-u29.764",
+      "size": 8192,
+      "sha256": "8cc9631dfd97bae0f83dedc64a2b9d68cbc81e121b97ef1ae42de27545602f2d"
+    }
+  ],
+  "patched": [
+    {
+      "socket": "Vidiot U9",
+      "filename": "891-16-u09.764",
+      "patch": "891-16-u09.764.bps",
+      "eprom": "8 KiB (2764 type, as the original)",
+      "original_sha256": "b80e79a5661d4cef39d6956d216b47646814a79d0e1aff111033681b91cc9810",
+      "patched_sha256": "b11f0c5cf34f90fac25d1cba185cc9cbebc16dc63ad7e072961929b270c94cc7",
+      "patch_sha256": "57176f1fa1299af1f08af9f7ead5397b5d82fbe5a40f700c4e65f19819d804ea",
+      "bytes_changed": 249
+    },
+    {
+      "socket": "Vidiot U10",
+      "filename": "891-11-u10.764",
+      "patch": "891-11-u10.764.bps",
+      "eprom": "8 KiB (2764 type, as the original)",
+      "original_sha256": "ec0986073df17adcb9a38a77a9d5e7a8294def9b0144adaa14942335a145e379",
+      "patched_sha256": "8a000609d1519c65301dbb19d9401618b7d106bb9eb21802418032e741ffbf17",
+      "patch_sha256": "ba34adf744e9ee2312caa5e487061dcf917a19bb798ef69513576c52a6221136",
+      "bytes_changed": 926
+    },
+    {
+      "socket": "Vidiot U11",
+      "filename": "891-05-u11.764",
+      "patch": "891-05-u11.764.bps",
+      "eprom": "8 KiB (2764 type, as the original)",
+      "original_sha256": "dbf6327e882b3c764225c09fa4ab1f5a783ab7cda87da0eba0f2be8e3d0a9852",
+      "patched_sha256": "c248100b5179420abaa6526c45442ddff789fc61c2a14da7a1e4592568b94074",
+      "patch_sha256": "a2342a555cafbe4e388438149a63fe6c39d2fb1bf496d98e6ae4ed42876d8511",
+      "bytes_changed": 7510
+    },
+    {
+      "socket": "Vidiot U12",
+      "filename": "891-06-u12.764",
+      "patch": "891-06-u12.764.bps",
+      "eprom": "8 KiB (2764 type, as the original)",
+      "original_sha256": "3addad9cbcdc90534633bb4c18bd84795d370b4b5451166d448037f0663e04dc",
+      "patched_sha256": "b8de5d3afefd26ca509b3528d7a46c8ade4f8d1a19643d1a19abeafbedc9dcb1",
+      "patch_sha256": "108d40c0cc94c4ba80f5310d7bea9b247c1c99874fd6a9a8ff3c6f3c7de9304f",
+      "bytes_changed": 185
+    }
+  ],
+  "unchanged": [
+    "891-u2.732",
+    "891-u6.732",
+    "891-12-u29.764"
+  ]
+}

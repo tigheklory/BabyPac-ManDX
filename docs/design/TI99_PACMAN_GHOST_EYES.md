@@ -304,3 +304,29 @@ Conclusion so far: the eyes now work in MAME except for one unexplained fault. B
 game frames still overrun, against about 1 frame in DX 1.2. Moving one set of bitmap eyes costs
 up to about 6,000 cycles, and the crowding count about 2,000 when all ghosts show. Not ready for
 Tighe's look test until that is fixed.
+
+### dx-build-27 (dx_20, `eyes_bitmap5.asm`): Tighe's column check (2026-12-31), worse
+
+Tighe: "if you take the maze and slice it into columns you just need to look in those columns
+to see if there are multiple ghosts as your check. the fruit and column being a special case
+because then if the fruit is lit and baby is in the same column as a ghost you would need
+background eyes."
+
+Implemented as counts of shown sprites per strip of 8 lines (26 strips at `$63A5`). An eyes
+sprite stays if neither strip of its eyes lines holds four. Small pieces moved into unused
+`$FF` fill (`$9FEA`, `$BFED`, `$E346`) to fit. MAME checker (runtime observation):
+
+| | dx-build-26 (exact check) | dx-build-27 (strips) |
+|---|---:|---:|
+| interrupt median, NORMAL / FAST | 5,009 / 4,923 | 5,994 / 5,984 |
+| frames over 14,915, NORMAL / FAST | 426 / 578 | 780 / 1,072 |
+| frames with 2 bitmap ghosts, NORMAL / FAST | 177 / 217 | 1,573 / 1,279 |
+| checker faults, NORMAL / FAST (pixel, color) | 1, 50 / 0, 32 | 1, 154 / 46, 127 |
+
+- Clearing and filling the strips costs about 1,000 cycles on every frame. With at most 13
+  sprites, comparing directly is cheaper.
+- Strips are coarser than lines, so more ghosts went to the bitmap, and each costs a redraw.
+- The lowest stack write seen was `$63BF`, the byte after the strips: no margin. Not safe as
+  built.
+
+The exact per-line check (dx-build-26) stays the base for further work.

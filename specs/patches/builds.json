@@ -357,6 +357,11 @@
       "id": "dx-build-26_2026-12-30_2356",
       "built": "2026-12-30 23:56",
       "description": "Experiment: hybrid bitmap ghost eyes version 4 on dx-15; MAME only"
+    },
+    {
+      "id": "dx-build-27_2026-12-31_0032",
+      "built": "2026-12-31 00:32",
+      "description": "Experiment: hybrid bitmap ghost eyes version 5 (column check) on dx-15; MAME only"
     }
   ]
 }
