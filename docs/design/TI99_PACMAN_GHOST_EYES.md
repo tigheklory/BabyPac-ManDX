@@ -178,3 +178,74 @@ Known risks:
 - **Interactions:** with the Pacscalator (`pacscalator_fix.asm`) and video-only mode.
 - **ROM space:** if the routine plus guards do not fit in the freed space, the experiment needs a
   further cut. Any such cut would be named before building.
+
+## Experiment, first round (2026-12-30)
+
+Tighe: "yes start with you experiment, I'm also curious if we could do two ghost eyes as sprites
+and two ghost eyes as backgrounds, making sure that the background eyes are done on the ghosts
+that are vertically aligned with another sprite like a ghost, baby or a fruit." Also: "couldn't
+we save the background under the ghost and then restore it"; "our eyes recolor bg could just
+color in the eye area where there isn't a dot ... on the first stage the dots are yellow so
+there might be some yellow showing through".
+
+### Step 1: interrupt length, DX 1.2 stealth (dx-build-21), runtime observation
+
+The full interrupt was measured, from the display step's status read to the handler's last
+store, over about 27,000 game frames per run with the automatic player. FAST was forced by a
+test-only RAM poke of `$62F3`.
+
+| | median | p90 | p99 | p99.9 | max (of 14,915) |
+|---|---:|---:|---:|---:|---:|
+| NORMAL | 4,567 | 7,851 | 9,024 | 10,211 | 13,371 |
+| FAST | 4,490 | 8,685 | 9,973 | 11,115 | 14,977 |
+
+### ROM space: `maze-pack-build-04_2026-12-30_2237` (spec `maze_pack_02.json`)
+
+- One-byte cell numbers per maze (`maze_pack2.asm`) instead of two-byte cell addresses.
+  - All three mazes together have 257 different cells, so each maze keeps its own dictionary.
+  - The dictionary address goes in RAM `$623C`.
+- Each cell still takes 120 and 137 cycles. A maze draw is 75 cycles longer (prologue +15;
+  +5 per pass-1 band).
+- Free ROM: `$CD90-$DF8F`, 4,608 bytes; 998 more than before.
+- MAME (`validate_maze_pack.py`): VRAM identical to the base in all 22 maze screens (3 mazes ×
+  16 levels, closed and earned escapes).
+  - The replay is not frame-identical (PIA, audio, game RAM): the extra 75 cycles shift later
+    timing, as with maze-pack builds 01 and 02.
+  - Sprite writes and NVRAM were identical.
+- `dx-build-22_2026-12-30_2240` (spec `dx_15.json`) is DX 1.2 stealth rebuilt on it, with
+  1,040 bytes free. Not validated further.
+
+### `dx-build-23_2026-12-30_2247` (spec `dx_16.json`): hybrid eyes, first version, NOT WORKING
+
+Sources:
+- `eyes_bitmap_cfg.asm` sets BALL 0, BMAX 2.
+- `eyes_hybrid.asm` is `eyes_rotate2.asm` without rotation, plus the selection:
+  - an eyes sprite stays when at most three shown sprites in front of it meet its eyes lines;
+  - otherwise the eyes go to the bitmap, up to two ghosts.
+- `eyes_bitmap.asm`:
+  - save, draw and put back;
+  - Tighe's color rule;
+  - guards on `$BF80`, `$BFB0`, `$907D` and `$9104`.
+- `eyes_copy_06.asm`: forget the bitmap eyes at screen changes.
+
+125 bytes of ROM free.
+
+MAME checker, 30,000 frames each, NORMAL and FAST: **far too slow.**
+- Bitmap eyes were wanted in 11-13% of frames: 1 ghost in about 2,000 frames, 2 ghosts in
+  about 1,250 (NORMAL) or 1,940 (FAST).
+- Longest interrupt: 36,926 (NORMAL) and 40,461 (FAST) cycles. 942 and 996 game frames were
+  longer than a frame; 110 and 77 missed frame ticks.
+- One moving bitmap ghost costs roughly 9,000 cycles: computing the masks, then putting back and
+  drawing about 12 bytes each, with every byte addressed and recomputed separately.
+- The checker's pixel, color and position counts are not trustworthy while the interrupt
+  overruns: it samples while the eyes are half drawn. A run with in-budget code is needed
+  before they mean anything.
+
+### Next (proposal)
+
+- Precompute each slot's list of (VRAM address, mask) once per new position.
+- Put back and draw in one pass over the union of old and new bytes. A one-pixel move changes
+  almost the same bytes.
+- Target: under about 1,500 cycles per moving ghost, so two fit at p99.
+- Then rerun the same checker. It should also sample right after the display step instead of
+  at frame end.

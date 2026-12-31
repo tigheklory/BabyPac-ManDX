@@ -327,6 +327,21 @@
       "id": "dx-font-build-10_2026-12-30_1237",
       "built": "2026-12-30 12:37",
       "description": "DX font build: dx-build-21 (1.2 stealth version: settings menu FRUIT / VIDEO ONLY MODE / SPEED, FAST, < > / - characters) with Tighe's font sheet specs/graphics/dx_font.png"
+    },
+    {
+      "id": "maze-pack-build-04_2026-12-30_2237",
+      "built": "2026-12-30 22:37",
+      "description": "Maze walls packed with one-byte cell numbers (maze_pack2.asm) on namco-ai-build-04; frees 1,008 more bytes, same screens"
+    },
+    {
+      "id": "dx-build-22_2026-12-30_2240",
+      "built": "2026-12-30 22:40",
+      "description": "DX 1.2 stealth (dx-14) on maze-pack-build-04: same features, more free ROM"
+    },
+    {
+      "id": "dx-build-23_2026-12-30_2247",
+      "built": "2026-12-30 22:47",
+      "description": "Experiment: hybrid bitmap ghost eyes (eyes_hybrid.asm, eyes_bitmap.asm) on dx-15; MAME only"
     }
   ]
 }

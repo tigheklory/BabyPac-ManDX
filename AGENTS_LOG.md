@@ -1449,3 +1449,12 @@ Append-only. Dates use America/New_York.
   pellet state; both need guards. Eye bytes: average 9.6, at most 22; 88 of 110,308 already
   white ink; recoloring white changes other visible pixels in 11% of bytes (1.2 px average).
   Proposed a staged MAME-only experiment; nothing built.
+- 2026-12-30: Bitmap-eyes experiment, first round (Tighe: "yes start with you experiment", plus
+  the hybrid two-sprite/two-bitmap idea, save-and-restore and his color rule). Interrupt length
+  measured on dx-build-21 (NORMAL p99 9,024, max 13,371; FAST p99 9,973, max 14,977 of 14,915).
+  New maze pack with one-byte cell numbers (`maze_pack2.asm`, `maze_pack_02.json`,
+  maze-pack-build-04): VRAM identical in all 22 maze screens; +75 cycles per maze draw, so the
+  replay is not frame-identical; 998 more bytes free. dx-build-22 = DX 1.2 stealth on it
+  (`dx_15.json`). dx-build-23 (`dx_16.json`, eyes_hybrid/eyes_bitmap/eyes_copy_06): far too
+  slow (interrupt up to 40,461 cycles, about 1,000 frames over), so not usable; its checker
+  counts are not trustworthy. 163 tests OK. Nothing for the cabinet.

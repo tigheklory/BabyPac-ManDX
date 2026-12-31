@@ -28,13 +28,18 @@ SPEC = ROOT / "specs/graphics/maze_pack_01.json"
 BANDS, CELLS = 12, 28  # one band = one 8-pixel native row of 28 cells
 
 
-def pack(bitmap: bytes, at: int) -> bytes:
-    """The packed maze placed at address at: 336 big-endian cell addresses, then the
-    dictionary of unique cells in first-seen order."""
+def pack(bitmap: bytes, at: int, width: int = 2) -> bytes:
+    """The packed maze placed at address at: 336 cell references, then the dictionary of
+    unique cells in first-seen order. width 2 (maze_pack.asm): big-endian cell addresses;
+    width 1 (maze_pack2.asm): cell numbers, cell n at at + 336 + 8n."""
     cells = [bitmap[i:i + 8] for i in range(0, len(bitmap), 8)]
     order: dict[bytes, int] = {}
     for cell in cells:
         order.setdefault(cell, len(order))
+    if width == 1:
+        if len(order) > 256:
+            raise ArtworkError(f"{len(order)} unique cells do not fit one-byte cell numbers")
+        return bytes(order[cell] for cell in cells) + b"".join(order)
     dictionary = at + 2 * len(cells)
     return b"".join((dictionary + 8 * order[cell]).to_bytes(2, "big") for cell in cells) + b"".join(order)
 
@@ -53,10 +58,14 @@ def original_writes(bitmap: bytes) -> list[tuple[int, int]]:
     return writes
 
 
-def packed_writes(rom: bytes, at: int) -> list[tuple[int, int]]:
-    """The same for the new routine, following specs/graphics/maze_pack.asm step by step and
-    reading every cell address and cell byte from the final ROM image (rom starts at $8000)."""
+def packed_writes(rom: bytes, at: int, width: int = 2) -> list[tuple[int, int]]:
+    """The same for the new routine, following specs/graphics/maze_pack.asm (width 2) or
+    maze_pack2.asm (width 1) step by step and reading every cell reference and cell byte from
+    the final ROM image (rom starts at $8000)."""
     def word(address: int) -> int:
+        if width == 1:
+            index = address - at  # 2 * cell position, as for width 2
+            return at + BANDS * CELLS + 8 * rom[at + index // 2 - BASE]
         return rom[address - BASE] << 8 | rom[address - BASE + 1]
     writes = []
     for band in range(BANDS):
@@ -93,6 +102,7 @@ def declared(spec: dict) -> tuple[bytes, list[dict], dict, str]:
     if base[stub - BASE:stub_end - BASE].hex() != spec["stub"]["original_hex"]:
         raise ArtworkError("the base build's maze draw code is not the expected original")
     size = spec["bitmap_size"]
+    width = spec.get("index_bytes", 2)
     pointers = [number(p) for p in spec["bitmap_pointers"]]
     bitmaps = []
     for pointer in pointers:
@@ -121,17 +131,17 @@ def declared(spec: dict) -> tuple[bytes, list[dict], dict, str]:
     table = bytearray()
     placed = []
     for number_, (pointer, (old_at, bitmap)) in enumerate(zip(pointers, bitmaps), start=1):
-        blob = pack(bitmap, at)
+        blob = pack(bitmap, at, width)
         region[at - start:at - start + len(blob)] = blob
         table += at.to_bytes(2, "big")
         placed.append((number_, at, bitmap))
         report["mazes"][str(number_)] = {"bitmap_was": f"${old_at:04X}", "packed_at": f"${at:04X}",
-                                         "unique_cells": (len(blob) - 2 * BANDS * CELLS) // 8, "bytes": len(blob)}
+                                         "unique_cells": (len(blob) - width * BANDS * CELLS) // 8, "bytes": len(blob)}
         at += len(blob)
     image = bytearray(base)
     image[start - BASE:end - BASE] = region
     for number_, packed_at, bitmap in placed:
-        if packed_writes(bytes(image), packed_at) != original_writes(bitmap):
+        if packed_writes(bytes(image), packed_at, width) != original_writes(bitmap):
             raise ArtworkError(f"maze {number_}: the packed routine would not write the same VRAM")
     report["free"] = {"start": f"${at:04X}", "end": f"${end - 1:04X}", "bytes": end - at}
     stub_bytes = bytes(data.get(a, number(spec["fill"])) for a in range(stub, stub_end))
