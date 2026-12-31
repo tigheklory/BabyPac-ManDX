@@ -1482,3 +1482,16 @@ Append-only. Dates use America/New_York.
   0 pixel and 0 color faults; 219 / 575 frames over the interrupt budget (DX 1.2: about 1 in
   27,000). Fixed a put-back race (BEALL now masks IRQ). 163 tests OK. MAME only, for Tighe's look
   test.
+
+## 2026-12-31: YouTube Short recording script
+
+- Tighe asked for a script to record dx-build-30 (XOR bitmap eyes) in MAME with the Pac-Man
+  sound ROM, for a YouTube Short.
+- Added `tools/mame/record_short.sh`. It builds U29 with `tools/sound/make_sound_rom.py`
+  (DX Sound 1.1, Pac-Man version) from `roms/puckman.zip` into a new session folder, records
+  with MAME `-aviwrite`, then writes `short.mp4`: 5x nearest-neighbour (1080x1400) on a black
+  1080x1920 frame, H.264 CRF 14, AAC 256k, loudnorm -14 LUFS. `--from/--to` trim; `--recut`
+  makes a new cut from a session's raw.avi; cuts are never overwritten; hashes in launch.txt.
+- Test (runtime observation): a 25 s unthrottled run with scratch nvram/cfg gave a 1080x1920
+  H.264/AAC 48 kHz stereo file, mean -14.3 dB, peak -1.5 dB; the frame layout was checked.
+  Not done: Tighe's own recording.
