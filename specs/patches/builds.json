@@ -342,6 +342,21 @@
       "id": "dx-build-23_2026-12-30_2247",
       "built": "2026-12-30 22:47",
       "description": "Experiment: hybrid bitmap ghost eyes (eyes_hybrid.asm, eyes_bitmap.asm) on dx-15; MAME only"
+    },
+    {
+      "id": "dx-build-24_2026-12-30_2333",
+      "built": "2026-12-30 23:33",
+      "description": "Experiment: hybrid bitmap ghost eyes, faster version (eyes_bitmap2.asm) on dx-15; MAME only"
+    },
+    {
+      "id": "dx-build-25_2026-12-30_2344",
+      "built": "2026-12-30 23:44",
+      "description": "Experiment: hybrid bitmap ghost eyes version 3 on dx-15; MAME only"
+    },
+    {
+      "id": "dx-build-26_2026-12-30_2356",
+      "built": "2026-12-30 23:56",
+      "description": "Experiment: hybrid bitmap ghost eyes version 4 on dx-15; MAME only"
     }
   ]
 }

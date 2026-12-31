@@ -1458,3 +1458,10 @@ Append-only. Dates use America/New_York.
   (`dx_15.json`). dx-build-23 (`dx_16.json`, eyes_hybrid/eyes_bitmap/eyes_copy_06): far too
   slow (interrupt up to 40,461 cycles, about 1,000 frames over), so not usable; its checker
   counts are not trustworthy. 163 tests OK. Nothing for the cabinet.
+- 2026-12-31: Bitmap-eyes experiment, faster versions (Tighe: "yes go ahead with the faster
+  version"). dx-build-24 (eyes_bitmap2: byte lists, one bitmap redraw per frame), -25
+  (eyes_bitmap3, eyes_copy_07: put back at table copies), -26 (eyes_bitmap4: ink-only color
+  restore for blinking energizers, no overlapping bitmap eyes; guards moved into the dead
+  $BB28-$BB5E). MAME checker on -26: NORMAL 1 pixel fault (unexplained), FAST none; but about
+  2% of game frames overrun the interrupt (p99 15,479, max 21,921). 0 bytes free. Not yet for
+  Tighe's look test. 163 tests OK.

@@ -249,3 +249,58 @@ MAME checker, 30,000 frames each, NORMAL and FAST: **far too slow.**
 - Target: under about 1,500 cycles per moving ghost, so two fit at p99.
 - Then rerun the same checker. It should also sample right after the display step instead of
   at frame end.
+
+## Experiment, second round: faster versions (2026-12-30/31)
+
+Tighe: "yes go ahead with the faster version".
+
+| Build (spec) | Change | Interrupt p99 / max, NORMAL | Frames over 14,915 (NORMAL / FAST, of about 27,000 / 28,800) | Checker |
+|---|---|---|---|---|
+| dx-build-23 (dx_16) | first version | not measured / 36,926 | 942 / 996 | not meaningful |
+| dx-build-24 (dx_17, `eyes_bitmap2.asm`) | per-slot byte lists; at most one bitmap ghost drawn per frame, a waiting ghost's body held with its eyes | 15,566 / 20,911 | 431 / 750 | eyes drawn twice over themselves (see below) |
+| dx-build-25 (dx_18, `eyes_bitmap3.asm`, `eyes_copy_07.asm`) | eyes put back, not forgotten, at table copies; shorter draw loop | 15,273 / 22,381 | 342 / 713 | energizer and overlap faults (see below) |
+| dx-build-26 (dx_19, `eyes_bitmap4.asm`) | ink-only color restore; no bitmap eyes that could share pixels with another bitmap ghost's | 15,628 / 21,921 | 426 / 578 | NORMAL 1 pixel, 0 under-eye, 50 color; FAST 0, 0, 32 |
+
+The interrupt was measured from the display step's status read to `$BBBC`. FAST was forced by
+a test-only RAM poke.
+
+Faults found and fixed (runtime observations with the checker):
+- **dx-build-24:** a table copy can come without a screen redraw (for example at a life start).
+  Forgetting the slots there let eyes be drawn over their own pixels, which were then saved as
+  the background. Fix: put them back at every copy.
+- **dx-build-25, energizers:** energizers blink by rewriting the color byte (`$1F`/`$11`) with the
+  pixels set. Putting back a whole saved color byte undid a blink. Fix: change and put back the
+  ink nibble only.
+- **dx-build-25, overlap:** two bitmap ghosts whose eyes shared pixels left stale pixels.
+  Fix: such a ghost keeps sprite eyes.
+
+The checker (read-only Lua, sampled just after the display step):
+- keeps a copy of the bitmap and color tables updated only by the game's own writes;
+- compares every byte touched with that copy plus the drawn eyes;
+- compares the saved pixels and inks;
+- checks that each bitmap ghost's body is where its eyes are and its eyes sprite is hidden.
+
+dx-build-26 (runtime observation):
+- Bitmap eyes were in use in about 10% of game frames: 1 ghost in about 2,650, 2 ghosts in
+  about 200.
+- Lines lost by eyes sprites fell to 6,690 (NORMAL) in 26,838 game frames. For comparison,
+  directional-eyes-build-16 lost 78,965 in 54,795 frames with the same automatic player,
+  though the two plays differ.
+- One remaining fault in NORMAL, unexplained: at frame 23,385 a draw changed a color byte but
+  not its pixel byte (`$23D1`); the color differences that followed come from the same byte.
+- ROM: 0 bytes free in `$CD90-$DF8F`. The pellet-test guards (51 bytes) are in `$BB28-$BB5E`,
+  the unreachable rest of the original ghost pattern selector (no reference to it outside it;
+  disassembly conclusion).
+
+Time per interrupt (dx-build-26, NORMAL, 10,948 game frames):
+
+| | median | p90 | p99 | max |
+|---|---:|---:|---:|---:|
+| choosing sprite or bitmap (BSEL to the table write) | 444 | 1,920 | 2,175 | 2,517 |
+| bitmap eyes (BEYES) | 280 | 343 | 6,086 | 8,302 |
+| whole interrupt | 5,029 | 9,782 | 15,479 | 21,921 |
+
+Conclusion so far: the eyes now work in MAME except for one unexplained fault. But about 2% of
+game frames still overrun, against about 1 frame in DX 1.2. Moving one set of bitmap eyes costs
+up to about 6,000 cycles, and the crowding count about 2,000 when all ghosts show. Not ready for
+Tighe's look test until that is fixed.
