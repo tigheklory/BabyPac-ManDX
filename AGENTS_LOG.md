@@ -1507,3 +1507,30 @@ Append-only. Dates use America/New_York.
   identical to dx-build-30. MAME title screen checked (runtime observation).
 - `tools/mame/record_short.sh` now defaults to dx-font-build-11.
 - Not rerun: the 40,000-frame eyes checker (the font table is data the eyes code does not use).
+
+## 2026-12-31: XOR eye colors explained; maze 3 ghost house blocks to the dot color
+
+- Tighe asked why XOR eyes are yellow (maze 1), black (maze 2), cyan (maze 3). Findings (MAME):
+  - XOR eyes show the ink of the 8x4 color block they land in. Maze 1 and 2 corridors carry
+    slot 0 (dot color); maze 3's corridors do too, but the ghost house and the area just around
+    it are slot 1 (cyan). My first "82% cyan" figure was biased: the test never moved Baby, so
+    the ghosts stayed at the house. Corrected to Tighe.
+  - The black eyes are eye sprites lost to the 4-per-line limit: new bitmap eyes starve while
+    a slotted ghost moves every frame (BMOVES 1), and BMAX 2 cannot cover three ghosts plus
+    Baby on one line. Not fixed yet.
+  - A held body is display only: in a game the only VDP status read ($A03D) is discarded at
+    once (runtime observation, original ROMs, 19,000 frames; disassembly), so no collision use.
+  - The fruit loses layers when three ghost bodies share its lines; DX 1.2 does it too
+    (402 vs 808 of about 17,300 fruit frames, automatic play).
+  - Maze 3's slot codes equal the original ROM's; its 52 empty slot-2/3 (red) corridor blocks
+    were empty in the original too.
+- Added `tools/graphics/recolor_maze_blocks.py` and `specs/graphics/maze_color_blocks_01.json`
+  (Tighe: "change the blocks inside the ghost house where ghost eye would appear to the dot
+  color"): 20 empty maze 3 house blocks (10 stored, mirrored) slot 1 -> 0.
+  `dx-color-build-01_2026-12-31_1024` = dx-font-build-11 + that: U12 4 bytes ($E378 table and
+  $E000 checksum byte).
+- Verified in MAME (maze VRAM dumps, levels 1, 2, 3, 6, 9, 12, 15 vs dx-font-build-11): levels
+  1 and 2 identical; maze 3 levels differ in exactly the 80 color bytes of the 20 blocks, now
+  ink white on black; patterns identical. Bitmap-eye bytes in the maze 3 test: white 864 ->
+  4,292, cyan 4,048 -> 620.
+- `tools/mame/record_short.sh` defaults to dx-color-build-01. Not done: Tighe's look test.

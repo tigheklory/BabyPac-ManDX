@@ -1,0 +1,14 @@
+{
+  "spec_id": "maze-color-blocks-01",
+  "description": "Maze 3: the empty blocks inside the ghost house move from slot 1 (outer wall and house, cyan) to slot 0 (dot color, white), so XOR bitmap eyes there show white. Nothing visible changes without bitmap eyes: the blocks hold no pixels.",
+  "request": "Tighe, 2026-12-31: \"change the blocks inside the ghost house where ghost eye would appear to the dot color\".",
+  "evidence": "MAME VRAM dumps of maze 3 (DX 1.2 stealth, dx-font-build-10, sprite eyes only; escape routes open and closed): these 20 blocks hold no pixels. Maze 3's slot codes equal the original ROM's.",
+  "maze": 3,
+  "blocks": {
+    "note": "[cell column, stored line]: a block is 8 native pixels (one cell column) by 4 native scanlines; line L is stored once for lines L and 47 - L (the game mirrors it), so each entry is two blocks",
+    "from_slot": 1,
+    "to_slot": 0,
+    "list": [[16, 19], [16, 20], [16, 21], [16, 22], [16, 23],
+             [17, 19], [17, 20], [17, 21], [17, 22], [17, 23]]
+  }
+}
