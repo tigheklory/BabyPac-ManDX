@@ -242,3 +242,9 @@ not cabinet-tested.
 Appended 2026-12-30: DX 1.2 released (tag `v1.2`): `Releases/BabyPacManDX-v1.2.zip`, Menu version
 `dx-font-build-07_2026-12-30_1007` (as 1.1), Stealth version `dx-font-build-10_2026-12-30_1237`
 (settings menu). Release notes for 1.0-1.2: `Releases/RELEASE_NOTES.md`. Not cabinet-tested.
+
+Appended 2026-12-31: Tighe approved the FLICKER / bitmap-eyes work and asked for version 1.3.
+DX 1.3 = Menu `dx-font-build-07_2026-12-30_1007` (unchanged since 1.1) + Stealth
+`dx-color-build-06_2026-12-31_1231` (dx-build-32 from `specs/graphics/dx_25.json`, then the
+font sheet, then `maze_color_blocks_01` and `_02`). Released as `Releases/BabyPacManDX-v1.3.zip`
+(SHA-256 `3cae9f4fcbfa017cf4d1e8b6b995d2749bc2c55f46eae50c0a97a61ff7dc3cb2`), local tag `v1.3`. MAME only so far: no cabinet test of 1.3.

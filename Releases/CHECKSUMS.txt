@@ -1,7 +1,7 @@
-Baby Pac-Man DX 1.2 checksums
+Baby Pac-Man DX 1.3 checksums
 
-Menu version (the same as DX 1.1): build dx-font-build-07_2026-12-30_1007, folder patches/menu
-Stealth version: build dx-font-build-10_2026-12-30_1237, folder patches/stealth
+Menu version (the same as DX 1.1 and 1.2): build dx-font-build-07_2026-12-30_1007, folder patches/menu
+Stealth version: build dx-color-build-06_2026-12-31_1231, folder patches/stealth
 
 1. ORIGINAL FILES (Baby Pac-Man set 1, MAME babypac). Yours must match.
 
@@ -71,29 +71,29 @@ patches/menu/891-06-u12.764.bps  (828 bytes)
   SHA-1   e28c6a2df74d3bdb98c6e57cd5d98c6d7d3c6189
   SHA-256 50758656b2682ca31b56526ba941fd15915206d4b73fcc23eafe686221161abd
 
-patches/stealth/891-16-u09.764.bps  (323 bytes)
-  MD5     5f0b4c913df9e7b65473899642b3f96b
-  SHA-1   e42dc215e7568f1840e0b147ef09f7f4e4c6d37c
-  SHA-256 b6fa7009a95dbb0e1f07ad8b03c31453d0ca99f74d101cb7ca09ca801de8c65e
+patches/stealth/891-16-u09.764.bps  (338 bytes)
+  MD5     fa243ab72bd8a5f769041c3d5e881eef
+  SHA-1   7d6cde1431b854017f8f62d6eda75150c4f84577
+  SHA-256 040581d7801d2dd66b9d7283de32520dedfe0199284f61f074fefb4a0f2d6dc8
 
-patches/stealth/891-11-u10.764.bps  (1041 bytes)
-  MD5     79faf79def455df058980f086251fbd9
-  SHA-1   e8c6b5328cdb900ed00aff549881acc3bf3790ad
-  SHA-256 27e49a122e7dc08b5d28737cb041f7d938a92dac810e1ded8f0018653e9deb51
+patches/stealth/891-11-u10.764.bps  (1065 bytes)
+  MD5     463c1d20d2fb7ad72e07f688fa0c3ef5
+  SHA-1   b4b4c9fad77f6cef7ffd392aa12fd28b08c84c7c
+  SHA-256 a6da53b31e23cbd04dd08464b10b2230f528b20948f9fdb94403ce20e23f4cc9
 
-patches/stealth/891-05-u11.764.bps  (7515 bytes)
-  MD5     48cde6e22461381e0d93f4270713b49e
-  SHA-1   3f9f8f4dfdc2616ae1cedc5c341a7c463af75c71
-  SHA-256 5d02b0c21a11b4550c524eb9c468df0c5f0f952b12931631b4c5bc0389c64c21
+patches/stealth/891-05-u11.764.bps  (7519 bytes)
+  MD5     de6a7cb2acf33189ac245ede56a31f53
+  SHA-1   52fc432fe9b60d12ee68b1831d5b7fd67ce38ba5
+  SHA-256 7d7c154f394296514227e86f033d2db5580395e08b2b8cbb0eca1539570458dc
 
-patches/stealth/891-06-u12.764.bps  (828 bytes)
-  MD5     9f8a37f92da9e927cf5e11f15b59dedd
-  SHA-1   c19cd508a06e1ad0f8fc51f82b7a7119beb0ee6b
-  SHA-256 bf416a74961d985af322cf07a24668c32f6389b60e9cdcc896d59f45fcf1356b
+patches/stealth/891-06-u12.764.bps  (1017 bytes)
+  MD5     a3914d3592cfa977f48ad3f06531deb1
+  SHA-1   aa955fee268168aecd7d799d600cdf7bcd0cdc31
+  SHA-256 382a470031e0e0fc4f98bad61c03724fdd830db107e62ff5e0f3e372eb492627
 
-3. FINISHED FILES (after patching). These are DX 1.2.
+3. FINISHED FILES (after patching). These are DX 1.3.
 
-Menu version (the same as DX 1.1):
+Menu version (the same as DX 1.1 and 1.2):
 
 891-16-u09.764  (Vidiot U9, 8192 bytes)
   CRC32   a9800762
@@ -122,25 +122,25 @@ Menu version (the same as DX 1.1):
 Stealth version:
 
 891-16-u09.764  (Vidiot U9, 8192 bytes)
-  CRC32   ea9e1d3c
-  MD5     8e607270e008574a1e0f3cf58d0d7722
-  SHA-1   20523169203ea09669bac500fdedd19902eb78ee
-  SHA-256 182b7859cf24b430f04f1d0b44b2e91fc30987c4fca842eb6cb789a7cf4505be
+  CRC32   500e17c9
+  MD5     8d6b3e847e80ac718ffe8425b96f1c6d
+  SHA-1   b25c806435f9e2969082c28a64c3ef16cf93ae82
+  SHA-256 9667feb0b76b138c3e917eac01ffd780cc88e2c8083760c5789e60cef7de8f06
 
 891-11-u10.764  (Vidiot U10, 8192 bytes)
-  CRC32   2ae75ac5
-  MD5     a92de72ee6a91424dd952c5b74479413
-  SHA-1   991355baa4a4553ce8744cac63ac0a3ebea0ad1e
-  SHA-256 31d34d016b9c2ec43c757cdc51ec12b365b8ac6bf770d89a7ececef9b39f03c7
+  CRC32   8a0dd96a
+  MD5     863dcfef91d4a59edcaf6bdf566da827
+  SHA-1   97c45e2819c8129f346d8dfe7e6a1c942c9f17bf
+  SHA-256 d6ce2dcd90719fd9dd9c257b27facc5e822d4e6ffa6dd36aa12392df6d781d48
 
 891-05-u11.764  (Vidiot U11, 8192 bytes)
-  CRC32   4d7070d7
-  MD5     e25872c74857f0ae56d6a024d6cad9e2
-  SHA-1   84a7077edb565ca18e5ad04cc8be4d31d4001aeb
-  SHA-256 6489e2cac82edbdbc6a4505dbd4c618bbe9872ed58791857a7ad81d121425646
+  CRC32   d5513c18
+  MD5     8f38c9032fa9a7d51869921c09edb133
+  SHA-1   a324722fe5d8130caaa663ed9250a4452e229c63
+  SHA-256 ae7fcd7d6bb1b6772b0d885197ad10d81e6f1046e9d5f12292721b3fffe36dfe
 
 891-06-u12.764  (Vidiot U12, 8192 bytes)
-  CRC32   cca8d133
-  MD5     572e0fee542b34daaf25defabe88de2a
-  SHA-1   5b0ba9957f34a33f5fa2529e3d27fe09f35c98d2
-  SHA-256 7854fb5e6e12a8fd306f3b0423ac97631f360a0eff225ad7f7f506d4eb8782b0
+  CRC32   ae4d343a
+  MD5     3331ad87855c79c975f03c7e5a0ab0b4
+  SHA-1   3d3204de5039ef3513fe1272d788ae1cf7505b7c
+  SHA-256 4e9952c9a1044875c58343b952e671f8d558058d0742f6bd1b36b98d64d4695e

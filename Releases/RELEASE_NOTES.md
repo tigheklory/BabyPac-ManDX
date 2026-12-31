@@ -3,6 +3,28 @@
 Each release replaces the 4 game chips on the video board (U9, U10, U11, U12). How to make and
 install the files: [README.md](README.md).
 
+## DX 1.3
+
+Download: [BabyPacManDX-v1.3.zip](BabyPacManDX-v1.3.zip). Two versions: **Menu** and **Stealth**.
+
+**Stealth version: a new setting, FLICKER, in the settings menu** (now "BABY PAC-MAN DX 1.3
+SETTINGS"; opened as before with **Up, Up, Down, Down, Left, Right, Left, Right** in attract mode).
+- **LESS** (the setting at power-on): when the ghosts crowd together, some ghosts' eyes are drawn
+  into the maze picture instead of on top of it, as TI-99/4A Pac-Man does, so they flicker much
+  less. Those eyes take the color of the maze around them, so maze 1 (levels 1, 4, 7, 10, 13 and
+  16) has white dots and a white ghost house door, for white eyes. Near a wall edge an eye can
+  show the wall's color.
+- **MORE:** the ghost eyes as in DX 1.2: they take turns when the ghosts crowd together, and maze
+  1's dots stay yellow.
+- The maze color data is tidied so that eyes drawn into the maze are mostly white. Nothing else on
+  the screen changes.
+- The settings last until the machine is switched off; at power-on they are NORMAL, OFF, NORMAL,
+  LESS.
+
+**Menu version:** the same as DX 1.1 and 1.2.
+
+Upgrading from 1.2 or 1.1: Stealth, program all four chips again; Menu, nothing changes.
+
 ## DX 1.2
 
 Download: [BabyPacManDX-v1.2.zip](BabyPacManDX-v1.2.zip). Two versions: **Menu** and **Stealth**.

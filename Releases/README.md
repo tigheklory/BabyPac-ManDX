@@ -1,4 +1,4 @@
-# Baby Pac-Man DX 1.2
+# Baby Pac-Man DX 1.3
 
 Baby Pac-Man DX is a free upgrade for Bally's Baby Pac-Man. It replaces the 4 game chips on the
 video board (the "Vidiot") and keeps everything else in the machine original.
@@ -6,18 +6,28 @@ video board (the "Vidiot") and keeps everything else in the machine original.
 **Sound upgrade:** a separate, optional new sound ROM (U29) with Pac-Man's (or Ms. Pac-Man's)
 sounds, for DX or the original game: see [SOUND_README.md](SOUND_README.md).
 
-There are two versions of DX 1.2; choose one:
+There are two versions of DX 1.3; choose one:
 
 | Version | How the game is set up |
 |---|---|
-| **Menu** | After Start, a menu asks at every game: EASY, NORMAL or VIDEO ONLY. Unchanged from DX 1.1. |
-| **Stealth** | No menu at Start. The owner opens a **settings menu** with a joystick code in attract mode: FRUIT, VIDEO ONLY MODE and SPEED. |
+| **Menu** | After Start, a menu asks at every game: EASY, NORMAL or VIDEO ONLY. Unchanged from DX 1.1 and 1.2. |
+| **Stealth** | No menu at Start. The owner opens a **settings menu** with a joystick code in attract mode: FRUIT, VIDEO ONLY MODE, SPEED and FLICKER. |
 
 **Code to open the Stealth settings menu:** in attract mode (no game being played), push the
 joystick **Up, Up, Down, Down, Left, Right, Left, Right**.
 
 **Font:** both versions use the updated arcade-style font, in the style of Pac-Man's, for all the
 game's text (with a redrawn `&`).
+
+New in 1.3 (Stealth version):
+- a fourth setting, **FLICKER**, LESS or MORE:
+  - **LESS** (the setting at power-on): when the ghosts crowd together, some ghosts' eyes are
+    drawn into the maze picture instead of on top of it, so they flicker much less. Those eyes
+    take the color of the maze around them, so on maze 1 (levels 1, 4, 7, 10, 13 and 16) the dots
+    and the ghost house door are white, for white eyes;
+  - **MORE:** the ghost eyes as in DX 1.2. They take turns when the ghosts crowd together, so they
+    flicker more, and maze 1's dots stay yellow;
+- the settings menu reads "BABY PAC-MAN DX 1.3 SETTINGS".
 
 New in 1.2 (Stealth version):
 - a **settings menu**, "BABY PAC-MAN DX 1.2 SETTINGS", with three settings, each changed on its
@@ -48,7 +58,7 @@ Still in DX:
 
 ## Download
 
-**[BabyPacManDX-v1.2.zip](BabyPacManDX-v1.2.zip)**: on the next page, click the download button
+**[BabyPacManDX-v1.3.zip](BabyPacManDX-v1.3.zip)**: on the next page, click the download button
 (the arrow at the top right).
 
 Inside the zip:
@@ -84,9 +94,10 @@ you do nothing, the game starts after 10 seconds in the mode Baby is on.
 | FRUIT | NORMAL: the fruit only scores points. ENERGIZER: eating the fruit frightens the ghosts. |
 | VIDEO ONLY MODE | OFF: the normal game. ON: the escape doors stay closed, so Baby never goes to the pinball; all four energizers on every maze. |
 | SPEED | NORMAL: Baby's normal speed. FAST: Baby moves twice as fast (2 pixels every frame), like the Pac-Man speed-up; the ghosts keep their normal speed. |
+| FLICKER | LESS: crowded ghosts' eyes are drawn into the maze, so they flicker much less; white dots on maze 1. MORE: the eyes take turns, as in DX 1.2; yellow dots on maze 1. |
 
 The settings last **until the machine is switched off**. At power-on they are always NORMAL,
-OFF, NORMAL. (The video board has no memory that keeps a setting through power-off.)
+OFF, NORMAL, LESS. (The video board has no memory that keeps a setting through power-off.)
 
 ## What you need
 
@@ -133,17 +144,16 @@ Leave Rom Patcher JS's other options as they are.
 ## Step 3: check the results (recommended)
 
 Load each finished file into Rom Patcher JS as the ROM file. Its CRC32 should match the
-"Finished" column for your version below. If all four match, your files are exactly DX 1.2.
+"Finished" column for your version below. If all four match, your files are exactly DX 1.3.
 
 | Chip | File | Original CRC32 | Finished CRC32, Menu | Finished CRC32, Stealth |
 |---|---|---|---|---|
-| U9 | `891-16-u09.764` | `781e90e9` | `a9800762` | `ea9e1d3c` |
-| U10 | `891-11-u10.764` | `28f4df8b` | `8eb966e0` | `2ae75ac5` |
-| U11 | `891-05-u11.764` | `0a5967a4` | `9c8f395e` | `4d7070d7` |
-| U12 | `891-06-u12.764` | `58cfe542` | `cca8d133` | `cca8d133` |
+| U9 | `891-16-u09.764` | `781e90e9` | `a9800762` | `500e17c9` |
+| U10 | `891-11-u10.764` | `28f4df8b` | `8eb966e0` | `8a0dd96a` |
+| U11 | `891-05-u11.764` | `0a5967a4` | `9c8f395e` | `d5513c18` |
+| U12 | `891-06-u12.764` | `58cfe542` | `cca8d133` | `ae4d343a` |
 
-The finished U12 is the same in both versions, and the same as in DX 1.1. The Menu version's
-files are the same as DX 1.1's.
+The Menu version's files are the same as DX 1.1's and 1.2's.
 
 The MD5, SHA-1 and SHA-256 checksums for every file are in `CHECKSUMS.txt`.
 
@@ -174,8 +184,8 @@ message.
 
 **Upgrading:**
 - from DX 1.0: all four chips change, so program all four again;
-- from DX 1.1 Stealth to 1.2 Stealth: U9, U10 and U11 change; U12 stays the same;
-- DX 1.1 Menu is the same as DX 1.2 Menu: nothing to change.
+- from DX 1.1 or 1.2 Stealth to 1.3 Stealth: all four chips change;
+- DX 1.1 and 1.2 Menu are the same as DX 1.3 Menu: nothing to change.
 
 ## Problems
 

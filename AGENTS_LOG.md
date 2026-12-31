@@ -1587,3 +1587,20 @@ Append-only. Dates use America/New_York.
     4,511, p99 9,969 / 11,208, max 12,537 / 15,524.
 - 163 unit tests OK. `tools/mame/record_short.sh` defaults to dx-color-build-04. Not done:
   Tighe's play test; no cabinet test.
+
+## 2026-12-31: DX 1.3 packaged
+
+- Tighe: "The version needs to be updated in the menu to 1.3 once I approve the changes. I approve
+  the changes, package this up as version 1.3".
+- `settings_menu3.asm` (title "BABY PAC-MAN DX 1.3"), spec `dx_25.json` -> dx-build-32_2026-12-31_1231
+  -> dx-font-build-13 -> dx-color-build-05 (blocks 01) -> `dx-color-build-06_2026-12-31_1231`
+  (blocks 02) = DX 1.3 Stealth. Verified: it differs from the approved dx-color-build-04 in two
+  bytes only, U11 $DABB '2' -> '3' and U11's checksum byte $C000; every Vidiot chip sums to $FF;
+  MAME menu picture reads 1.3; the FLICKER menu test gives the same results as on build 04.
+- Menu version unchanged (dx-font-build-07, as 1.1 and 1.2).
+- Patches: `patches/dx-color-build-06_2026-12-31_1231/` (make_patches.py: reproduced exactly).
+- `Releases/BabyPacManDX-v1.3.zip` (SHA-256 3cae9f4fcbfa017cf4d1e8b6b995d2749bc2c55f46eae50c0a97a61ff7dc3cb2) by `tools/release/make_release_zip.py`;
+  README.md, RELEASE_NOTES.md, CHECKSUMS.txt and the top README updated. Independent check:
+  the zip's patches applied to the original set reproduce both builds byte for byte. Stealth
+  1.2 -> 1.3: all four chips change.
+- Not done: cabinet test of 1.3; push and GitHub release (Tighe).

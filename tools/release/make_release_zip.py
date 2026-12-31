@@ -25,15 +25,16 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "patches"))
 from apply_patch import bps_apply  # noqa: E402
 
-VERSION = "1.2"
+VERSION = "1.3"
 # DX 1.0 (dx-build-14_2026-12-20_1450, one version) was made with this script at tag v1.0, and
-# DX 1.1 (menu dx-font-build-07, stealth dx-font-build-08) at tag v1.1.
+# DX 1.1 (menu dx-font-build-07, stealth dx-font-build-08) at tag v1.1, and DX 1.2 (menu
+# dx-font-build-07, stealth dx-font-build-10_2026-12-30_1237) at tag v1.2.
 VERSIONS = {  # zip folder -> (build, name in CHECKSUMS.txt)
-    "menu": ("dx-font-build-07_2026-12-30_1007", "Menu version (the same as DX 1.1)"),
-    "stealth": ("dx-font-build-10_2026-12-30_1237", "Stealth version"),
+    "menu": ("dx-font-build-07_2026-12-30_1007", "Menu version (the same as DX 1.1 and 1.2)"),
+    "stealth": ("dx-color-build-06_2026-12-31_1231", "Stealth version"),
 }
 NAME = f"BabyPacManDX-v{VERSION}"
-DATE = (2026, 12, 30, 12, 0, 0)
+DATE = (2026, 12, 31, 12, 0, 0)
 RELEASES = ROOT / "Releases"
 
 
