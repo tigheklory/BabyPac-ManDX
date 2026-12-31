@@ -14,14 +14,14 @@
 # Usage:
 #   record_short.sh [--build NAME] [--pacman ZIP] [--from SEC] [--to SEC] [MAME arguments...]
 #   record_short.sh --recut FOLDER [--from SEC] [--to SEC]
-#     --build   default dx-build-30_2026-12-31_0220 (XOR bitmap eyes)
+#     --build   default dx-font-build-11_2026-12-31_0908 (XOR bitmap eyes, DX font)
 #     --pacman  your Pac-Man set with its sound PROM (default roms/puckman.zip)
 #     --from/--to  keep only this part of the recording, in seconds (e.g. skip the self-test).
 #     --recut   make another cut from an earlier session's raw.avi without playing again.
 # Shorts may be up to 3 minutes; the script warns when a cut is longer.
 set -euo pipefail
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
-build=dx-build-30_2026-12-31_0220
+build=dx-font-build-11_2026-12-31_0908
 pacman=$root/roms/puckman.zip
 from=""
 to=""

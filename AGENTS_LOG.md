@@ -1495,3 +1495,15 @@ Append-only. Dates use America/New_York.
 - Test (runtime observation): a 25 s unthrottled run with scratch nvram/cfg gave a 1080x1920
   H.264/AAC 48 kHz stereo file, mean -14.3 dB, peak -1.5 dB; the frame layout was checked.
   Not done: Tighe's own recording.
+
+## 2026-12-31: DX font on the XOR eyes build
+
+- Tighe: the latest build "has the old font". Cause: the font is a separate step
+  (`tools/graphics/apply_namco_font.py --base`), and the bitmap-eyes builds dx-build-22 to 30
+  were never put through it (DX 1.2's dx-font-build-10 = dx-build-21 + dx_font.png).
+- Made `dx-font-build-11_2026-12-31_0908` = dx-build-30 + `specs/graphics/dx_font.png`.
+  Verified: only U12 changed (459 bytes, $E000 checksum byte and the font table $F252-$F4C1),
+  the table is byte-identical to dx-font-build-10's, the U12 sum is $FF; all other ROMs
+  identical to dx-build-30. MAME title screen checked (runtime observation).
+- `tools/mame/record_short.sh` now defaults to dx-font-build-11.
+- Not rerun: the 40,000-frame eyes checker (the font table is data the eyes code does not use).
