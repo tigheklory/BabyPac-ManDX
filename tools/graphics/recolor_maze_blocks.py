@@ -66,23 +66,29 @@ def build(spec_path: Path, base: Path, parent: Path = EXPERIMENTS) -> dict:
     with zipfile.ZipFile(archive_in) as z:
         members = {Path(n).name: z.read(n) for n in z.namelist()}
     cpu = bytearray(b"".join(members[name] for name, _ in CHIPS))   # $8000-$FFFF
-    maze = baby_maze.decode(bytes(cpu), spec["maze"])
-    colors = maze.addresses["colors"]
-    blocks = spec["blocks"]
-    for column, line in blocks["list"]:
-        if maze.codes[line, column] != blocks["from_slot"]:
-            raise ColorError(f"block [{column}, {line}] has slot {maze.codes[line, column]}, "
-                             f"not {blocks['from_slot']}")
-        address, shift = code_position(colors, column, line)
-        at = address - baby_maze.BASE
-        cpu[at] = cpu[at] & ~(3 << shift) & 0xFF | blocks["to_slot"] << shift
-    check = baby_maze.decode(bytes(cpu), spec["maze"])
-    moved = {(line, column) for column, line in blocks["list"]}
-    moved |= {(47 - line, column) for line, column in moved}
-    for key, code in maze.codes.items():
-        want = blocks["to_slot"] if key in moved else code
-        if check.codes[key] != want:
-            raise ColorError(f"block {key} decoded as {check.codes[key]}, expected {want}")
+    # Spec form 1: "maze" + "blocks" {from_slot, to_slot, list of [column, line]}.
+    # Spec form 2: "mazes": [{"maze", "to_slot", "list" of [column, line, from_slot]}].
+    groups = spec.get("mazes") or [{"maze": spec["maze"], "to_slot": spec["blocks"]["to_slot"],
+                                     "list": [[c, l, spec["blocks"]["from_slot"]] for c, l in spec["blocks"]["list"]]}]
+    summary = []
+    for group in groups:
+        maze = baby_maze.decode(bytes(cpu), group["maze"])
+        colors = maze.addresses["colors"]
+        moved = set()
+        for column, line, from_slot in group["list"]:
+            if maze.codes[line, column] != from_slot:
+                raise ColorError(f"maze {group['maze']} block [{column}, {line}] has slot "
+                                 f"{maze.codes[line, column]}, not {from_slot}")
+            address, shift = code_position(colors, column, line)
+            at = address - baby_maze.BASE
+            cpu[at] = cpu[at] & ~(3 << shift) & 0xFF | group["to_slot"] << shift
+            moved |= {(line, column), (47 - line, column)}
+        check = baby_maze.decode(bytes(cpu), group["maze"])
+        for key, code in maze.codes.items():
+            want = group["to_slot"] if key in moved else code
+            if check.codes[key] != want:
+                raise ColorError(f"maze {group['maze']} block {key} decoded as {check.codes[key]}, expected {want}")
+        summary.append({"maze": group["maze"], "colors_table": f"${colors:04X}", "blocks_moved": len(moved)})
 
     changed = {}
     for index, (name, start) in enumerate(CHIPS):
@@ -118,9 +124,7 @@ def build(spec_path: Path, base: Path, parent: Path = EXPERIMENTS) -> dict:
         "base_build": base.name,
         "spec": str(spec_path.resolve().relative_to(ROOT)),
         "spec_sha256": sha256(spec_path.read_bytes()),
-        "maze": spec["maze"],
-        "colors_table": f"${colors:04X}",
-        "blocks_moved": len(moved),
+        "mazes": summary,
         "changed": changed,
         "mame_archive_sha256": sha256(archive.read_bytes()),
         "other_files": "unchanged from the base build",

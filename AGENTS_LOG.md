@@ -1534,3 +1534,28 @@ Append-only. Dates use America/New_York.
   ink white on black; patterns identical. Bitmap-eye bytes in the maze 3 test: white 864 ->
   4,292, cyan 4,048 -> 620.
 - `tools/mame/record_short.sh` defaults to dx-color-build-01. Not done: Tighe's look test.
+
+## 2026-12-31: maze color cleanup for XOR eyes (dx-color-build-02)
+
+- Tighe accepted the cleanup proposal (`artifacts/graphics/maze-ink/maze-ink-cleanup-proposal.png`):
+  "Looks good, let's make this change."
+- `specs/graphics/maze_color_blocks_02.json`: every stored color block that never holds a pixel
+  (itself or its mirror) in MAME VRAM dumps of DX 1.2 stealth (dx-font-build-10) on levels 1-7,
+  10, 16, each open / closed / earned, cell columns 4-29, moves to slot 0 (dot color): maze 1
+  156 blocks, maze 2 62, maze 3 50. `tools/graphics/recolor_maze_blocks.py` now takes several
+  mazes per spec, each entry with its current slot (checked before writing).
+- `dx-color-build-02_2026-12-31_1128` = dx-color-build-01 + that: U12 93 bytes (tables $E420,
+  $E4C8, $E378 and $E000). No code, no free ROM, no cycles.
+- Verified in MAME:
+  - all 16 levels x open / closed / earned (48 dumps) vs dx-color-build-01: patterns identical;
+    color bytes differ only in the moved blocks (624 / 248 / 200 per maze), all the level's dot
+    color; no moved block holds a pixel;
+  - 40,000 frames automatic play, NORMAL and FAST: no game pattern write into a moved block
+    except the text routine ($8D6E); the text sets its own colors ($8D10): the ink under every
+    text pixel in moved blocks is identical to dx-color-build-01 (20,000 frames each);
+  - bitmap-eye inks, forced-level test: maze 2 dark yellow 692 -> 375, white 7,776 -> 8,121;
+    maze 1 unchanged (its eyes there never reached moved blocks); maze 3 almost unchanged.
+- First guard run reported 0 flips: my generated Lua table was `local` to its file (no lookups
+  worked). Fixed and rerun; numbers above are from the fixed run.
+- New pictures: `artifacts/graphics/maze-ink/mazes-1-3-ink_dx-color-build-02.png`.
+- `tools/mame/record_short.sh` defaults to dx-color-build-02. Not done: Tighe's look test.
