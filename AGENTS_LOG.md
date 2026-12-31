@@ -1559,3 +1559,31 @@ Append-only. Dates use America/New_York.
   worked). Fixed and rerun; numbers above are from the fixed run.
 - New pictures: `artifacts/graphics/maze-ink/mazes-1-3-ink_dx-color-build-02.png`.
 - `tools/mame/record_short.sh` defaults to dx-color-build-02. Not done: Tighe's look test.
+
+## 2026-12-31: FLICKER LESS / MORE in the stealth menu (dx-build-31 -> dx-color-build-04)
+
+- Tighe: a menu option FLICKER, LESS = white dots on maze 1 levels + background (XOR) eyes,
+  MORE = yellow dots + DX 1.2's eye rotation; "can we do the menu option I discussed?"
+- New sources (old ones kept): `settings_menu2.asm` (fourth setting SFLICK $62F4, 0 LESS after
+  power-on, 1 MORE; SROW moved to $62EF; rows 40 lines apart), `eyes_hybrid2.asm` (MORE: COMPOSE
+  skips BSEL, BEYES not called, PUTALL rotates the eyes sprites as eyes_rotate2.asm),
+  `flicker_dots.asm` (hook $92E9 LDD ,X++ / PSHS D in the maze drawer; PALX in the $BFED fill
+  turns slot 0 $B1 into $F1 when LESS; $B1 is slot 0 on exactly levels 1, 4, 7, 10, 13, 16).
+  Spec `specs/graphics/dx_24.json`. Free after: 7 bytes in $CD90-$DF8F, plus $9FEA (22), $E346
+  (45), $BB4A (21) unused.
+- Builds: dx-build-31_2026-12-31_1200 -> dx-font-build-12 -> dx-color-build-03 (blocks 01) ->
+  `dx-color-build-04_2026-12-31_1200` (blocks 02), MAME archive
+  4e689c934629c41e6ebd924ce53f339171a65b65548d2a54e4fa1b886aba896e.
+- Verified in MAME (runtime observation):
+  - menu driven by the joystick code: FLICKER row drawn (picture
+    `artifacts/graphics/flicker-menu/menu-flicker-more.png`); Right sets $62F4 = 1, Left 0;
+    other settings unchanged; EXIT MENU leaves;
+  - 6,000-frame games: menu not opened and LESS: maze 1 dot bytes ink $F (white), bitmap slots in
+    use 440 / 448 frames; MORE: ink $B (light yellow), 0 bitmap frames, sprite 9 shows ghosts
+    2,3,0,1 in turn every frame (`game-less-vs-more.png`);
+  - LESS, XOR checker 40,000 frames: 0 pixel / color / position faults, tick_gap 0, over 14,915:
+    130 (NORMAL) / 674 (FAST), p99 13,920 / 15,666;
+  - MORE, timing 40,000 frames (setting poked, test only): over 14,915: 0 / 1, median 4,420 /
+    4,511, p99 9,969 / 11,208, max 12,537 / 15,524.
+- 163 unit tests OK. `tools/mame/record_short.sh` defaults to dx-color-build-04. Not done:
+  Tighe's play test; no cabinet test.

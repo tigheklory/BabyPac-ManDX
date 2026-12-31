@@ -377,6 +377,11 @@
       "id": "dx-build-30_2026-12-31_0220",
       "built": "2026-12-31 02:20",
       "description": "Experiment: XOR bitmap eyes version 7 (IRQ-safe put-back), one move per frame, on dx-15; MAME only"
+    },
+    {
+      "id": "dx-build-31_2026-12-31_1200",
+      "built": "2026-12-31 12:00",
+      "description": "Experiment: dx-23 + FLICKER LESS / MORE (settings_menu2, eyes_hybrid2, flicker_dots); MAME only"
     }
   ]
 }
