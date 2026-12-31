@@ -1604,3 +1604,9 @@ Append-only. Dates use America/New_York.
   the zip's patches applied to the original set reproduce both builds byte for byte. Stealth
   1.2 -> 1.3: all four chips change.
 - Not done: cabinet test of 1.3; push and GitHub release (Tighe).
+- Correction (same day): the 1.3 commit 7851ff7 was made with one unit test failing (my command
+  did not stop on it). Release12Tests compared the 1.2 zip with Releases/CHECKSUMS.txt and
+  required patches/README.md to describe 1.2, both now 1.3's. Fixed as 1.1's tests were at 1.2:
+  those "current release" checks moved to a new Release13Tests; patches/README.md updated for
+  1.3 (folders, tag link, SHA-256 table). 169 tests OK; the release zip is unchanged. Tag v1.3
+  moved to the fix commit (never pushed).

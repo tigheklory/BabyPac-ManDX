@@ -85,6 +85,9 @@ class Release12Tests(Release11Tests):
     VERSIONS = {"menu": "dx-font-build-07_2026-12-30_1007", "stealth": "dx-font-build-10_2026-12-30_1237"}
     ZIP = ROOT / "Releases/BabyPacManDX-v1.2.zip"
     NAME = "BabyPacManDX-v1.2"
+    TITLE = "# Baby Pac-Man DX 1.2"
+    HEADINGS = ("## DX 1.2", "## DX 1.1", "## DX 1.0")
+    CURRENT = False  # DX 1.3 replaced it as the current release (Release13Tests)
 
     def test_holds_only_text_and_both_versions_patches(self):
         expected = [f"{self.NAME}/README.txt", f"{self.NAME}/CHECKSUMS.txt", f"{self.NAME}/RELEASE_NOTES.txt"]
@@ -98,7 +101,8 @@ class Release12Tests(Release11Tests):
 
     def test_checksums_list_every_manifest_hash(self):
         text = self.package.read(f"{self.NAME}/CHECKSUMS.txt").decode()
-        self.assertEqual(text.replace("\r\n", "\n"), (ROOT / "Releases/CHECKSUMS.txt").read_text())
+        if self.CURRENT:  # Releases/CHECKSUMS.txt is the current release's
+            self.assertEqual(text.replace("\r\n", "\n"), (ROOT / "Releases/CHECKSUMS.txt").read_text())
         for manifest in self.manifests.values():
             for item in manifest["patched"]:
                 for key in ("original_sha256", "patch_sha256", "patched_sha256"):
@@ -106,14 +110,16 @@ class Release12Tests(Release11Tests):
 
     def test_readme_is_the_1_2_readme(self):
         readme = self.package.read(f"{self.NAME}/README.txt").decode().replace("\r\n", "\n")
-        self.assertTrue(readme.startswith("# Baby Pac-Man DX 1.2"))
+        self.assertTrue(readme.startswith(self.TITLE))
         self.assertNotIn("## Download", readme)
         self.assertIn("Up, Up, Down, Down, Left, Right, Left, Right", readme)
         self.assertIn("updated arcade-style font", readme)
         notes = self.package.read(f"{self.NAME}/RELEASE_NOTES.txt").decode().replace("\r\n", "\n")
-        for heading in ("## DX 1.2", "## DX 1.1", "## DX 1.0"):
+        for heading in self.HEADINGS:
             self.assertIn(heading, notes)
         self.assertNotIn("](", notes)
+        if not self.CURRENT:  # patches/README.md describes the current release
+            return
         patches_readme = (ROOT / "patches/README.md").read_text()
         for build in self.VERSIONS.values():
             self.assertIn(build, patches_readme)
@@ -125,8 +131,22 @@ class Release12Tests(Release11Tests):
         pass
 
     def test_sha256_file_matches_the_zip(self):
-        recorded = (ROOT / "Releases/BabyPacManDX-v1.2.zip.sha256").read_text().split()[0]
+        recorded = (ROOT / f"Releases/{self.NAME}.zip.sha256").read_text().split()[0]
         self.assertEqual(recorded, hashlib.sha256(self.ZIP.read_bytes()).hexdigest())
+
+
+class Release13Tests(Release12Tests):
+    """DX 1.3: Menu (the same build as DX 1.1 and 1.2) and the new Stealth version (FLICKER)."""
+    VERSIONS = {"menu": "dx-font-build-07_2026-12-30_1007", "stealth": "dx-color-build-06_2026-12-31_1231"}
+    ZIP = ROOT / "Releases/BabyPacManDX-v1.3.zip"
+    NAME = "BabyPacManDX-v1.3"
+    TITLE = "# Baby Pac-Man DX 1.3"
+    HEADINGS = ("## DX 1.3", "## DX 1.2", "## DX 1.1", "## DX 1.0")
+    CURRENT = True
+
+    def test_readme_names_the_flicker_setting(self):
+        readme = self.package.read(f"{self.NAME}/README.txt").decode()
+        self.assertIn("FLICKER", readme)
 
 
 if __name__ == "__main__":
