@@ -48,3 +48,6 @@ __pycache__/
 .idea/
 *~
 *.swp
+
+# TI-99/4A cartridge images (owner-supplied, never committed)
+*.rpk

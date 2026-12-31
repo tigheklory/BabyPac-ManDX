@@ -1437,3 +1437,9 @@ Append-only. Dates use America/New_York.
   `$D0-$D3` increments). MPU battery RAM is a 5101L 256 x 4 (MAME driver byvid.cpp); after
   power-up 202 of 256 cells were used in 40,000 frames, 54 untouched (not proven unused). No
   known command lets the Vidiot store a value there and get it back.
+- 2026-12-30: Research on TI-99/4A Pac-Man ghost eyes (`docs/design/TI99_PACMAN_GHOST_EYES.md`),
+  using Tighe's `Pac-Man.rpk` and the WHTech MAME `ti99_4a` set (downloaded at his request; not
+  committed; `*.rpk` added to `.gitignore`). MAME 0.276, read-only Lua: Graphics II bitmap,
+  five sprites only in a fixed order; the eyes are white pixels drawn into the background
+  bitmap under holes in the ghost sprites, in four directions. A proposal for DX is listed with
+  its open questions; nothing built.
